@@ -52,7 +52,7 @@ h1{font-size:21px;margin:0 0 6px;color:var(--navy)}.muted{color:var(--muted);mar
    if(!email||!password){show('Enter your admin email and password.','error');return;}
    $('loginBtn').disabled=true;
    try{await account.createEmailPasswordSession(email,password);await verifyAdmin();location.href='/admin.html';}
-   catch(e){try{await account.deleteSession('current')}catch{}show(e.message||'Login failed. Check your details and admin permission.','error');$('loginBtn').disabled=false;}
+   catch(e){show(e.message||'Login failed. Check your details and admin permission.','error');$('loginBtn').disabled=false;}
  });
  $('forgotBtn').addEventListener('click',async()=>{
    const email=$('email').value.trim();if(!email){show('Enter your admin email first.','error');return;}
