@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ONE SERVICES | Admin Login</title>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.4.0"></script>
+<style>
+:root{--navy:#10233f;--blue:#1769aa;--bg:#f4f7fb;--text:#182334;--muted:#64748b;--line:#e4eaf1;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;display:grid;place-items:center;padding:18px}
+.card{width:100%;max-width:440px;background:white;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 8px 30px #12243a0d}
+h1{font-size:21px;margin:0 0 6px;color:var(--navy)}.muted{color:var(--muted);margin:0 0 20px}label{display:block;font-weight:650;margin:12px 0 6px}input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}button{width:100%;margin-top:16px;border:0;border-radius:9px;padding:12px;background:var(--blue);color:white;font-weight:700;font:inherit;cursor:pointer}button.secondary{background:#e9eff6;color:var(--navy)}button:disabled{opacity:.55}.links{display:flex;justify-content:space-between;gap:12px;margin-top:16px}.links button{width:auto;margin:0;background:transparent;color:var(--blue);padding:4px;font-size:14px}.notice{display:none;margin-top:14px;padding:11px;border-radius:8px;background:#eff6ff;color:#1e40af;overflow-wrap:anywhere}.notice.error{background:#fef2f2;color:#991b1b}.notice.success{background:#ecfdf5;color:#166534}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>ONE SERVICES | Admin Login</h1>
+<p class="muted">SLN MADHU H R · Secure administrator access</p>
+<div id="loginPanel">
+<label for="email">Admin Email</label><input id="email" type="email" autocomplete="username" required placeholder="Admin email">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password">
+<button id="loginBtn" type="button">Sign in</button>
+<div class="links"><button id="forgotBtn" type="button">Forgot password?</button><button id="websiteBtn" type="button">Back to website</button></div>
+</div>
+<div id="resetPanel" class="hidden">
+<p>Set a new password using the reset link sent to your email.</p>
+<label for="newPassword">New Password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+<label for="confirmPassword">Confirm Password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+<button id="resetBtn" type="button">Reset password</button>
+</div>
+<div id="message" class="notice" role="status"></div>
+</main>
+<script>
+(()=>{
+ const ENDPOINT='https://fra.cloud.appwrite.io/v1';
+ const PROJECT_ID='6b083d990027442050f3';
+ const FUNCTION_URL='https://starter-function-4h5f.fra.appwrite.run';
+ const client=new Appwrite.Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);
+ const account=new Appwrite.Account(client);
+ const $=id=>document.getElementById(id);
+ const params=new URLSearchParams(location.search);
+ const recovery=params.has('userId')&&params.has('secret');
+ function show(text,type=''){const el=$('message');el.textContent=text;el.className='notice'+(type?' '+type:'');el.style.display='block';}
+ async function verifyAdmin(){
+   const jwt=await account.createJWT();
+   const r=await fetch(FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Appwrite-User-JWT':jwt.jwt},body:JSON.stringify({action:'list_requests'})});
+   let data={};try{data=await r.json()}catch{}
+   if(!r.ok||data.ok===false)throw new Error(data.message||'Admin access denied.');
+ }
+ if(recovery){$('loginPanel').classList.add('hidden');$('resetPanel').classList.remove('hidden');}
+ $('loginBtn').addEventListener('click',async()=>{
+   const email=$('email').value.trim(),password=$('password').value;
+   if(!email||!password){show('Enter your admin email and password.','error');return;}
+   $('loginBtn').disabled=true;
+   try{await account.createEmailPasswordSession(email,password);await verifyAdmin();location.href='/admin.html';}
+   catch(e){try{await account.deleteSession('current')}catch{}show(e.message||'Login failed. Check your details and admin permission.','error');$('loginBtn').disabled=false;}
+ });
+ $('forgotBtn').addEventListener('click',async()=>{
+   const email=$('email').value.trim();if(!email){show('Enter your admin email first.','error');return;}
+   $('forgotBtn').disabled=true;
+   try{await account.createRecovery(email,location.origin+'/admin-login.html');show('If this email is registered, a password reset link has been sent. Check your inbox.','success');}
+   catch(e){show(e.message||'Could not send password reset email.','error');}
+   $('forgotBtn').disabled=false;
+ });
+ $('resetBtn').addEventListener('click',async()=>{
+   const p=$('newPassword').value,c=$('confirmPassword').value;
+   if(p.length<8){show('Password must be at least 8 characters.','error');return;}
+   if(p!==c){show('Passwords do not match.','error');return;}
+   $('resetBtn').disabled=true;
+   try{await account.updateRecovery(params.get('userId'),params.get('secret'),p,c);show('Password reset successful. Return to Admin Login and sign in.','success');}
+   catch(e){show(e.message||'Password reset failed. Request a new reset link.','error');}
+   $('resetBtn').disabled=false;
+ });
+ $('websiteBtn').addEventListener('click',()=>location.href='/');
+})();
+</script>
+</body>
+</html>
