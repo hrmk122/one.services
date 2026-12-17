@@ -73,7 +73,7 @@
   }
   async function loadRequests() { $('requests').innerHTML='<p class="muted">Loading requests…</p>'; try { const data=await callAdmin({action:'list_requests'}); renderRows(Array.isArray(data.rows)?data.rows:[]); } catch(e) { $('requests').innerHTML=''; message(e.message+' If this is unexpected, check the Appwrite Function logs and confirm its deployed URL.','error'); } }
   $('refreshBtn').addEventListener('click',loadRequests);
-  $('logoutBtn').addEventListener('click',async()=>{try{await account.deleteSession('current');}catch{} location.href='/';});
+  $('logoutBtn').addEventListener('click',()=>{ location.href='/admin-login.html'; });
   (async()=>{try{currentUser=await account.get(); $('checking').classList.add('hidden'); $('dashboard').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden'); $('identity').textContent='Signed in as '+(currentUser.email||'Appwrite user'); await loadRequests();}catch(e){$('checking').classList.add('hidden');$('loginRequired').classList.remove('hidden');}})();
 })();
 </script>
