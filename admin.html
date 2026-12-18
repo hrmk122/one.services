@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ONE SERVICES | Admin</title>
+  <style>
+    :root{--navy:#10233f;--blue:#1769aa;--bg:#f4f7fb;--card:#fff;--text:#182334;--muted:#64748b;--line:#e4eaf1;--green:#16834b;--red:#c0392b;--amber:#a16207}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    header{background:var(--navy);color:#fff;padding:18px max(16px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    header h1{font-size:19px;margin:0}header small{opacity:.8}.wrap{max-width:1100px;margin:22px auto;padding:0 14px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 4px 18px #12243a08}
+    .hidden{display:none!important}.muted{color:var(--muted)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+    button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:650;cursor:pointer}button.secondary{background:#e9eff6;color:var(--navy)}button.danger{background:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+    input,textarea,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}label{display:block;font-weight:650;margin:10px 0 5px}.field{max-width:420px}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{background:#f7faff;border:1px solid var(--line);border-radius:10px;padding:14px}.stat b{font-size:23px;display:block}
+    .request{border:1px solid var(--line);border-radius:11px;padding:14px;margin-top:12px}.request h3{margin:0 0 8px;font-size:16px}.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:7px;margin:10px 0}.kv div{font-size:13px;overflow-wrap:anywhere}.kv strong{color:var(--muted);display:block;font-weight:600}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions input{max-width:150px}.notice{padding:11px;border-radius:8px;background:#eff6ff;color:#1e40af;margin:10px 0}.error{background:#fef2f2;color:#991b1b}.success{background:#ecfdf5;color:#166534}
+    @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.wrap{margin:14px auto}.card{padding:14px}}
+  </style>
+</head>
+<body>
+<header><div><h1>ONE SERVICES | Admin Dashboard</h1><small>SLN MADHU H R · Admin access only</small></div><button id="logoutBtn" class="secondary hidden" type="button">Sign out</button></header>
+<main class="wrap">
+  <section id="checking" class="card">Verifying secure admin session…</section>
+  <section id="loginRequired" class="card hidden"><h2>Admin sign-in required</h2><p class="muted">Your admin session is missing or expired. Sign in with your Admin ID and password.</p><button type="button" onclick="location.href='/admin-login.html'">Open Admin Login</button></section>
+  <section id="dashboard" class="hidden">
+    <div class="card"><div class="row between"><div><h2 style="margin:0">Customer Requests</h2><p class="muted" id="identity" style="margin:5px 0 0"></p></div><button id="refreshBtn" type="button">Refresh requests</button></div><div id="message" class="notice hidden"></div></div>
+    <div class="stats"><div class="stat"><span class="muted">Total loaded</span><b id="totalCount">0</b></div><div class="stat"><span class="muted">Pending</span><b id="pendingCount">0</b></div><div class="stat"><span class="muted">Accepted</span><b id="acceptedCount">0</b></div></div>
+    <div id="requests" class="card" style="margin-top:16px"><p class="muted">Loading requests…</p></div>
+  </section>
+</main>
+<script>
+(() => {
+  const FUNCTION_URL = 'https://starter-function-4h5f.fra.appwrite.run';
+  const $ = id => document.getElementById(id);
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function message(text, type='') { const el=$('message'); el.textContent=text; el.className='notice'+(type?' '+type:''); el.classList.remove('hidden'); }
+  async function callAdmin(payload) {
+    const token=sessionStorage.getItem('oneServicesAdminSession')||'';
+    const expires=Number(sessionStorage.getItem('oneServicesAdminSessionExpires')||0);
+    if(!token||Date.now()>expires){sessionStorage.removeItem('oneServicesAdminSession');sessionStorage.removeItem('oneServicesAdminSessionExpires');location.href='/admin-login.html';throw new Error('Admin session expired. Please sign in again.');}
+    const response=await fetch(FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Session':token},body:JSON.stringify(payload)});
+    let data;try{data=await response.json()}catch{throw new Error('Function returned a non-JSON response (HTTP '+response.status+').')}
+    if(!response.ok||data.ok===false){if(response.status===401){sessionStorage.removeItem('oneServicesAdminSession');sessionStorage.removeItem('oneServicesAdminSessionExpires');location.href='/admin-login.html'}throw new Error(data.message||('Request failed: HTTP '+response.status))}
+    return data;
+  }
+  function renderRows(rows) {
+    $('totalCount').textContent=rows.length;
+    $('pendingCount').textContent=rows.filter(r=>(r.status||'pending')==='pending').length;
+    $('acceptedCount').textContent=rows.filter(r=>r.status==='accepted').length;
+    const host=$('requests');
+    if(!rows.length){host.innerHTML='<p class="muted">No customer requests found.</p>';return;}
+    host.innerHTML='<h3 style="margin-top:0">Request list</h3>'+rows.map((r,i)=>{
+      const id=r.$id||r.id||'';const excluded=new Set(['$id','$createdAt','$updatedAt','$permissions','$collectionId','$databaseId','$tableId']);
+      const fields=Object.entries(r).filter(([k])=>!excluded.has(k)).slice(0,18).map(([k,v])=>`<div><strong>${escapeHtml(k)}</strong>${escapeHtml(typeof v==='object'?JSON.stringify(v):v)}</div>`).join('');
+      return `<article class="request"><h3>Request ${i+1} · ${escapeHtml(r.status||'pending')}</h3><div class="muted" style="font-size:12px">Row ID: ${escapeHtml(id)}</div><div class="kv">${fields}</div><div class="actions"><input aria-label="Service amount" type="number" min="0" step="0.01" placeholder="Amount" id="amt-${i}" value="${escapeHtml(r.admin_amount??'')}"><input aria-label="Admin note" type="text" placeholder="Admin note" id="note-${i}" value="${escapeHtml(r.admin_note??'')}"><button type="button" data-action="accepted" data-id="${escapeHtml(id)}" data-i="${i}">Accept</button><button type="button" class="danger" data-action="rejected" data-id="${escapeHtml(id)}" data-i="${i}">Reject</button></div></article>`;
+    }).join('');
+    host.querySelectorAll('button[data-action]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const i=btn.dataset.i,rowId=btn.dataset.id,status=btn.dataset.action,amount=$('amt-'+i).value,note=$('note-'+i).value;
+      if(!rowId){message('This request has no row ID; cannot update it.','error');return;}
+      if(amount!==''&&(!Number.isFinite(Number(amount))||Number(amount)<0)){message('Enter a valid non-negative amount.','error');return;}
+      if(!confirm(`Set this request to ${status}?`))return;btn.disabled=true;
+      try{await callAdmin({action:'update_request',rowId,status,admin_amount:amount===''?undefined:Number(amount),admin_note:note});message('Request updated successfully.','success');await loadRequests()}catch(e){message(e.message,'error');btn.disabled=false}
+    }));
+  }
+  async function loadRequests(){ $('requests').innerHTML='<p class="muted">Loading requests…</p>';try{const data=await callAdmin({action:'list_requests'});renderRows(Array.isArray(data.rows)?data.rows:[])}catch(e){$('requests').innerHTML='';message(e.message+' Check the Appwrite Function logs and table permissions if this continues.','error')}}
+  $('refreshBtn').addEventListener('click',loadRequests);
+  $('logoutBtn').addEventListener('click',()=>{sessionStorage.removeItem('oneServicesAdminSession');sessionStorage.removeItem('oneServicesAdminSessionExpires');location.href='/admin-login.html'});
+  (async()=>{try{const check=await callAdmin({action:'verify_session'});$('checking').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');$('identity').textContent='Signed in as '+(check.adminId||'Administrator');await loadRequests()}catch(e){$('checking').classList.add('hidden');$('loginRequired').classList.remove('hidden');message(e.message||'Admin verification failed.','error')}})();
+})();
+</script>
+</body></html>
