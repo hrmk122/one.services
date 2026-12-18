@@ -1,0 +1,14 @@
+{
+  "name": "one-services-admin-auth",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "node-appwrite": "^17.0.0",
+    "@simplewebauthn/server": "^13.1.0"
+  }
+}
