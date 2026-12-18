@@ -200,9 +200,69 @@ nav{width:100%}
 <button class="navbtn" onclick="showPage('home')">Home</button>
 <button class="navbtn" onclick="showPage('about')">About</button>
 <button class="navbtn" onclick="showPage('services')">Services</button>
-<button class="btn gold" id="loginNav" onclick="showPage('login')">Login</button> <a class="btn gold" id="adminLoginNav" href="admin-login.html" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Admin Login</a>
+<button class="btn gold" id="loginNav" onclick="showPage('login')">Login</button>
 <button class="btn gold hidden" id="dashboardNav" onclick="showPage('dashboard')">Dashboard</button>
 </nav>
+
+<style>
+#oneServicesLanguageBox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+#oneServicesLanguageBox label{margin:0;color:#fff;font-size:13px;font-weight:700}
+#oneServicesLanguageSelect{width:auto;min-width:145px;max-width:100%;padding:9px 12px;border-radius:8px;border:1px solid #b8d9f3;background:#fff;color:#102b45;font:inherit}
+@media(max-width:700px){#oneServicesLanguageBox{width:100%;margin:8px 0 0}#oneServicesLanguageSelect{flex:1}}
+</style>
+<div id="oneServicesLanguageBox" aria-label="Website language selector">
+  <label for="oneServicesLanguageSelect">🌐 Language / ಭಾಷೆ</label>
+  <select id="oneServicesLanguageSelect" aria-label="Choose website language">
+    <option value="en">English</option>
+    <option value="kn">ಕನ್ನಡ (Kannada)</option>
+    <option value="hi">हिन्दी (Hindi)</option>
+    <option value="te">తెలుగు (Telugu)</option>
+    <option value="ta">தமிழ் (Tamil)</option>
+    <option value="ml">മലയാളം (Malayalam)</option>
+    <option value="bn">বাংলা (Bengali)</option>
+    <option value="mr">मराठी (Marathi)</option>
+  </select>
+</div>
+<div id="google_translate_element" style="display:none"></div>
+<script>
+/* Whole-site language translation. Google Translate translates visible page text,
+   including page sections revealed later, while the cookie keeps the choice on refresh. */
+function googleTranslateElementInit(){
+  new google.translate.TranslateElement({
+    pageLanguage:'en',
+    includedLanguages:'en,kn,hi,te,ta,ml,bn,mr',
+    autoDisplay:false
+  },'google_translate_element');
+  var saved=localStorage.getItem('oneServicesLanguage') || 'en';
+  var selector=document.getElementById('oneServicesLanguageSelect');
+  if(selector) selector.value=saved;
+}
+(function(){
+  var selector=document.getElementById('oneServicesLanguageSelect');
+  if(!selector)return;
+  var allowed=['en','kn','hi','te','ta','ml','bn','mr'];
+  function setTranslateCookie(lang){
+    var value=lang==='en' ? '/' : '/en/'+lang;
+    document.cookie='googtrans='+value+';path=/;max-age='+(lang==='en'?0:31536000)+';SameSite=Lax';
+    // Also clear/set a host-scoped cookie in case the browser has one already.
+    document.cookie='googtrans='+value+';path=/;domain='+location.hostname+';max-age='+(lang==='en'?0:31536000)+';SameSite=Lax';
+  }
+  var saved=localStorage.getItem('oneServicesLanguage') || 'en';
+  if(allowed.indexOf(saved)!==-1) selector.value=saved;
+  selector.addEventListener('change',function(){
+    var lang=this.value;
+    if(allowed.indexOf(lang)===-1)return;
+    localStorage.setItem('oneServicesLanguage',lang);
+    setTranslateCookie(lang);
+    // Applying via the Google combo first avoids a reload when it is ready.
+    var combo=document.querySelector('.goog-te-combo');
+    if(combo){combo.value=lang;combo.dispatchEvent(new Event('change'));}
+    else { location.reload(); }
+  });
+})();
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
 </header>
 
 <main>

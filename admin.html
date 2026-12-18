@@ -43,7 +43,10 @@
   function message(text, type='') { const el=$('message'); el.textContent=text; el.className='notice'+(type?' '+type:''); el.classList.remove('hidden'); }
   async function callAdmin(payload) {
     const jwtResult = await account.createJWT();
-    const response = await fetch(FUNCTION_URL, {method:'POST', headers:{'Content-Type':'application/json','X-Appwrite-User-JWT':jwtResult.jwt}, body:JSON.stringify(payload)});
+    const adminSession=sessionStorage.getItem('oneServicesAdminSession')||'';
+    const expires=Number(sessionStorage.getItem('oneServicesAdminSessionExpires')||0);
+    if(!adminSession||Date.now()>expires){sessionStorage.removeItem('oneServicesAdminSession');location.href='/admin-login.html';throw new Error('Admin session expired. Please verify again.');}
+    const response = await fetch(FUNCTION_URL, {method:'POST', headers:{'Content-Type':'application/json','X-Appwrite-User-JWT':jwtResult.jwt,'X-Admin-Session':adminSession}, body:JSON.stringify(payload)});
     let data; try { data=await response.json(); } catch { throw new Error('Function returned a non-JSON response (HTTP '+response.status+').'); }
     if (!response.ok || data.ok === false) throw new Error(data.message || ('Request failed: HTTP '+response.status));
     return data;
@@ -73,8 +76,9 @@
   }
   async function loadRequests() { $('requests').innerHTML='<p class="muted">Loading requests…</p>'; try { const data=await callAdmin({action:'list_requests'}); renderRows(Array.isArray(data.rows)?data.rows:[]); } catch(e) { $('requests').innerHTML=''; message(e.message+' If this is unexpected, check the Appwrite Function logs and confirm its deployed URL.','error'); } }
   $('refreshBtn').addEventListener('click',loadRequests);
-  $('logoutBtn').addEventListener('click',()=>{ location.href='/admin-login.html'; });
-  (async()=>{try{currentUser=await account.get(); $('checking').classList.add('hidden'); $('dashboard').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden'); $('identity').textContent='Signed in as '+(currentUser.email||'Appwrite user'); await loadRequests();}catch(e){$('checking').classList.add('hidden');$('loginRequired').classList.remove('hidden');}})();
+  $('logoutBtn').addEventListener('click',async()=>{sessionStorage.removeItem('oneServicesAdminSession');sessionStorage.removeItem('oneServicesAdminSessionExpires');try{await account.deleteSession('current');}catch{} location.href='/';});
+  (async()=>{try{currentUser=await account.get(); $('identity').textContent='Checking admin permission…'; // Do not reveal dashboard until server verifies the signed passkey/OTP admin session.
+ await callAdmin({action:'list_requests'}); $('checking').classList.add('hidden'); $('dashboard').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden'); $('identity').textContent='Admin verified: '+(currentUser.email||'Appwrite user'); await loadRequests();}catch(e){$('checking').classList.add('hidden');$('loginRequired').classList.remove('hidden'); message(e.message||'Admin verification failed.','error');}})();
 })();
 </script>
 </body></html>
