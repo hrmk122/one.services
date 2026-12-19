@@ -600,6 +600,15 @@ Already have an account?
   <p class="muted" style="font-size:12px;margin-top:5px">If you select an existing logo, attach it manually in WhatsApp or email after the message opens.</p>
 </div>
 
+<section id="documentUploadSection" class="notice" style="margin:16px 0">
+<strong>Required document checklist</strong>
+<p id="documentHelp" style="margin:8px 0">Select a service to see the relevant document checklist.</p>
+<label for="documentUpload" style="display:block;margin:10px 0 5px">Upload supporting documents (optional)</label>
+<input id="documentUpload" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+<small style="display:block;margin-top:6px">PDF, JPG or PNG · Maximum 10 MB per file · Up to 8 files. Upload only documents required for this service. Do not upload passwords, OTPs, bank details or unrelated documents.</small>
+<div id="documentUploadStatus" aria-live="polite" style="margin-top:8px"></div>
+</section>
+
 <label id="additionalDetailsLabel">Additional Details</label>
 <textarea id="serviceDetails" rows="4" placeholder="Enter necessary details"></textarea>
 
@@ -695,6 +704,9 @@ const appwriteClient = new Appwrite.Client()
   .setProject(APPWRITE_PROJECT_ID);
 const account = new Appwrite.Account(appwriteClient);
 const tablesDB = new Appwrite.TablesDB(appwriteClient);
+const storage = new Appwrite.Storage(appwriteClient);
+const DOCUMENTS_BUCKET_ID = "6b265802001c77c6b8d9";
+const DOCUMENTS_ADMIN_USER_ID = "ONSSLN9180U24AN23S";
 
 const SERVICES = [
 {
@@ -1179,6 +1191,7 @@ select.appendChild(item);
 });
 
 document.getElementById("serviceDetails").value="";
+updateDocumentHelp();
 
 const isLogoOrder = selectedService.name === "Order Premium Logo";
 document.getElementById("logoOrderFields").classList.toggle("hidden", !isLogoOrder);
@@ -1200,6 +1213,46 @@ document.getElementById("notifyOwner").classList.add("hidden");
 showPage("request");
 
 }
+
+// SERVICE-SPECIFIC DOCUMENT CHECKLIST
+function updateDocumentHelp(){
+  const service=selectedService?.name||"";
+  const option=document.getElementById("serviceOption")?.value||"";
+  const help=document.getElementById("documentHelp");
+  const guidance={
+    "PAN Card Services":{
+      "New PAN Application":"Aadhaar (if using Aadhaar e-KYC), date-of-birth proof, and a recent photograph/signature if the selected PAN process asks for them.",
+      "PAN Correction":"Existing PAN/e-PAN and proof supporting each requested correction (name, date of birth or address).",
+      "PAN Reprint":"Existing PAN number or e-PAN details. Additional identity verification may be requested by the official portal."
+    },
+    "Voter ID Services":{
+      "New Voter Registration":"Recent passport-style photograph, age proof and current ordinary-residence/address proof.",
+      "Voter ID Correction":"Existing EPIC/Voter ID and proof supporting the specific correction.",
+      "Address Change":"Existing EPIC/Voter ID and proof of the new ordinary residence.",
+      "Voter Status Assistance":"EPIC number or application reference; upload supporting proof only if requested."
+    },
+    "Caste & Income Certificates":{
+      "Caste Certificate":"Aadhaar, residence/family details, school or study records, parents'/family caste proof if available, and any self-declaration or family-tree proof requested by the Karnataka portal.",
+      "Income Certificate":"Aadhaar, residence proof, ration card/family details and income evidence or self-declaration as requested by the Karnataka portal.",
+      "Caste and Income Certificate":"Aadhaar, residence proof, ration card/family details, school/study records, caste proof if available, and income evidence/self-declaration.",
+      "Certificate Renewal":"Existing certificate and updated supporting proof requested by the portal."
+    },
+    "Government Applications":{
+      "Government Job Application":"Read the recruitment notification first. Commonly: photo, signature, SSLC/PUC/degree certificates, caste/income or reservation certificates, and Kannada/rural/study certificates only if applicable.",
+      "Police Recruitment Application":"Recruitment-notification checklist; commonly photo, signature, SSLC/PUC/degree records, category certificate if applicable, and required eligibility/physical details.",
+      "Competitive Exam Application":"Exam notification checklist; commonly photo, signature, qualifying marks cards, ID and category certificate if applicable.",
+      "Other Government Application":"Upload only the documents explicitly listed in that scheme/application notification."
+    },
+    "Ration Card Services":"Ration card copy/number, Aadhaar of relevant family members, address proof and relationship proof for additions or corrections, as applicable.",
+    "Other Application Services":"Scholarship/bus-pass/education application notice, student ID, study/marks certificates, Aadhaar and income/caste certificate only where the scheme asks for them.",
+    "Order Premium Logo":"Optional reference logo, sketch or inspiration image (image files only)."
+  };
+  const text=service==="Ration Card Services"||service==="Other Application Services"||service==="Order Premium Logo"
+    ? guidance[service]
+    : ((guidance[service]||{})[option]||"Choose the required service to see its document checklist. Exact requirements depend on the official portal/notification.");
+  help.textContent=text+" Requirements can vary by application and official portal. Upload only what is necessary.";
+}
+document.getElementById("serviceOption").addEventListener("change",updateDocumentHelp);
 
 // SHOW THE SELECTED LOGO PACKAGE PRICE AND CUSTOMER CHARGES
 
@@ -1289,9 +1342,35 @@ if(selectedService.name === "Order Premium Logo"){
 }
 
 const id="SLN-"+String(Date.now()).slice(-8);
-const savedDetails=(details ? details+"\n\n" : "")+"Reference: "+id;
+let savedDetails=(details ? details+"\n\n" : "")+"Reference: "+id;
+const pickedDocs=[...document.getElementById("documentUpload").files];
+const logoFile=document.getElementById("logoUpload")?.files?.[0];
+if(logoFile) pickedDocs.push(logoFile);
+if(pickedDocs.length>8){toast("Upload a maximum of 8 files.");return;}
+const allowedTypes=["application/pdf","image/jpeg","image/png"];
+for(const file of pickedDocs){
+  if(!allowedTypes.includes(file.type) || file.size>10*1024*1024){toast("Only PDF, JPG or PNG files up to 10 MB each are allowed.");return;}
+}
+const uploadedDocs=[];
 
 try{
+  for(const file of pickedDocs){
+    const uploaded=await storage.createFile({
+      bucketId:DOCUMENTS_BUCKET_ID,
+      fileId:Appwrite.ID.unique(),
+      file,
+      permissions:[
+        Appwrite.Permission.read(Appwrite.Role.user(currentUser.id)),
+        Appwrite.Permission.update(Appwrite.Role.user(currentUser.id)),
+        Appwrite.Permission.delete(Appwrite.Role.user(currentUser.id)),
+        Appwrite.Permission.read(Appwrite.Role.user(DOCUMENTS_ADMIN_USER_ID))
+      ]
+    });
+    uploadedDocs.push({id:uploaded.$id,name:file.name,size:file.size,type:file.type});
+  }
+  if(uploadedDocs.length){
+    savedDetails+="\n\nUploaded Documents (private):\n"+uploadedDocs.map((f,i)=>(i+1)+". "+f.name+" | fileId: "+f.id+" | "+f.type+" | "+f.size+" bytes").join("\n");
+  }
   await tablesDB.createRow({
     databaseId:APPWRITE_DATABASE_ID,
     tableId:APPWRITE_REQUESTS_TABLE_ID,
@@ -1307,6 +1386,7 @@ try{
     permissions:rowPermissions(currentUser.id)
   });
 }catch(err){
+  for(const file of uploadedDocs){try{await storage.deleteFile({bucketId:DOCUMENTS_BUCKET_ID,fileId:file.id});}catch(cleanupError){console.warn("Could not clean up uploaded document:",cleanupError);}}
   console.error("Appwrite service request error:",err);
   toast(appwriteErrorMessage(err,"Request could not be saved. Check Appwrite table columns and permissions."));
   return;
@@ -1317,6 +1397,9 @@ try{
 document.getElementById("requestConfirmation").textContent=
 "Your service request has been received successfully. Reference: "+id+". Please check your customer dashboard for updates.";
 
+document.getElementById("documentUpload").value="";
+if(document.getElementById("logoUpload"))document.getElementById("logoUpload").value="";
+document.getElementById("documentUploadStatus").textContent=uploadedDocs.length?uploadedDocs.length+" document(s) uploaded securely.":"No documents uploaded.";
 document.getElementById("notifyOwner").classList.remove("hidden");
 document.getElementById("serviceForm").classList.add("hidden");
 
