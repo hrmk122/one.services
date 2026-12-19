@@ -868,7 +868,9 @@ async function getRequests(){
     const match=(row.details || "").match(/Reference:\s*(SLN-[A-Za-z0-9-]+)/);
     const note=String(row.admin_note || "");
     const paymentMatch=note.match(/\[PAYMENT_STATUS:(pending|submitted|verified)\]/i);
-    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",amount:row.admin_amount,paymentStatus:paymentMatch?paymentMatch[1].toLowerCase():(row.admin_amount!==undefined && row.admin_amount!==null ? "pending":"not_set"),date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
+    const serviceMatch=note.match(/\[SERVICE_CHARGE:([0-9.]+)\]/i);
+    const feeMatch=note.match(/\[APPLICATION_FEE:([0-9.]+)\]/i);
+    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",amount:row.admin_amount,serviceCharge:serviceMatch?Number(serviceMatch[1]):null,applicationFee:feeMatch?Number(feeMatch[1]):null,paymentStatus:paymentMatch?paymentMatch[1].toLowerCase():(row.admin_amount!==undefined && row.admin_amount!==null ? "pending":"not_set"),date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
   });
 }
 
@@ -1398,7 +1400,11 @@ async function trackMyRequest(){
     state.textContent="Current Status: "+statusLabel;
     state.style.fontWeight="700";
     const amount=document.createElement("p");
-    amount.textContent="Service Amount: "+(request.amount!==undefined && request.amount!==null && request.amount!=="" ? "₹"+Number(request.amount).toLocaleString("en-IN") : "Not assigned yet");
+    if(request.serviceCharge!==null && request.applicationFee!==null){
+      amount.textContent="Service Charge: ₹"+request.serviceCharge.toLocaleString("en-IN")+" | Application Fee: ₹"+request.applicationFee.toLocaleString("en-IN")+" | Total Amount: ₹"+Number(request.amount||0).toLocaleString("en-IN");
+    }else{
+      amount.textContent="Total Amount: "+(request.amount!==undefined && request.amount!==null && request.amount!=="" ? "₹"+Number(request.amount).toLocaleString("en-IN") : "Not assigned yet");
+    }
     amount.style.fontWeight="700";
     const payment=document.createElement("p");
     const paymentLabels={not_set:"Not assigned",pending:"Not Paid / Awaiting Payment",submitted:"Payment Submitted – Verification Pending",verified:"Payment Verified"};
