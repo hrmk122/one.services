@@ -58,7 +58,7 @@
         ? '<div style="margin-top:12px;padding:12px;background:#f7faff;border:1px solid #e4eaf1;border-radius:9px"><strong>Customer Uploaded Documents ('+documentLines.length+')</strong><div style="display:grid;gap:8px;margin-top:8px">'+documentLines.map(line=>{
             const match=line.match(/^\s*\d+\.\s*(.*?)\s*—\s*(.*?)\s*\|\s*fileId:\s*([A-Za-z0-9][A-Za-z0-9._-]*)/);
             if(!match)return '';
-            return '<div class="row between" style="gap:8px"><span style="overflow-wrap:anywhere;font-size:13px">'+escapeHtml(match[1])+' · '+escapeHtml(match[2])+'</span><button type="button" class="secondary" data-doc-download="'+escapeHtml(match[3])+'">View / Download</button></div>';
+            return '<div class="row between" style="gap:8px"><span style="overflow-wrap:anywhere;font-size:13px">'+escapeHtml(match[1])+' · '+escapeHtml(match[2])+'</span><span class="row" style="gap:6px"><button type="button" class="secondary" data-doc-action="view" data-file-id="'+escapeHtml(match[3])+'">View</button><button type="button" data-doc-action="download" data-file-id="'+escapeHtml(match[3])+'">Download</button></span></div>';
           }).join('')+'</div></div>'
         : '';
       const noteText=String(r.admin_note??'');
@@ -75,17 +75,25 @@
       const i=input.id.split('-')[1],service=Number($('svc-'+i).value||0),fee=Number($('fee-'+i).value||0);
       $('total-'+i).textContent='Total: ₹'+(service+fee).toLocaleString('en-IN');
     }));
-    host.querySelectorAll('button[data-doc-download]').forEach(btn=>btn.addEventListener('click',async()=>{
-      const fileId=btn.dataset.docDownload;
+    host.querySelectorAll('button[data-doc-action]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const fileId=btn.dataset.fileId;
+      const action=btn.dataset.docAction;
+      const previewTab=action==='view'?window.open('about:blank','_blank'):null;
       btn.disabled=true;
       const oldText=btn.textContent;
       btn.textContent='Preparing…';
       try{
         const result=await callAdmin({action:'create_document_download',fileId});
-        if(!result.downloadUrl)throw new Error('Secure download link was not returned.');
-        window.open(result.downloadUrl,'_blank','noopener');
-        btn.textContent='Opened';
+        const targetUrl=action==='view'?result.viewUrl:result.downloadUrl;
+        if(!targetUrl)throw new Error('Secure document link was not returned.');
+        if(action==='view'){
+          if(previewTab){previewTab.location.href=targetUrl;}else{window.location.href=targetUrl;}
+        }else{
+          window.open(targetUrl,'_blank','noopener');
+        }
+        btn.textContent=action==='view'?'Viewed':'Downloaded';
       }catch(e){
+        if(previewTab)previewTab.close();
         message(e.message,'error');
         btn.textContent=oldText;
       }finally{btn.disabled=false}
