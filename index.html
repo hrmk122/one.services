@@ -527,6 +527,21 @@ Already have an account?
 
 <div class="panel section">
 <div class="between">
+<h2>Track Your Request</h2>
+<button class="btn secondary" onclick="loadRequests()">Refresh</button>
+</div>
+<p class="muted">Enter your Reference Number to check the latest status of your service request.</p>
+<div class="between" style="align-items:flex-end">
+<div style="flex:1;min-width:220px">
+<label for="trackReference">Reference Number</label>
+<input id="trackReference" type="text" placeholder="Example: SLN-XXXXXXXX" autocomplete="off">
+</div>
+<button class="btn primary" type="button" onclick="trackMyRequest()">Check Status</button>
+</div>
+<div id="trackResult" style="margin-top:15px" aria-live="polite"></div>
+</div>
+<div class="panel section">
+<div class="between">
 <h2>My Service Requests</h2>
 <button class="btn secondary" onclick="loadRequests()">Refresh</button>
 </div>
@@ -851,7 +866,7 @@ async function getRequests(){
   });
   return (response.rows || []).map(row=>{
     const match=(row.details || "").match(/Reference:\s*(SLN-[A-Za-z0-9-]+)/);
-    return {id:match?match[1]:String(row.id || row.$id),userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
+    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
   });
 }
 
@@ -1354,6 +1369,40 @@ async function loadRequests(){
     item.append(title,type,reference,date);
     box.appendChild(item);
   });
+}
+
+async function trackMyRequest(){
+  const input=document.getElementById("trackReference");
+  const result=document.getElementById("trackResult");
+  const reference=(input?.value || "").trim().toUpperCase();
+  result.textContent="";
+  if(!reference){result.textContent="Please enter your Reference Number.";return;}
+  if(!currentUser){result.textContent="Please login to check your request status.";return;}
+  try{
+    const requests=await getRequests();
+    const request=requests.find(item=>String(item.id).toUpperCase()===reference);
+    if(!request){result.textContent="No request found with this Reference Number in your account.";return;}
+    const status=String(request.status || "pending").toLowerCase();
+    const statusLabel=status.charAt(0).toUpperCase()+status.slice(1);
+    const card=document.createElement("div");
+    card.className="request-item";
+    const heading=document.createElement("strong");
+    heading.textContent=request.service || "Service Request";
+    const type=document.createElement("p");
+    type.textContent=request.type || "";
+    const ref=document.createElement("p");
+    ref.textContent="Reference: "+request.id;
+    const state=document.createElement("p");
+    state.textContent="Current Status: "+statusLabel;
+    state.style.fontWeight="700";
+    const date=document.createElement("small");
+    date.textContent="Submitted: "+request.date;
+    card.append(heading,type,ref,state,date);
+    result.appendChild(card);
+  }catch(err){
+    console.error("Could not track request:",err);
+    result.textContent="Unable to check status right now. Please try again.";
+  }
 }
 
 // RESTORE EXISTING APPWRITE SESSION
