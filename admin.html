@@ -65,8 +65,8 @@
       const paymentMatch=noteText.match(/\\[PAYMENT_STATUS:(pending|submitted|verified)\\]/i);
       const storedPayment=String(r.payment_status||'').toLowerCase();
       const paymentStatus=['pending','submitted','verified'].includes(storedPayment)?storedPayment:(storedPayment==='unpaid'?'pending':(paymentMatch?paymentMatch[1].toLowerCase():'pending'));
-      const serviceMatch=noteText.match(/\\[SERVICE_CHARGE:([0-9.]+)\\]/i);
-      const feeMatch=noteText.match(/\\[APPLICATION_FEE:([0-9.]+)\\]/i);
+      const serviceMatch=noteText.match(/\[SERVICE_CHARGE:([0-9.]+)\]/i);
+      const feeMatch=noteText.match(/\[APPLICATION_FEE:([0-9.]+)\]/i);
       const serviceCharge=r.service_charge!==undefined&&r.service_charge!==null?r.service_charge:(serviceMatch?serviceMatch[1]:(r.admin_amount??''));
       const applicationFee=r.application_fee!==undefined&&r.application_fee!==null?r.application_fee:(feeMatch?feeMatch[1]:'0');
       const totalAmount=r.total_amount!==undefined&&r.total_amount!==null?Number(r.total_amount):(Number(serviceCharge||0)+Number(applicationFee||0));
