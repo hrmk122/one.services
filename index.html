@@ -1197,6 +1197,7 @@ select.appendChild(item);
 
 document.getElementById("serviceDetails").value="";
 updateDocumentHelp();
+renderDocumentUploadInputs();
 
 const isLogoOrder = selectedService.name === "Order Premium Logo";
 document.getElementById("logoOrderFields").classList.toggle("hidden", !isLogoOrder);
@@ -1219,35 +1220,82 @@ showPage("request");
 
 }
 
-// CUSTOMER-FRIENDLY ONE-BY-ONE DOCUMENT UPLOAD
-function addDocumentUploadInput(){
+// DOCUMENT UPLOAD FIELDS: one clearly named file input per document
+const DOCUMENT_FIELDS = {
+  "PAN Card Services": {
+    "New PAN Application":["Aadhaar Card (if using e-KYC)","Date of Birth Proof","Recent Photograph","Signature (if requested)"],
+    "PAN Correction":["Existing PAN Card / e-PAN","Proof for Name / DOB / Address Correction"],
+    "PAN Reprint":["Existing PAN Card / e-PAN (if available)"]
+  },
+  "Voter ID Services": {
+    "New Voter Registration":["Recent Passport-size Photograph","Age Proof","Current Address Proof"],
+    "Voter ID Correction":["Existing Voter ID / EPIC","Proof Supporting the Correction"],
+    "Address Change":["Existing Voter ID / EPIC","New Address Proof"],
+    "Voter Status Assistance":["Voter ID / EPIC or Application Reference (optional)"]
+  },
+  "Caste & Income Certificates": {
+    "Caste Certificate":["Aadhaar Card","Residence Proof","School / Study Record","Family Caste Proof (if available)","Family Tree / Self-declaration (if portal asks)"],
+    "Income Certificate":["Aadhaar Card","Residence Proof","Ration Card / Family Details","Income Proof / Self-declaration"],
+    "Caste and Income Certificate":["Aadhaar Card","Residence Proof","Ration Card / Family Details","School / Study Record","Family Caste Proof (if available)","Income Proof / Self-declaration"],
+    "Certificate Renewal":["Existing Certificate","Updated Supporting Proof"]
+  },
+  "Government Applications": {
+    "Government Job Application":["Recent Photograph","Signature","SSLC / PUC / Degree Certificates","Caste / Income Certificate (if applicable)","Other Notification-required Documents"],
+    "Police Recruitment Application":["Recent Photograph","Signature","SSLC / PUC / Degree Certificates","Category Certificate (if applicable)","Other Notification-required Documents"],
+    "Competitive Exam Application":["Recent Photograph","Signature","Qualifying Marks Card / Certificate","ID Proof","Category Certificate (if applicable)"],
+    "Other Government Application":["Document 1 (as listed in official notification)","Additional Supporting Document (if required)"]
+  },
+  "Ration Card Services":["Existing Ration Card (if available)","Aadhaar Card(s) of Relevant Family Members","Address Proof","Relationship Proof (if required)"],
+  "Other Application Services":["Application / Scheme Notice","Student ID (if applicable)","Study / Marks Certificate (if applicable)","Aadhaar / Income / Caste Certificate (only if required)"],
+  "Order Premium Logo":["Reference Logo / Sketch (optional)"]
+};
+function getDocumentFieldNames(){
+  const service=selectedService?.name||"";
+  const option=document.getElementById("serviceOption")?.value||"";
+  const group=DOCUMENT_FIELDS[service];
+  if(!group)return [];
+  return Array.isArray(group)?group:(group[option]||[]);
+}
+function renderDocumentUploadInputs(){
   const holder=document.getElementById("documentUploadInputs");
-  const count=holder.querySelectorAll(".document-upload-input").length;
-  if(count>=8){toast("You can add a maximum of 8 documents.");return;}
-  const row=document.createElement("div");
-  row.className="document-upload-row";
-  row.style.cssText="display:flex;gap:8px;align-items:center;margin:8px 0";
-  const input=document.createElement("input");
-  input.type="file";
-  input.accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
-  input.className="document-upload-input";
-  input.style.cssText="min-width:0;flex:1";
-  const remove=document.createElement("button");
-  remove.type="button";
-  remove.className="btn";
-  remove.textContent="Remove";
-  remove.addEventListener("click",()=>{row.remove();updateDocumentUploadStatus();});
-  row.append(input,remove);
-  holder.appendChild(row);
-  input.addEventListener("change",updateDocumentUploadStatus);
+  if(!holder)return;
+  holder.innerHTML="";
+  const names=getDocumentFieldNames();
+  if(!names.length){
+    holder.textContent="Select a required service to show the correct document upload fields.";
+    updateDocumentUploadStatus();
+    return;
+  }
+  names.forEach((name,index)=>{
+    const row=document.createElement("div");
+    row.className="document-upload-row";
+    row.style.cssText="margin:12px 0;padding:10px;border:1px solid var(--border-color, #ddd);border-radius:8px";
+    const label=document.createElement("label");
+    label.textContent=(index+1)+". "+name;
+    label.style.cssText="display:block;font-weight:600;margin-bottom:6px";
+    const input=document.createElement("input");
+    input.type="file";
+    input.accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
+    input.className="document-upload-input";
+    input.dataset.documentLabel=name;
+    input.style.cssText="display:block;width:100%;min-width:0";
+    input.addEventListener("change",updateDocumentUploadStatus);
+    row.append(label,input);
+    holder.appendChild(row);
+  });
+  updateDocumentUploadStatus();
 }
 function getSelectedDocuments(){
-  return [...document.querySelectorAll(".document-upload-input")].filter(input=>input.files&&input.files[0]).map(input=>input.files[0]);
+  return [...document.querySelectorAll(".document-upload-input")]
+    .filter(input=>input.files&&input.files[0])
+    .map(input=>({file:input.files[0],label:input.dataset.documentLabel||"Supporting Document"}));
 }
 function updateDocumentUploadStatus(){
-  const files=getSelectedDocuments();
+  const items=getSelectedDocuments();
   const status=document.getElementById("documentUploadStatus");
-  if(status) status.textContent=files.length ? files.length+" file(s) selected: "+files.map(f=>f.name).join(", ") : "No documents selected.";
+  if(status) status.textContent=items.length
+    ? items.length+" document(s) selected: "+items.map(item=>item.label+" — "+item.file.name).join("; ")
+    : "No documents selected.";
 }
 
 // SERVICE-SPECIFIC DOCUMENT CHECKLIST
@@ -1287,6 +1335,7 @@ function updateDocumentHelp(){
     ? guidance[service]
     : ((guidance[service]||{})[option]||"Choose the required service to see its document checklist. Exact requirements depend on the official portal/notification.");
   help.textContent=text+" Requirements can vary by application and official portal. Upload only what is necessary.";
+  renderDocumentUploadInputs();
 }
 document.getElementById("serviceOption").addEventListener("change",updateDocumentHelp);
 
@@ -1381,16 +1430,17 @@ const id="SLN-"+String(Date.now()).slice(-8);
 let savedDetails=(details ? details+"\n\n" : "")+"Reference: "+id;
 const pickedDocs=getSelectedDocuments();
 const logoFile=document.getElementById("logoUpload")?.files?.[0];
-if(logoFile) pickedDocs.push(logoFile);
+if(logoFile) pickedDocs.push({file:logoFile,label:"Reference Logo / Sketch"});
 if(pickedDocs.length>8){toast("Upload a maximum of 8 files.");return;}
 const allowedTypes=["application/pdf","image/jpeg","image/png"];
-for(const file of pickedDocs){
-  if(!allowedTypes.includes(file.type) || file.size>10*1024*1024){toast("Only PDF, JPG or PNG files up to 10 MB each are allowed.");return;}
+for(const item of pickedDocs){
+  if(!allowedTypes.includes(item.file.type) || item.file.size>10*1024*1024){toast("Only PDF, JPG or PNG files up to 10 MB each are allowed.");return;}
 }
 const uploadedDocs=[];
 
 try{
-  for(const file of pickedDocs){
+  for(const item of pickedDocs){
+    const file=item.file;
     const uploaded=await storage.createFile({
       bucketId:DOCUMENTS_BUCKET_ID,
       fileId:Appwrite.ID.unique(),
@@ -1402,10 +1452,10 @@ try{
         Appwrite.Permission.read(Appwrite.Role.user(DOCUMENTS_ADMIN_USER_ID))
       ]
     });
-    uploadedDocs.push({id:uploaded.$id,name:file.name,size:file.size,type:file.type});
+    uploadedDocs.push({id:uploaded.$id,name:file.name,label:item.label,size:file.size,type:file.type});
   }
   if(uploadedDocs.length){
-    savedDetails+="\n\nUploaded Documents (private):\n"+uploadedDocs.map((f,i)=>(i+1)+". "+f.name+" | fileId: "+f.id+" | "+f.type+" | "+f.size+" bytes").join("\n");
+    savedDetails+="\n\nUploaded Documents (private):\n"+uploadedDocs.map((f,i)=>(i+1)+". "+f.label+" — "+f.name+" | fileId: "+f.id+" | "+f.type+" | "+f.size+" bytes").join("\n");
   }
   await tablesDB.createRow({
     databaseId:APPWRITE_DATABASE_ID,
@@ -1433,7 +1483,7 @@ try{
 document.getElementById("requestConfirmation").textContent=
 "Your service request has been received successfully. Reference: "+id+". Please check your customer dashboard for updates.";
 
-document.getElementById("documentUploadInputs").innerHTML='<div class="document-upload-row" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input class="document-upload-input" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" style="min-width:0;flex:1"></div>';
+renderDocumentUploadInputs();
 if(document.getElementById("logoUpload"))document.getElementById("logoUpload").value="";
 document.getElementById("documentUploadStatus").textContent=uploadedDocs.length?uploadedDocs.length+" document(s) uploaded securely.":"No documents uploaded.";
 document.getElementById("notifyOwner").classList.remove("hidden");
