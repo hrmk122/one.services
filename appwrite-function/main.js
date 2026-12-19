@@ -152,11 +152,14 @@ export default async ({ req, res, log, error }) => {
 
     return json(res, 400, { ok: false, message: 'Unknown action.' }, headers);
   } catch (e) {
-    error?.(e?.stack || String(e));
+    const details = e?.stack || e?.message || String(e);
+    log?.('ONE SERVICES Admin API error: ' + details);
+    error?.('ONE SERVICES Admin API error: ' + details);
     const status = Number(e?.code) >= 400 && Number(e.code) < 600 ? Number(e.code) : 500;
     return json(res, status, {
       ok: false,
-      message: status === 500 ? 'Server error. Check Appwrite Function logs.' : (e.message || 'Request failed.')
+      message: e?.message || 'Request failed.',
+      code: e?.code || status
     }, headers);
   }
 };
