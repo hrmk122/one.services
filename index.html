@@ -610,20 +610,9 @@ Do not enter passwords, OTPs, bank PINs or unnecessary sensitive identity inform
 <button class="btn primary full" type="submit">Submit Request</button>
 </form>
 
-<div id="notifyOwner" class="success-box hidden">
-<h3>Request Saved Successfully!</h3>
-<p id="requestConfirmation"></p>
-
-<p><b>Send this request to the owner:</b></p>
-
-<div class="success-actions">
-<button class="btn primary" id="sendWhatsApp">Send via WhatsApp</button>
-<button class="btn secondary" id="sendEmail">Send via Email</button>
-</div>
-
-<p class="muted" style="font-size:12px;margin-top:10px">
-Select WhatsApp or Email. Your app will open with the request details. Press Send to notify the owner.
-</p>
+<div id="notifyOwner" class="success-box hidden" role="status" aria-live="polite">
+<h3>Request Submitted Successfully!</h3>
+<p id="requestConfirmation">Your service request has been received successfully. Please check your customer dashboard for updates.</p>
 </div>
 
 <button class="back" onclick="showPage('dashboard')">← Back to Dashboard</button>
@@ -706,10 +695,6 @@ const appwriteClient = new Appwrite.Client()
   .setProject(APPWRITE_PROJECT_ID);
 const account = new Appwrite.Account(appwriteClient);
 const tablesDB = new Appwrite.TablesDB(appwriteClient);
-
-// OWNER CONTACT DETAILS
-const OWNER_WHATSAPP = "919180334054";
-const OWNER_EMAIL = "oneservicessln@gmail.com";
 
 const SERVICES = [
 {
@@ -1300,7 +1285,6 @@ if(selectedService.name === "Order Premium Logo"){
 }
 
 const id="SLN-"+String(Date.now()).slice(-8);
-const date=new Date().toLocaleString();
 const savedDetails=(details ? details+"\n\n" : "")+"Reference: "+id;
 
 try{
@@ -1324,64 +1308,15 @@ try{
   return;
 }
 
-// OWNER MESSAGE
-
-lastRequestMessage=
-`NEW SERVICE REQUEST - SLN MADHU H R
-
-Reference: ${id}
-
-Customer: ${currentUser.name}
-
-Mobile: ${currentUser.mobile}
-
-Email: ${currentUser.email}
-
-Service Category: ${selectedService.name}
-
-Required Service: ${type}
-
-Details: ${details || "Not provided"}
-
-Submitted: ${date}`;
-
-// SHOW NOTIFICATION OPTIONS
+// SHOW SUCCESS MESSAGE ONLY — no WhatsApp or email handoff.
 
 document.getElementById("requestConfirmation").textContent=
-"Reference: "+id+". Choose WhatsApp or Email below.";
+"Your service request has been received successfully. Reference: "+id+". Please check your customer dashboard for updates.";
 
 document.getElementById("notifyOwner").classList.remove("hidden");
-
 document.getElementById("serviceForm").classList.add("hidden");
 
-// WHATSAPP BUTTON
-
-document.getElementById("sendWhatsApp").onclick=function(){
-
-const url=
-"https://wa.me/"+OWNER_WHATSAPP+
-"?text="+encodeURIComponent(lastRequestMessage);
-
-window.open(url,"_blank","noopener");
-
-};
-
-// EMAIL BUTTON
-
-document.getElementById("sendEmail").onclick=function(){
-
-const subject="New Service Request "+id;
-
-const url=
-"mailto:"+OWNER_EMAIL+
-"?subject="+encodeURIComponent(subject)+
-"&body="+encodeURIComponent(lastRequestMessage);
-
-window.location.href=url;
-
-};
-
-toast("Request saved. Choose WhatsApp or Email.");
+toast("Request submitted successfully.");
 
 loadRequests();
 
