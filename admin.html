@@ -28,9 +28,11 @@
     <div class="card" id="helpDeskInbox"><div class="row between"><div><h2 style="margin:0">🤖 Help Desk Inbox</h2><p class="muted" style="margin:5px 0">Customer messages and replies</p></div><button id="refreshHelpDesk" class="secondary" type="button">Refresh inbox</button></div><div id="helpDeskInboxRows" style="margin-top:12px"></div></div>
     <div class="toolbar"><input id="requestSearch" type="search" placeholder="Search by customer, service, mobile, email or request ID…" aria-label="Search applications"><select id="sortRequests" aria-label="Sort applications"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
     <div class="tabs" id="requestTabs">
-      <button type="button" data-filter="completed" class="active">✓ Completed Applications</button>
-      <button type="button" data-filter="all">All Applications</button>
-    </div>
+<button type="button" data-filter="pending" class="active">New / Received</button>
+<button type="button" data-filter="accepted">Accepted</button>
+<button type="button" data-filter="processing">Processing</button>
+<button type="button" data-filter="completed">Completed</button>
+<button type="button" data-filter="all">All Applications</button></div>
     <div id="requests" class="card" style="margin-top:10px"><p class="muted">Loading requests…</p></div>
   </section>
 </main>
@@ -50,16 +52,16 @@
     return data;
   }
   let allRows=[];
-  let activeFilter='completed';
+  let activeFilter='pending';
   let searchTerm='';
   let sortOrder='newest';
   function renderRows(rows) {
     allRows=rows.slice().sort((a,b)=>{const da=Date.parse(a.$createdAt||a.created_at||a.date||0)||0,db=Date.parse(b.$createdAt||b.created_at||b.date||0)||0;return sortOrder==='oldest'?da-db:db-da;});
     rows=allRows;
     $('allCount').textContent=rows.length;
-    $('pendingCount').textContent=rows.filter(r=>(r.status||'pending').toLowerCase()==='pending').length;
-    $('processingCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='processing').length;
-    $('acceptedCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='accepted').length;
+    if($('pendingCount')) $('pendingCount').textContent=rows.filter(r=>(r.status||'pending').toLowerCase()==='pending').length;
+    if($('processingCount')) $('processingCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='processing').length;
+    if($('acceptedCount')) $('acceptedCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='accepted').length;
     $('rejectedCount')?.textContent=rows.filter(r=>(r.status||'').toLowerCase()==='rejected').length;
     if($('completedCount')) $('completedCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='completed').length;
     const host=$('requests');
@@ -79,78 +81,42 @@
             return '<div class="row between" style="gap:8px"><span style="overflow-wrap:anywhere;font-size:13px">'+escapeHtml(match[1])+' · '+escapeHtml(match[2])+'</span><span class="row" style="gap:6px"><button type="button" class="secondary" data-doc-action="view" data-file-id="'+escapeHtml(match[3])+'">View</button><button type="button" data-doc-action="download" data-file-id="'+escapeHtml(match[3])+'">Download</button></span></div>';
           }).join('')+'</div></div>'
         : '';
-      const noteText=String(r.admin_note??'');
-      const paymentMatch=noteText.match(/\\[PAYMENT_STATUS:(pending|submitted|verified)\\]/i);
-      const storedPayment=String(r.payment_status||'').toLowerCase();
-      const paymentStatus=['pending','submitted','verified'].includes(storedPayment)?storedPayment:(storedPayment==='unpaid'?'pending':(paymentMatch?paymentMatch[1].toLowerCase():'pending'));
-      const serviceMatch=noteText.match(/\[SERVICE_CHARGE:([0-9.]+)\]/i);
-      const feeMatch=noteText.match(/\[APPLICATION_FEE:([0-9.]+)\]/i);
-      const serviceCharge=r.service_charge!==undefined&&r.service_charge!==null?r.service_charge:(serviceMatch?serviceMatch[1]:(r.admin_amount??''));
-      const applicationFee=r.application_fee!==undefined&&r.application_fee!==null?r.application_fee:(feeMatch?feeMatch[1]:'0');
-      const totalAmount=r.total_amount!==undefined&&r.total_amount!==null?Number(r.total_amount):(Number(serviceCharge||0)+Number(applicationFee||0));
-      const cleanNote=noteText.replace(/\[(?:PAYMENT_STATUS:(?:pending|submitted|verified)|SERVICE_CHARGE:[0-9.]+|APPLICATION_FEE:[0-9.]+)\]/ig,'').trim();
-      return `<article class="request"><div class="row between"><h3>${escapeHtml(serviceTitle)}</h3><span class="muted" style="font-size:12px">${escapeHtml(String(r.status||'pending').toUpperCase())}</span></div><div class="muted" style="font-size:13px;margin:2px 0 6px">${escapeHtml(customerName)} · ${escapeHtml(created?new Date(created).toLocaleString('en-IN'):'Date not available')}</div><div class="muted" style="font-size:12px">Request ID: ${escapeHtml(id)}</div><div class="kv">${fields}</div>${documentsHtml}<div class="request-footer"><span class="completed-pill">✓ Application received</span><span class="muted">Customer documents are available above.</span></div></article>`;
+      const paymentStatus=String(r.payment_status||'pending').toLowerCase();
+      const utr=String(r.transaction_id||'').trim();
+      const status=String(r.status||'pending').toLowerCase();
+      const actions=[];
+      if(status==='pending') actions.push('<button type="button" data-stage="accepted" data-id="'+escapeHtml(id)+'">Accept Application</button>');
+      if(status==='accepted') actions.push('<button type="button" class="secondary" data-verify-payment data-id="'+escapeHtml(id)+'" data-utr="'+escapeHtml(utr)+'" '+(utr?'':'disabled title="Customer UTR not submitted yet"')+'>Verify UTR</button>');
+      if(status==='accepted'&&paymentStatus==='verified') actions.push('<button type="button" data-stage="processing" data-id="'+escapeHtml(id)+'">Move to Processing</button>');
+      if(status==='processing') actions.push('<label style="min-width:220px">Final application PDF<input type="file" accept="application/pdf,.pdf" data-final-pdf data-id="'+escapeHtml(id)+'"></label><button type="button" data-upload-final data-id="'+escapeHtml(id)+'">Upload Final PDF & Complete</button>');
+      if(status==='pending'||status==='accepted') actions.push('<button type="button" class="danger" data-stage="rejected" data-id="'+escapeHtml(id)+'">Reject</button>');
+      const paymentLabel=paymentStatus==='verified'?'Payment Verified':paymentStatus==='submitted'?'UTR Submitted – Verification Pending':'Awaiting Payment / UTR';
+      return '<article class="request"><div class="row between"><h3>'+escapeHtml(serviceTitle)+'</h3><span class="completed-pill">'+escapeHtml(status.toUpperCase())+'</span></div><div class="muted" style="font-size:13px;margin:2px 0 6px">'+escapeHtml(customerName)+' · '+escapeHtml(created?new Date(created).toLocaleString('en-IN'):'Date not available')+'</div><div class="muted" style="font-size:12px">Request ID: '+escapeHtml(id)+'</div><div class="kv">'+fields+'</div><div class="notice">Payment: '+escapeHtml(paymentLabel)+(utr?' · UTR: '+escapeHtml(utr):'')+'</div>'+documentsHtml+'<div class="actions">'+actions.join('')+'</div></article>';
     }).join('');
-    host.querySelectorAll('input[id^="svc-"],input[id^="fee-"]').forEach(input=>input.addEventListener('input',()=>{
-      const i=input.id.split('-')[1],service=Number($('svc-'+i).value||0),fee=Number($('fee-'+i).value||0);
-      $('total-'+i).textContent='Total: ₹'+(service+fee).toLocaleString('en-IN');
-    }));
-    host.querySelectorAll('button[data-doc-action]').forEach(btn=>btn.addEventListener('click',async()=>{
-      const fileId=btn.dataset.fileId;
-      const action=btn.dataset.docAction;
-      const previewTab=action==='view'?window.open('about:blank','_blank'):null;
-      btn.disabled=true;
-      const oldText=btn.textContent;
-      btn.textContent='Preparing…';
-      try{
-        const result=await callAdmin({action:'create_document_download',fileId});
-        const targetUrl=action==='view'?result.viewUrl:result.downloadUrl;
-        if(!targetUrl)throw new Error('Secure document link was not returned.');
-        if(action==='view'){
-          if(previewTab){previewTab.location.href=targetUrl;}else{window.location.href=targetUrl;}
-        }else{
-          window.open(targetUrl,'_blank','noopener');
-        }
-        btn.textContent=action==='view'?'Viewed':'Downloaded';
-      }catch(e){
-        if(previewTab)previewTab.close();
-        message(e.message,'error');
-        btn.textContent=oldText;
-      }finally{btn.disabled=false}
-    }));
-
     host.querySelectorAll('button[data-verify-payment]').forEach(btn=>btn.addEventListener('click',async()=>{
-      const rowId=btn.dataset.id,status=(btn.dataset.status||'pending').trim().toLowerCase(),utr=(btn.dataset.utr||'').trim();
+      const rowId=btn.dataset.id,utr=(btn.dataset.utr||'').trim();
       if(!utr){message('Customer has not submitted a UTR yet.','error');return;}
-      if(!confirm('Verify UTR '+utr+' against your bank / PhonePe transaction, then mark payment as verified?'))return;
+      if(!confirm('Verify UTR '+utr+' against your bank / PhonePe transaction?'))return;
       btn.disabled=true;
-      try{
-        await callAdmin({action:'update_request',rowId,status,payment_status:'verified'});
-        message('UTR verified and payment marked verified.','success');await loadRequests();
-      }catch(e){message(e.message,'error');btn.disabled=false;}
+      try{await callAdmin({action:'update_request',rowId,status:'accepted',payment_status:'verified'});message('Payment verified.','success');await loadRequests();}
+      catch(e){message(e.message,'error');btn.disabled=false;}
+    }));
+    host.querySelectorAll('button[data-stage]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const rowId=btn.dataset.id,status=btn.dataset.stage;
+      if(!confirm('Update application status to '+status.toUpperCase()+'?'))return;
+      btn.disabled=true;
+      try{await callAdmin({action:'update_request',rowId,status});message('Application status updated.','success');await loadRequests();}
+      catch(e){message(e.message,'error');btn.disabled=false;}
     }));
     host.querySelectorAll('button[data-upload-final]').forEach(btn=>btn.addEventListener('click',async()=>{
-      const rowId=btn.dataset.id;
-      const fileInput=host.querySelector('input[data-final-pdf][data-id="'+CSS.escape(rowId)+'"]');
-      const file=fileInput?.files?.[0];
+      const rowId=btn.dataset.id,fileInput=host.querySelector('input[data-final-pdf][data-id="'+CSS.escape(rowId)+'"]'),file=fileInput?.files?.[0];
       if(!file){message('Choose the final application PDF first.','error');return;}
       if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){message('Only PDF files are accepted.','error');return;}
       if(file.size>5*1024*1024){message('PDF must be 5 MB or smaller.','error');return;}
-      if(!confirm('Upload this final PDF and mark the request Completed?'))return;
+      if(!confirm('Upload the final PDF and mark this application Completed?'))return;
       btn.disabled=true;const old=btn.textContent;btn.textContent='Uploading…';
-      try{
-        const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('Could not read PDF file.'));reader.readAsDataURL(file);});
-        await callAdmin({action:'upload_final_document',rowId,fileName:file.name,fileBase64:base64});
-        message('Final PDF uploaded. Customer can download after payment verification.','success');await loadRequests();
-      }catch(e){message(e.message,'error');btn.disabled=false;btn.textContent=old;}
-    }));
-    host.querySelectorAll('button[data-action]').forEach(btn=>btn.addEventListener('click',async()=>{
-      const i=btn.dataset.i,rowId=btn.dataset.id,status=btn.dataset.action,service=$('svc-'+i).value,fee=$('fee-'+i).value,note=$('note-'+i).value,paymentStatus=$('pay-'+i).value;
-      if(!rowId){message('This request has no row ID; cannot update it.','error');return;}
-      if([service,fee].some(v=>v!==''&&(!Number.isFinite(Number(v))||Number(v)<0))){message('Enter valid non-negative charges.','error');return;}
-      const total=(Number(service||0)+Number(fee||0));
-      if(!confirm(`Set this request to ${status} with total amount ₹${total}?`))return;btn.disabled=true;
-      try{await callAdmin({action:'update_request',rowId,status,service_charge:Number(service||0),application_fee:Number(fee||0),total_amount:total,payment_status:paymentStatus,admin_note:`[SERVICE_CHARGE:${service||0}] [APPLICATION_FEE:${fee||0}] [PAYMENT_STATUS:${paymentStatus}] ${note}`.trim()});message('Request updated successfully.','success');await loadRequests();await loadHelpDeskInbox()}catch(e){message(e.message,'error');btn.disabled=false}
+      try{const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('Could not read PDF file.'));reader.readAsDataURL(file);});await callAdmin({action:'upload_final_document',rowId,fileName:file.name,fileBase64:base64});message('Application completed and final PDF uploaded.','success');await loadRequests();}
+      catch(e){message(e.message,'error');btn.disabled=false;btn.textContent=old;}
     }));
   }
 async function loadHelpDeskInbox(){const h=$('helpDeskInboxRows');if(!h)return;h.innerHTML='<p class="muted">Loading messages…</p>';try{const d=await callAdmin({action:'admin_list_helpdesk'}),rows=Array.isArray(d.rows)?d.rows:[];h.innerHTML=rows.length?rows.map(x=>'<article class="request"><div class="row between"><h3>'+escapeHtml(x.subject||'Help Desk message')+'</h3><span>'+escapeHtml(x.status||'open')+'</span></div><p class="muted">'+escapeHtml(x.customer_name||'Customer')+' · '+escapeHtml(x.customer_email||'')+'</p><p style="white-space:pre-wrap">'+escapeHtml(x.message||'')+'</p>'+(x.admin_reply?'<div class="notice success">Previous reply: '+escapeHtml(x.admin_reply)+'</div>':'')+'<label>Reply to customer</label><textarea id="reply-'+escapeHtml(x.$id)+'" rows="3" maxlength="5000">'+escapeHtml(x.admin_reply||'')+'</textarea><button type="button" data-helpdesk-reply="'+escapeHtml(x.$id)+'">Send Reply</button></article>').join(''):'<p class="muted">No customer messages yet.</p>';h.querySelectorAll('[data-helpdesk-reply]').forEach(b=>b.addEventListener('click',async()=>{const rowId=b.dataset.helpdeskReply,reply=$('reply-'+rowId).value.trim();if(!reply){message('Enter a reply first.','error');return;}b.disabled=true;try{await callAdmin({action:'admin_reply_helpdesk',rowId,reply});message('Help Desk reply sent.','success');await loadHelpDeskInbox();}catch(e){message(e.message,'error');b.disabled=false;}}));}catch(e){h.textContent=e.message||'Could not load inbox.';}}
