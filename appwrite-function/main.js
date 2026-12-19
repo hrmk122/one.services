@@ -151,11 +151,14 @@ export default async ({ req, res, log, error }) => {
         fileId,
         expire
       });
-      const downloadUrl = ENDPOINT + '/storage/buckets/' +
+      const fileUrl = ENDPOINT + '/storage/buckets/' +
         encodeURIComponent(DOCUMENTS_BUCKET_ID) + '/files/' +
-        encodeURIComponent(fileId) + '/download?project=' +
-        encodeURIComponent(PROJECT_ID) + '&token=' + encodeURIComponent(token.secret);
-      return json(res, 200, { ok: true, downloadUrl, expiresAt: expire }, headers);
+        encodeURIComponent(fileId);
+      const tokenQuery = '?project=' + encodeURIComponent(PROJECT_ID) +
+        '&token=' + encodeURIComponent(token.secret);
+      const viewUrl = fileUrl + '/view' + tokenQuery;
+      const downloadUrl = fileUrl + '/download' + tokenQuery;
+      return json(res, 200, { ok: true, viewUrl, downloadUrl, expiresAt: expire }, headers);
     }
 
     if (action === 'update_request') {
