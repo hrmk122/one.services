@@ -675,6 +675,40 @@ Already have an account?
  #myServiceRequestsPanel #requestHistory .request-section{padding:4px!important}
  #myServiceRequestsPanel #requestHistory .request-meta{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+/* ONE SERVICES signature style: clean, compact and distinctive request cards */
+#myServiceRequestsPanel{border:1px solid #cbdced!important;border-radius:15px!important;box-shadow:0 8px 26px rgba(24,58,92,.07)!important;background:#fff!important}
+#myServiceRequestsPanel .requests-accordion-trigger{background:linear-gradient(115deg,#eaf4ff 0%,#f8fbff 52%,#effbf8 100%)!important;border-bottom:1px solid #dce9f4!important}
+#myServiceRequestsPanel .requests-accordion-icon{background:linear-gradient(145deg,#d8ebff,#d9f5ee)!important;color:#14517b!important;box-shadow:inset 0 0 0 1px #c8dfef!important}
+#myServiceRequestsPanel .requests-accordion-copy strong{color:#123653!important;letter-spacing:.55px!important}
+#myServiceRequestsPanel #requestHistory .request-item{position:relative!important;overflow:hidden!important;border:1px solid #d7e5f1!important;border-radius:12px!important;background:linear-gradient(145deg,#fff 0%,#fbfdff 100%)!important;box-shadow:0 3px 12px rgba(20,55,85,.07)!important;transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease!important}
+#myServiceRequestsPanel #requestHistory .request-item:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#2785d8,#24a58a)!important}
+#myServiceRequestsPanel #requestHistory .request-item:hover{border-color:#a9c9e2!important;box-shadow:0 6px 17px rgba(20,75,115,.11)!important;transform:translateY(-1px)!important}
+#myServiceRequestsPanel #requestHistory .request-head{border-bottom:1px solid #e5edf4!important}
+#myServiceRequestsPanel #requestHistory .request-heading strong{color:#173e5b!important;font-weight:800!important;letter-spacing:.1px!important}
+#myServiceRequestsPanel #requestHistory .request-heading p{color:#647b8e!important}
+#myServiceRequestsPanel #requestHistory .request-status{background:#eaf4ff!important;color:#15558a!important;border:1px solid #cfe3f5!important}
+#myServiceRequestsPanel #requestHistory .request-section{background:linear-gradient(135deg,#f9fcff,#f5f9fd)!important;border:1px solid #e0eaf2!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)!important}
+#myServiceRequestsPanel #requestHistory .request-section-heading{color:#286184!important;font-weight:850!important;letter-spacing:.45px!important}
+#myServiceRequestsPanel #requestHistory .request-step{border:1px solid #e4ebf1!important;background:#f0f4f7!important;border-radius:8px!important}
+#myServiceRequestsPanel #requestHistory .request-step.done{background:#eaf7ef!important;border-color:#cdebd8!important;color:#236a45!important}
+#myServiceRequestsPanel #requestHistory .request-step.current{background:#eaf3ff!important;border-color:#c5dcf7!important;color:#1d5b98!important;outline:none!important}
+#myServiceRequestsPanel #requestHistory .request-step .dot{font-weight:800!important}
+#myServiceRequestsPanel #requestHistory .request-field{background:#fff!important;border:1px solid #e2eaf1!important;box-shadow:0 1px 3px rgba(24,58,92,.035)!important}
+#myServiceRequestsPanel #requestHistory .request-field small{color:#71869a!important;letter-spacing:.25px!important}
+#myServiceRequestsPanel #requestHistory .request-field strong{color:#183b56!important}
+#myServiceRequestsPanel #requestHistory .request-amount-total{background:linear-gradient(135deg,#edf5ff,#f4f8ff)!important;border-color:#cbdff2!important}
+#myServiceRequestsPanel #requestHistory .request-payment-status{border:1px solid #d6eadf!important;background:#eff8f2!important;color:#246444!important;border-radius:7px!important}
+#myServiceRequestsPanel #requestHistory .request-payment-status.pending{background:#fff8e9!important;border-color:#f3e1b8!important;color:#805b12!important}
+#myServiceRequestsPanel #requestHistory .request-payment-status.submitted{background:#eef5ff!important;border-color:#d5e3f5!important;color:#285d91!important}
+#myServiceRequestsPanel #requestHistory .payment-box{border:1px solid #d5e5f1!important;border-radius:9px!important;background:linear-gradient(135deg,#f3f9ff,#fbfdff)!important}
+#myServiceRequestsPanel #requestHistory .request-section button{border-radius:7px!important;box-shadow:0 2px 5px rgba(20,65,105,.08)!important}
+#myServiceRequestsPanel #requestHistory .final-application-download{background:linear-gradient(110deg,#155ca0,#247fc0)!important;border:1px solid #15558f!important;box-shadow:0 3px 9px rgba(24,91,150,.18)!important}
+#myServiceRequestsPanel #requestHistory .request-date{color:#71869a!important}
+@media(max-width:600px){
+ #myServiceRequestsPanel .requests-accordion-trigger{gap:10px!important}
+ #myServiceRequestsPanel #requestHistory .request-item:hover{transform:none!important}
+}
 </style>
 <div class="panel section" id="myServiceRequestsPanel">
 <button class="requests-accordion-trigger" id="requestHistoryToggle" type="button" aria-expanded="false" onclick="toggleMyServiceRequests()">
