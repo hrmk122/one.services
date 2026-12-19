@@ -565,12 +565,15 @@ Already have an account?
 
 <div class="service-grid" id="dashboardServices"></div>
 
-<div class="panel section">
+<div class="panel section" id="myServiceRequestsPanel">
 <div class="between">
 <h2>My Service Requests</h2>
-<button class="btn secondary" onclick="loadRequests()">Refresh</button>
+<button class="btn secondary" id="requestHistoryToggle" type="button" aria-expanded="false" onclick="toggleMyServiceRequests()">View My Requests &amp; Status ▾</button>
 </div>
-<div id="requestHistory" style="margin-top:15px"></div>
+<div id="requestHistory" hidden style="margin-top:15px"></div>
+<div id="requestHistoryRefresh" hidden style="display:flex;justify-content:flex-end;margin-top:10px">
+<button class="btn secondary" type="button" onclick="loadRequests()">Refresh</button>
+</div>
 </div>
 
 </section>
@@ -1591,6 +1594,19 @@ function openPaymentAcknowledgement(request){
     
   </section><div class="notice"><strong>Verification:</strong> Payment status is marked as verified in the ONE SERVICES system.<br>ONE SERVICES is an independent digital service centre. This is a service-centre payment receipt, not a government receipt or a GST tax invoice.</div></main><footer>ONE SERVICES · SLN Madhu H R Digital Assistant Partner<br>Thank you for choosing ONE SERVICES. Please retain this receipt for your records.</footer></article><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script></body></html>`);
   printWindow.document.close();
+}
+
+function toggleMyServiceRequests(){
+  const box=document.getElementById("requestHistory");
+  const refresh=document.getElementById("requestHistoryRefresh");
+  const button=document.getElementById("requestHistoryToggle");
+  if(!box||!button)return;
+  const opening=box.hidden;
+  box.hidden=!opening;
+  if(refresh)refresh.hidden=!opening;
+  button.setAttribute("aria-expanded",String(opening));
+  button.textContent=opening?"Hide My Requests & Status ▴":"View My Requests & Status ▾";
+  if(opening)loadRequests();
 }
 
 async function loadRequests(options={}){
