@@ -1611,13 +1611,17 @@ async function loadRequests(){
       receiptButton.addEventListener("click",()=>openPaymentAcknowledgement(request));
       documents.append(docTitle,docIntro,receiptButton);
       if(request.pdfUrl){
-        const finalButton=document.createElement("button");finalButton.type="button";finalButton.textContent="Download Final Application PDF";
-        finalButton.style.marginLeft="8px";
+        const finalButton=document.createElement("button");finalButton.type="button";finalButton.className="final-application-download";
+        finalButton.innerHTML="⬇️ <span>Download Final Application PDF</span>";
+        finalButton.setAttribute("aria-label","Download your final application PDF");
+        finalButton.style.cssText="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px;padding:15px 18px;border:1px solid #1d4ed8;border-radius:12px;background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;font-size:15px;font-weight:700;letter-spacing:.2px;box-shadow:0 5px 14px rgba(37,99,235,.22);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease";
+        finalButton.addEventListener("mouseenter",()=>{finalButton.style.transform="translateY(-1px)";finalButton.style.boxShadow="0 8px 18px rgba(37,99,235,.3)";});
+        finalButton.addEventListener("mouseleave",()=>{finalButton.style.transform="none";finalButton.style.boxShadow="0 5px 14px rgba(37,99,235,.22)";});
         finalButton.addEventListener("click",async()=>{
-          finalButton.disabled=true;
+          finalButton.disabled=true;finalButton.style.opacity=".7";finalButton.querySelector("span").textContent="Preparing secure download...";
           try{const result=await customerPaymentApi("customer_download_final",request);if(!result.downloadUrl)throw new Error("Secure download link unavailable.");window.open(result.downloadUrl,"_blank","noopener");}
           catch(err){toast(err.message||"Download failed.");}
-          finally{finalButton.disabled=false;}
+          finally{finalButton.disabled=false;finalButton.style.opacity="1";finalButton.querySelector("span").textContent="Download Final Application PDF";}
         });
         documents.appendChild(finalButton);
       }else{
