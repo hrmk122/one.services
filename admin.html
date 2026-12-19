@@ -53,10 +53,10 @@
       const id=r.$id||r.id||'';const excluded=new Set(['$id','$createdAt','$updatedAt','$permissions','$collectionId','$databaseId','$tableId']);
       const fields=Object.entries(r).filter(([k])=>!excluded.has(k)).slice(0,18).map(([k,v])=>`<div><strong>${escapeHtml(k)}</strong>${escapeHtml(typeof v==='object'?JSON.stringify(v):v)}</div>`).join('');
       const detailsText=String(r.details??'');
-      const documentLines=detailsText.split(/\\r?\\n/).filter(line=>/fileId:\\s*[A-Za-z0-9][A-Za-z0-9._-]*/.test(line));
+      const documentLines=detailsText.split(/\r?\n/).filter(line=>/fileId:\s*[A-Za-z0-9][A-Za-z0-9._-]*/.test(line));
       const documentsHtml=documentLines.length
         ? '<div style="margin-top:12px;padding:12px;background:#f7faff;border:1px solid #e4eaf1;border-radius:9px"><strong>Customer Uploaded Documents ('+documentLines.length+')</strong><div style="display:grid;gap:8px;margin-top:8px">'+documentLines.map(line=>{
-            const match=line.match(/^\\s*\\d+\\.\\s*(.*?)\\s*—\\s*(.*?)\\s*\\|\\s*fileId:\\s*([A-Za-z0-9][A-Za-z0-9._-]*)/);
+            const match=line.match(/^\s*\d+\.\s*(.*?)\s*—\s*(.*?)\s*\|\s*fileId:\s*([A-Za-z0-9][A-Za-z0-9._-]*)/);
             if(!match)return '';
             return '<div class="row between" style="gap:8px"><span style="overflow-wrap:anywhere;font-size:13px">'+escapeHtml(match[1])+' · '+escapeHtml(match[2])+'</span><button type="button" class="secondary" data-doc-download="'+escapeHtml(match[3])+'">View / Download</button></div>';
           }).join('')+'</div></div>'
