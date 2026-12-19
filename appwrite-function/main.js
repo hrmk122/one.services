@@ -1,10 +1,11 @@
-import { Client, TablesDB, Query } from 'node-appwrite';
+import { Client, TablesDB, Query, Storage, Tokens } from 'node-appwrite';
 import crypto from 'node:crypto';
 
 const ENDPOINT = process.env.APPWRITE_FUNCTION_API_ENDPOINT || 'https://fra.cloud.appwrite.io/v1';
 const PROJECT_ID = process.env.APPWRITE_FUNCTION_PROJECT_ID || '6b083d990027442050f3';
 const DATABASE_ID = process.env.APPWRITE_DATABASE_ID || '6b0842cf00184b534974';
 const REQUESTS_TABLE_ID = process.env.APPWRITE_REQUESTS_TABLE_ID || 'service_requests';
+const DOCUMENTS_BUCKET_ID = process.env.APPWRITE_DOCUMENTS_BUCKET_ID || '6b265802001c77c6b8d9';
 const API_KEY = process.env.APPWRITE_API_KEY || '';
 const ADMIN_ID = process.env.ADMIN_ID || '';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
@@ -113,6 +114,8 @@ export default async ({ req, res, log, error }) => {
 
     const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY);
     const db = new TablesDB(client);
+    const storage = new Storage(client);
+    const tokens = new Tokens(client);
 
     if (action === 'list_requests') {
       const result = await db.listRows({
@@ -121,6 +124,38 @@ export default async ({ req, res, log, error }) => {
         queries: [Query.orderDesc('$createdAt'), Query.limit(100)]
       });
       return json(res, 200, { ok: true, rows: result.rows || [] }, headers);
+    }
+
+    if (action === 'create_document_download') {
+      const fileId = String(body.fileId || '').trim();
+      if (!fileId || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(fileId)) {
+        return json(res, 400, { ok: false, message: 'Invalid document file ID.' }, headers);
+      }
+
+      // Only issue a temporary download token for a file referenced by a saved customer request.
+      const requests = await db.listRows({
+        databaseId: DATABASE_ID,
+        tableId: REQUESTS_TABLE_ID,
+        queries: [Query.limit(100)]
+      });
+      const belongsToRequest = (requests.rows || []).some(row =>
+        String(row.details || '').includes('fileId: ' + fileId)
+      );
+      if (!belongsToRequest) {
+        return json(res, 404, { ok: false, message: 'This document is not linked to a customer request.' }, headers);
+      }
+
+      const expire = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+      const token = await tokens.createFileToken({
+        bucketId: DOCUMENTS_BUCKET_ID,
+        fileId,
+        expire
+      });
+      const downloadUrl = ENDPOINT + '/storage/buckets/' +
+        encodeURIComponent(DOCUMENTS_BUCKET_ID) + '/files/' +
+        encodeURIComponent(fileId) + '/download?project=' +
+        encodeURIComponent(PROJECT_ID) + '&token=' + encodeURIComponent(token.secret);
+      return json(res, 200, { ok: true, downloadUrl, expiresAt: expire }, headers);
     }
 
     if (action === 'update_request') {
