@@ -1,1 +1,161 @@
+import { Client, TablesDB, Query } from 'node-appwrite';
+import crypto from 'node:crypto';
 
+const ENDPOINT = process.env.APPWRITE_FUNCTION_API_ENDPOINT || 'https://fra.cloud.appwrite.io/v1';
+const PROJECT_ID = process.env.APPWRITE_FUNCTION_PROJECT_ID || '6b083d990027442050f3';
+const DATABASE_ID = process.env.APPWRITE_DATABASE_ID || '6b0842cf00184b534974';
+const REQUESTS_TABLE_ID = process.env.APPWRITE_REQUESTS_TABLE_ID || 'service_requests';
+const API_KEY = process.env.APPWRITE_API_KEY || '';
+const ADMIN_ID = process.env.ADMIN_ID || '';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || '';
+
+const ALLOWED_ORIGINS = new Set([
+  'https://one-servicessln.vercel.app',
+  'https://oneservicessln-git-backup-before-admin-dashboard-mk-245e.vercel.app'
+]);
+
+function corsHeaders(origin = '') {
+  const allowedOrigin = ALLOWED_ORIGINS.has(origin)
+    ? origin
+    : 'https://one-servicessln.vercel.app';
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Vary': 'Origin',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Session',
+    'Access-Control-Max-Age': '86400'
+  };
+}
+
+function json(res, status, body, headers) {
+  return res.json(body, status, headers);
+}
+
+function safeEqual(a, b) {
+  const aa = Buffer.from(String(a));
+  const bb = Buffer.from(String(b));
+  return aa.length === bb.length && crypto.timingSafeEqual(aa, bb);
+}
+
+function sign(payload) {
+  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const signature = crypto.createHmac('sha256', SESSION_SECRET).update(encoded).digest('base64url');
+  return encoded + '.' + signature;
+}
+
+function verify(token) {
+  if (!token || !SESSION_SECRET || !ADMIN_ID) return false;
+  const parts = String(token).split('.');
+  if (parts.length !== 2) return false;
+
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(parts[0]).digest();
+  let actual;
+  try {
+    actual = Buffer.from(parts[1], 'base64url');
+  } catch {
+    return false;
+  }
+  if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return false;
+
+  try {
+    const payload = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+    return payload.sub === ADMIN_ID && Number(payload.exp) > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+export default async ({ req, res, log, error }) => {
+  const origin = req.headers?.origin || req.headers?.Origin || '';
+  const headers = corsHeaders(origin);
+
+  try {
+    if (req.method === 'OPTIONS') return res.text('', 204, headers);
+    if (req.method === 'GET') {
+      return json(res, 200, { ok: true, service: 'ONE SERVICES Admin API', version: '3.0.0' }, headers);
+    }
+    if (req.method !== 'POST') {
+      return json(res, 405, { ok: false, message: 'Method not allowed.' }, headers);
+    }
+
+    const body = req.bodyJson || {};
+    const action = String(body.action || '');
+
+    // Supports both the current admin-login.html and older admin_login clients.
+    if (action === 'login' || action === 'admin_login') {
+      if (!ADMIN_ID || !ADMIN_PASSWORD || !SESSION_SECRET) {
+        return json(res, 500, { ok: false, message: 'Admin login configuration missing in Function Variables.' }, headers);
+      }
+      const suppliedId = body.adminId ?? body.admin_id ?? '';
+      const suppliedPassword = body.password ?? '';
+      if (!safeEqual(suppliedId, ADMIN_ID) || !safeEqual(suppliedPassword, ADMIN_PASSWORD)) {
+        return json(res, 401, { ok: false, message: 'Invalid Admin ID or Password.' }, headers);
+      }
+      const expiresAt = Date.now() + 6 * 60 * 60 * 1000;
+      const token = sign({ sub: ADMIN_ID, exp: expiresAt });
+      return json(res, 200, { ok: true, token, expiresAt, expires_in: 21600, adminId: ADMIN_ID }, headers);
+    }
+
+    const sessionToken = req.headers?.['x-admin-session'] || req.headers?.['X-Admin-Session'] || '';
+    if (!verify(sessionToken)) {
+      return json(res, 401, { ok: false, message: 'Admin session expired. Please login again.' }, headers);
+    }
+
+    if (action === 'verify_session') {
+      return json(res, 200, { ok: true, adminId: ADMIN_ID }, headers);
+    }
+
+    if (!API_KEY) {
+      return json(res, 500, { ok: false, message: 'Server configuration missing: APPWRITE_API_KEY.' }, headers);
+    }
+
+    const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY);
+    const db = new TablesDB(client);
+
+    if (action === 'list_requests') {
+      const result = await db.listRows({
+        databaseId: DATABASE_ID,
+        tableId: REQUESTS_TABLE_ID,
+        queries: [Query.orderDesc('$createdAt'), Query.limit(100)]
+      });
+      return json(res, 200, { ok: true, rows: result.rows || [] }, headers);
+    }
+
+    if (action === 'update_request') {
+      const rowId = String(body.rowId || '').trim();
+      const status = String(body.status || '').trim();
+      if (!rowId) return json(res, 400, { ok: false, message: 'rowId is required.' }, headers);
+      if (!['accepted', 'rejected', 'pending'].includes(status)) {
+        return json(res, 400, { ok: false, message: 'Invalid status.' }, headers);
+      }
+
+      const data = { status };
+      if (body.admin_amount !== undefined && body.admin_amount !== null && body.admin_amount !== '') {
+        const amount = Number(body.admin_amount);
+        if (!Number.isFinite(amount) || amount < 0) {
+          return json(res, 400, { ok: false, message: 'Amount must be a valid non-negative number.' }, headers);
+        }
+        data.admin_amount = amount;
+      }
+      if (body.admin_note !== undefined) data.admin_note = String(body.admin_note).slice(0, 2000);
+
+      const row = await db.updateRow({
+        databaseId: DATABASE_ID,
+        tableId: REQUESTS_TABLE_ID,
+        rowId,
+        data
+      });
+      return json(res, 200, { ok: true, row }, headers);
+    }
+
+    return json(res, 400, { ok: false, message: 'Unknown action.' }, headers);
+  } catch (e) {
+    error?.(e?.stack || String(e));
+    const status = Number(e?.code) >= 400 && Number(e.code) < 600 ? Number(e.code) : 500;
+    return json(res, status, {
+      ok: false,
+      message: status === 500 ? 'Server error. Check Appwrite Function logs.' : (e.message || 'Request failed.')
+    }, headers);
+  }
+};
