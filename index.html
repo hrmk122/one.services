@@ -1507,8 +1507,8 @@ async function customerPaymentApi(action, request, extra={}){
   const jwtResult=await account.createJWT();
   const response=await fetch("https://starter-function-4h5f.fra.appwrite.run",{
     method:"POST",
-    headers:{"Content-Type":"application/json","X-Appwrite-User-JWT":jwtResult.jwt},
-    body:JSON.stringify({action,rowId:request.rowId,...extra})
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({action,rowId:request.rowId,userJwt:jwtResult.jwt,...extra})
   });
   let data={};try{data=await response.json();}catch{}
   if(!response.ok||data.ok===false)throw new Error(data.message||"Payment request failed.");
