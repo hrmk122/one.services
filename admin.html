@@ -30,6 +30,7 @@
       <button type="button" data-filter="processing">Processing</button>
       <button type="button" data-filter="accepted">Accepted</button>
       <button type="button" data-filter="rejected">Rejected</button>
+      <button type="button" data-filter="completed">Completed</button>
     </div>
     <div id="requests" class="card" style="margin-top:10px"><p class="muted">Loading requests…</p></div>
   </section>
@@ -60,8 +61,8 @@
     const host=$('requests');
     const filteredRows=rows.filter(r=>(r.status||'pending').toLowerCase()===activeFilter);
     $('requestTabs').querySelectorAll('button[data-filter]').forEach(tab=>tab.classList.toggle('active',tab.dataset.filter===activeFilter));
-    if(!filteredRows.length){host.innerHTML='<h3 style="margin-top:0">'+({pending:'New Requests',processing:'Processing',accepted:'Accepted Applications',rejected:'Rejected Applications'}[activeFilter])+'</h3><p class="muted">No applications in this section.</p>';return;}
-    host.innerHTML='<h3 style="margin-top:0">'+({pending:'New Requests',processing:'Applications in Processing',accepted:'Accepted Applications',rejected:'Rejected Applications'}[activeFilter])+'</h3>'+filteredRows.map((r,i)=>{
+    if(!filteredRows.length){host.innerHTML='<h3 style="margin-top:0">'+({pending:'New Requests',processing:'Processing',accepted:'Accepted Applications',rejected:'Rejected Applications',completed:'Completed Applications'}[activeFilter])+'</h3><p class="muted">No applications in this section.</p>';return;}
+    host.innerHTML='<h3 style="margin-top:0">'+({pending:'New Requests',processing:'Applications in Processing',accepted:'Accepted Applications',rejected:'Rejected Applications',completed:'Completed Applications'}[activeFilter])+'</h3>'+filteredRows.map((r,i)=>{
       const id=r.$id||r.id||'';const excluded=new Set(['$id','$createdAt','$updatedAt','$permissions','$collectionId','$databaseId','$tableId']);
       const fields=Object.entries(r).filter(([k])=>!excluded.has(k)).slice(0,18).map(([k,v])=>`<div><strong>${escapeHtml(k)}</strong>${escapeHtml(typeof v==='object'?JSON.stringify(v):v)}</div>`).join('');
       const detailsText=String(r.details??'');
@@ -83,7 +84,7 @@
       const applicationFee=r.application_fee!==undefined&&r.application_fee!==null?r.application_fee:(feeMatch?feeMatch[1]:'0');
       const totalAmount=r.total_amount!==undefined&&r.total_amount!==null?Number(r.total_amount):(Number(serviceCharge||0)+Number(applicationFee||0));
       const cleanNote=noteText.replace(/\[(?:PAYMENT_STATUS:(?:pending|submitted|verified)|SERVICE_CHARGE:[0-9.]+|APPLICATION_FEE:[0-9.]+)\]/ig,'').trim();
-      return `<article class="request"><h3>Request ${i+1} · ${escapeHtml(r.status||'pending')}</h3><div class="muted" style="font-size:12px">Row ID: ${escapeHtml(id)}</div><div class="kv">${fields}</div>${documentsHtml}<div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label>Service Charge (₹)<input aria-label="Service Charge" type="number" min="0" step="0.01" placeholder="Service Charge" id="svc-${i}" value="${escapeHtml(serviceCharge)}"></label><label>Application Fee (₹)<input aria-label="Application Fee" type="number" min="0" step="0.01" placeholder="Application Fee" id="fee-${i}" value="${escapeHtml(applicationFee)}"></label><strong id="total-${i}">Total: ₹${(Number(serviceCharge||0)+Number(applicationFee||0)).toLocaleString('en-IN')}</strong><select aria-label="Payment status" id="pay-${i}" style="max-width:220px"><option value="pending" ${paymentStatus==='pending'?'selected':''}>Not Paid / Awaiting</option><option value="submitted" ${paymentStatus==='submitted'?'selected':''}>Payment Submitted</option><option value="verified" ${paymentStatus==='verified'?'selected':''}>Payment Verified</option></select><input aria-label="Admin note" type="text" placeholder="Admin note" id="note-${i}" value="${escapeHtml(cleanNote)}"><button type="button" class="secondary" data-action="processing" data-id="${escapeHtml(id)}" data-i="${i}">Move to Processing</button><button type="button" data-action="accepted" data-id="${escapeHtml(id)}" data-i="${i}">Accept</button><button type="button" class="danger" data-action="rejected" data-id="${escapeHtml(id)}" data-i="${i}">Reject</button></div></article>`;
+      return `<article class="request"><h3>Request ${i+1} · ${escapeHtml(r.status||'pending')}</h3><div class="muted" style="font-size:12px">Row ID: ${escapeHtml(id)}</div><div class="kv">${fields}</div>${documentsHtml}<div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label>Service Charge (₹)<input aria-label="Service Charge" type="number" min="0" step="0.01" placeholder="Service Charge" id="svc-${i}" value="${escapeHtml(serviceCharge)}"></label><label>Application Fee (₹)<input aria-label="Application Fee" type="number" min="0" step="0.01" placeholder="Application Fee" id="fee-${i}" value="${escapeHtml(applicationFee)}"></label><strong id="total-${i}">Total: ₹${(Number(serviceCharge||0)+Number(applicationFee||0)).toLocaleString('en-IN')}</strong><select aria-label="Payment status" id="pay-${i}" style="max-width:220px"><option value="pending" ${paymentStatus==='pending'?'selected':''}>Not Paid / Awaiting</option><option value="submitted" ${paymentStatus==='submitted'?'selected':''}>Payment Submitted</option><option value="verified" ${paymentStatus==='verified'?'selected':''}>Payment Verified</option></select><input aria-label="Admin note" type="text" placeholder="Admin note" id="note-${i}" value="${escapeHtml(cleanNote)}"><button type="button" class="secondary" data-action="processing" data-id="${escapeHtml(id)}" data-i="${i}">Move to Processing</button><button type="button" data-action="accepted" data-id="${escapeHtml(id)}" data-i="${i}">Accept</button><button type="button" class="danger" data-action="rejected" data-id="${escapeHtml(id)}" data-i="${i}">Reject</button><button type="button" class="secondary" data-verify-payment data-id="${escapeHtml(id)}" data-i="${i}" data-status="${escapeHtml(r.status||"pending")}">Verify UTR</button><label style="min-width:220px">Final application PDF<input type="file" accept="application/pdf,.pdf" data-final-pdf data-id="${escapeHtml(id)}"></label><button type="button" data-upload-final data-id="${escapeHtml(id)}">Upload Final PDF</button></div></article>`;
     }).join('');
     host.querySelectorAll('input[id^="svc-"],input[id^="fee-"]').forEach(input=>input.addEventListener('input',()=>{
       const i=input.id.split('-')[1],service=Number($('svc-'+i).value||0),fee=Number($('fee-'+i).value||0);
@@ -111,6 +112,31 @@
         message(e.message,'error');
         btn.textContent=oldText;
       }finally{btn.disabled=false}
+    }));
+
+    host.querySelectorAll('button[data-verify-payment]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const i=btn.dataset.i,rowId=btn.dataset.id,status=btn.dataset.status||'accepted';
+      if(!confirm('Verify the customer UTR and mark this payment as verified? Please check your bank / PhonePe transaction first.'))return;
+      btn.disabled=true;
+      try{
+        await callAdmin({action:'update_request',rowId,status,payment_status:'verified'});
+        message('Payment marked verified.','success');await loadRequests();
+      }catch(e){message(e.message,'error');btn.disabled=false;}
+    }));
+    host.querySelectorAll('button[data-upload-final]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const rowId=btn.dataset.id;
+      const fileInput=host.querySelector('input[data-final-pdf][data-id="'+CSS.escape(rowId)+'"]');
+      const file=fileInput?.files?.[0];
+      if(!file){message('Choose the final application PDF first.','error');return;}
+      if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){message('Only PDF files are accepted.','error');return;}
+      if(file.size>5*1024*1024){message('PDF must be 5 MB or smaller.','error');return;}
+      if(!confirm('Upload this final PDF and mark the request Completed?'))return;
+      btn.disabled=true;const old=btn.textContent;btn.textContent='Uploading…';
+      try{
+        const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('Could not read PDF file.'));reader.readAsDataURL(file);});
+        await callAdmin({action:'upload_final_document',rowId,fileName:file.name,fileBase64:base64});
+        message('Final PDF uploaded. Customer can download after payment verification.','success');await loadRequests();
+      }catch(e){message(e.message,'error');btn.disabled=false;btn.textContent=old;}
     }));
     host.querySelectorAll('button[data-action]').forEach(btn=>btn.addEventListener('click',async()=>{
       const i=btn.dataset.i,rowId=btn.dataset.id,status=btn.dataset.action,service=$('svc-'+i).value,fee=$('fee-'+i).value,note=$('note-'+i).value,paymentStatus=$('pay-'+i).value;
