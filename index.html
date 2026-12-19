@@ -595,9 +595,6 @@ Already have an account?
   <input id="logoEmail" type="email" placeholder="Enter email address">
   <label>Alternative Email</label>
   <input id="logoAltEmail" type="email" placeholder="Optional alternative email">
-  <label>Upload Existing Logo / Reference Image (Optional)</label>
-  <input id="logoUpload" type="file" accept="image/png,image/jpeg">
-  <p class="muted" style="font-size:12px;margin-top:5px">Choose your existing logo or reference image here. It will be uploaded securely with your ONE SERVICES request. No need to attach it again in WhatsApp or email.</p>
 </div>
 
 <section id="documentUploadSection" class="notice" style="margin:16px 0">
@@ -1247,7 +1244,7 @@ const DOCUMENT_FIELDS = {
   },
   "Ration Card Services":["Existing Ration Card (if available)","Aadhaar Card(s) of Relevant Family Members","Address Proof","Relationship Proof (if required)"],
   "Other Application Services":["Application / Scheme Notice","Student ID (if applicable)","Study / Marks Certificate (if applicable)","Aadhaar / Income / Caste Certificate (only if required)"],
-  "Order Premium Logo":["Reference Logo / Sketch (optional)"]
+  "Order Premium Logo":[]
 };
 function getDocumentFieldNames(){
   const service=selectedService?.name||"";
@@ -1329,7 +1326,7 @@ function updateDocumentHelp(){
     },
     "Ration Card Services":"Ration card copy/number, Aadhaar of relevant family members, address proof and relationship proof for additions or corrections, as applicable.",
     "Other Application Services":"Scholarship/bus-pass/education application notice, student ID, study/marks certificates, Aadhaar and income/caste certificate only where the scheme asks for them.",
-    "Order Premium Logo":"Upload an existing logo or reference/inspiration image here (optional)."
+    "Order Premium Logo":"No reference logo upload is required. Enter your logo requirements in the details field."
   };
   const text=service==="Ration Card Services"||service==="Other Application Services"||service==="Order Premium Logo"
     ? guidance[service]
@@ -1401,7 +1398,6 @@ if(selectedService.name === "Order Premium Logo"){
     toast("Enter valid 10-digit mobile numbers.");
     return;
   }
-  const upload = document.getElementById("logoUpload").files[0];
   logoOrder = {
     serviceType:val("logoServiceType"), category:val("logoCategory"),
     companyName:val("companyName"), tagline:val("companyTagline"),
@@ -1429,8 +1425,6 @@ if(selectedService.name === "Order Premium Logo"){
 const id="SLN-"+String(Date.now()).slice(-8);
 let savedDetails=(details ? details+"\n\n" : "")+"Reference: "+id;
 const pickedDocs=getSelectedDocuments();
-const logoFile=document.getElementById("logoUpload")?.files?.[0];
-if(logoFile) pickedDocs.push({file:logoFile,label:"Reference Logo / Sketch"});
 if(pickedDocs.length>8){toast("Upload a maximum of 8 files.");return;}
 const allowedTypes=["application/pdf","image/jpeg","image/png"];
 for(const item of pickedDocs){
@@ -1484,7 +1478,6 @@ document.getElementById("requestConfirmation").textContent=
 "Your service request has been received successfully. Reference: "+id+". Please check your customer dashboard for updates.";
 
 renderDocumentUploadInputs();
-if(document.getElementById("logoUpload"))document.getElementById("logoUpload").value="";
 document.getElementById("documentUploadStatus").textContent=uploadedDocs.length?uploadedDocs.length+" document(s) uploaded securely.":"No documents uploaded.";
 document.getElementById("notifyOwner").classList.remove("hidden");
 document.getElementById("serviceForm").classList.add("hidden");
