@@ -1,4 +1,4 @@
-import { Client, TablesDB, Query, Storage, Tokens } from 'node-appwrite';
+import { Client, TablesDB, Query, Storage } from 'node-appwrite';
 import crypto from 'node:crypto';
 
 const ENDPOINT = process.env.APPWRITE_FUNCTION_API_ENDPOINT || 'https://fra.cloud.appwrite.io/v1';
@@ -115,7 +115,6 @@ export default async ({ req, res, log, error }) => {
     const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY);
     const db = new TablesDB(client);
     const storage = new Storage(client);
-    const tokens = new Tokens(client);
 
     if (action === 'list_requests') {
       const result = await db.listRows({
@@ -146,7 +145,7 @@ export default async ({ req, res, log, error }) => {
       }
 
       const expire = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-      const token = await tokens.createFileToken({
+      const token = await storage.createFileToken({
         bucketId: DOCUMENTS_BUCKET_ID,
         fileId,
         expire
