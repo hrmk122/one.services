@@ -1661,7 +1661,6 @@ async function loadRequests(){
       }
       item.appendChild(documents);
     }
-    const help=document.createElement("a");help.className="request-help";help.href="https://wa.me/919180334054?text="+encodeURIComponent("Hello ONE SERVICES, I need help with request "+(request.id||""));help.target="_blank";help.rel="noopener";help.textContent="Need help? Contact ONE SERVICES on WhatsApp";item.appendChild(help);
     const date=document.createElement("small");date.className="request-date";date.textContent="Request submitted: "+(request.date||"—");item.appendChild(date);
     box.appendChild(item);
   });;
