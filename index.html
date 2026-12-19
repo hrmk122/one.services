@@ -603,9 +603,14 @@ Already have an account?
 <section id="documentUploadSection" class="notice" style="margin:16px 0">
 <strong>Required document checklist</strong>
 <p id="documentHelp" style="margin:8px 0">Select a service to see the relevant document checklist.</p>
-<label for="documentUpload" style="display:block;margin:10px 0 5px">Upload supporting documents (optional)</label>
-<input id="documentUpload" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
-<small style="display:block;margin-top:6px">PDF, JPG or PNG · Maximum 10 MB per file · Up to 8 files. Upload only documents required for this service. Do not upload passwords, OTPs, bank details or unrelated documents.</small>
+<label style="display:block;margin:10px 0 5px">Upload supporting documents (optional)</label>
+<div id="documentUploadInputs">
+  <div class="document-upload-row" style="display:flex;gap:8px;align-items:center;margin:8px 0">
+    <input class="document-upload-input" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" style="min-width:0;flex:1">
+  </div>
+</div>
+<button class="btn" type="button" onclick="addDocumentUploadInput()" style="margin-top:8px">+ Add another document</button>
+<small style="display:block;margin-top:6px">Select one file at a time. Add another document for each additional PDF/JPG/PNG. Maximum 10 MB per file · Up to 8 files. Upload only documents required for this service.</small>
 <div id="documentUploadStatus" aria-live="polite" style="margin-top:8px"></div>
 </section>
 
@@ -1214,6 +1219,37 @@ showPage("request");
 
 }
 
+// CUSTOMER-FRIENDLY ONE-BY-ONE DOCUMENT UPLOAD
+function addDocumentUploadInput(){
+  const holder=document.getElementById("documentUploadInputs");
+  const count=holder.querySelectorAll(".document-upload-input").length;
+  if(count>=8){toast("You can add a maximum of 8 documents.");return;}
+  const row=document.createElement("div");
+  row.className="document-upload-row";
+  row.style.cssText="display:flex;gap:8px;align-items:center;margin:8px 0";
+  const input=document.createElement("input");
+  input.type="file";
+  input.accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
+  input.className="document-upload-input";
+  input.style.cssText="min-width:0;flex:1";
+  const remove=document.createElement("button");
+  remove.type="button";
+  remove.className="btn";
+  remove.textContent="Remove";
+  remove.addEventListener("click",()=>{row.remove();updateDocumentUploadStatus();});
+  row.append(input,remove);
+  holder.appendChild(row);
+  input.addEventListener("change",updateDocumentUploadStatus);
+}
+function getSelectedDocuments(){
+  return [...document.querySelectorAll(".document-upload-input")].filter(input=>input.files&&input.files[0]).map(input=>input.files[0]);
+}
+function updateDocumentUploadStatus(){
+  const files=getSelectedDocuments();
+  const status=document.getElementById("documentUploadStatus");
+  if(status) status.textContent=files.length ? files.length+" file(s) selected: "+files.map(f=>f.name).join(", ") : "No documents selected.";
+}
+
 // SERVICE-SPECIFIC DOCUMENT CHECKLIST
 function updateDocumentHelp(){
   const service=selectedService?.name||"";
@@ -1343,7 +1379,7 @@ if(selectedService.name === "Order Premium Logo"){
 
 const id="SLN-"+String(Date.now()).slice(-8);
 let savedDetails=(details ? details+"\n\n" : "")+"Reference: "+id;
-const pickedDocs=[...document.getElementById("documentUpload").files];
+const pickedDocs=getSelectedDocuments();
 const logoFile=document.getElementById("logoUpload")?.files?.[0];
 if(logoFile) pickedDocs.push(logoFile);
 if(pickedDocs.length>8){toast("Upload a maximum of 8 files.");return;}
@@ -1397,7 +1433,7 @@ try{
 document.getElementById("requestConfirmation").textContent=
 "Your service request has been received successfully. Reference: "+id+". Please check your customer dashboard for updates.";
 
-document.getElementById("documentUpload").value="";
+document.getElementById("documentUploadInputs").innerHTML='<div class="document-upload-row" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input class="document-upload-input" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" style="min-width:0;flex:1"></div>';
 if(document.getElementById("logoUpload"))document.getElementById("logoUpload").value="";
 document.getElementById("documentUploadStatus").textContent=uploadedDocs.length?uploadedDocs.length+" document(s) uploaded securely.":"No documents uploaded.";
 document.getElementById("notifyOwner").classList.remove("hidden");
