@@ -255,8 +255,16 @@ export default async ({ req, res, log, error }) => {
         return json(res, 400, { ok: false, message: 'Total amount must equal service charge plus application fee.' }, headers);
       }
       if (body.payment_status !== undefined) {
-        const paymentStatus = String(body.payment_status).toLowerCase();
+        const paymentStatus = String(body.payment_status).trim().toLowerCase();
         if (!['pending', 'submitted', 'verified'].includes(paymentStatus)) return json(res, 400, { ok: false, message: 'Invalid payment status.' }, headers);
+        if (paymentStatus === 'verified') {
+          const existing = await db.getRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId });
+          const utr = String(existing.transaction_id || '').trim();
+          if (!utr) return json(res, 400, { ok: false, message: 'Cannot verify payment: customer UTR has not been submitted.' }, headers);
+          data.utr_verified = true;
+        } else {
+          data.utr_verified = false;
+        }
         data.payment_status = paymentStatus;
       }
       if (body.admin_note !== undefined) data.admin_note = String(body.admin_note).slice(0, 2000);
