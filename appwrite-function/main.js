@@ -191,12 +191,24 @@ export default async ({ req, res, log, error }) => {
       }
 
       const data = { status };
-      if (body.admin_amount !== undefined && body.admin_amount !== null && body.admin_amount !== '') {
-        const amount = Number(body.admin_amount);
-        if (!Number.isFinite(amount) || amount < 0) {
-          return json(res, 400, { ok: false, message: 'Amount must be a valid non-negative number.' }, headers);
+      const hasServiceCharge = body.service_charge !== undefined && body.service_charge !== null && body.service_charge !== '';
+      const hasApplicationFee = body.application_fee !== undefined && body.application_fee !== null && body.application_fee !== '';
+      const hasTotalAmount = body.total_amount !== undefined && body.total_amount !== null && body.total_amount !== '';
+      for (const [field, value] of [['service_charge', body.service_charge], ['application_fee', body.application_fee], ['total_amount', body.total_amount]]) {
+        if (value !== undefined && value !== null && value !== '') {
+          const amount = Number(value);
+          if (!Number.isFinite(amount) || amount < 0) return json(res, 400, { ok: false, message: field + ' must be a valid non-negative number.' }, headers);
+          data[field] = amount;
         }
-        data.admin_amount = amount;
+      }
+      if (hasServiceCharge && hasApplicationFee && hasTotalAmount &&
+          Math.abs(Number(body.total_amount) - (Number(body.service_charge) + Number(body.application_fee))) > 0.01) {
+        return json(res, 400, { ok: false, message: 'Total amount must equal service charge plus application fee.' }, headers);
+      }
+      if (body.payment_status !== undefined) {
+        const paymentStatus = String(body.payment_status).toLowerCase();
+        if (!['pending', 'submitted', 'verified'].includes(paymentStatus)) return json(res, 400, { ok: false, message: 'Invalid payment status.' }, headers);
+        data.payment_status = paymentStatus;
       }
       if (body.admin_note !== undefined) data.admin_note = String(body.admin_note).slice(0, 2000);
 
