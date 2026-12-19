@@ -576,6 +576,20 @@ Already have an account?
 #myServiceRequestsPanel.open .requests-accordion-arrow{transform:rotate(180deg)}
 #myServiceRequestsPanel #requestHistory{padding:0 16px 14px}
 #myServiceRequestsPanel #requestHistoryRefresh{padding:0 16px 14px}
+/* Compact only the submitted application cards; keep all text sizes unchanged. */
+#myServiceRequestsPanel #requestHistory .request-item{margin:8px auto;padding:9px;max-width:600px;border-radius:12px}
+#myServiceRequestsPanel #requestHistory .request-head{gap:8px;padding-bottom:7px}
+#myServiceRequestsPanel #requestHistory .request-section{margin-top:7px;padding:7px;border-radius:9px}
+#myServiceRequestsPanel #requestHistory .request-section-heading{margin:2px 0 5px}
+#myServiceRequestsPanel #requestHistory .request-progress{gap:4px}
+#myServiceRequestsPanel #requestHistory .request-step{padding:5px 2px}
+#myServiceRequestsPanel #requestHistory .request-step .dot{margin-bottom:3px}
+#myServiceRequestsPanel #requestHistory .request-meta{gap:5px;margin:7px 0}
+#myServiceRequestsPanel #requestHistory .request-field{padding:6px 8px}
+#myServiceRequestsPanel #requestHistory .request-date{margin-top:7px;padding-top:6px}
+#myServiceRequestsPanel #requestHistory .payment-box{margin-top:7px;padding:8px}
+@media(max-width:600px){#myServiceRequestsPanel #requestHistory .request-item{padding:8px}#myServiceRequestsPanel #requestHistory .request-section{padding:7px}}
+
 @media(max-width:600px){#myServiceRequestsPanel .requests-accordion-trigger{padding:14px}.requests-accordion-copy strong{font-size:15px}}
 </style>
 <div class="panel section" id="myServiceRequestsPanel">
