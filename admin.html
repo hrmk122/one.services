@@ -78,13 +78,16 @@
         ? '<div style="margin-top:12px;padding:12px;background:#f7faff;border:1px solid #e4eaf1;border-radius:9px"><strong>Customer Uploaded Documents ('+documentLines.length+')</strong><div style="display:grid;gap:8px;margin-top:8px">'+documentLines.map(line=>{
             const match=line.match(/^\s*\d+\.\s*(.*?)\s*—\s*(.*?)\s*\|\s*fileId:\s*([A-Za-z0-9][A-Za-z0-9._-]*)/);
             if(!match)return '';
-            return '<div class="row between" style="gap:8px"><span style="overflow-wrap:anywhere;font-size:13px">'+escapeHtml(match[1])+' · '+escapeHtml(match[2])+'</span><span class="row" style="gap:6px"><button type="button" class="secondary" data-doc-action="view" data-file-id="'+escapeHtml(match[3])+'">View</button><button type="button" data-doc-action="download" data-file-id="'+escapeHtml(match[3])+'">Download</button></span></div>';
+            return status==='completed'
+              ? '<div style="font-size:13px;overflow-wrap:anywhere">'+escapeHtml(match[1])+' · '+escapeHtml(match[2])+'</div>'
+              : '<div class="row between" style="gap:8px"><span style="overflow-wrap:anywhere;font-size:13px">'+escapeHtml(match[1])+' · '+escapeHtml(match[2])+'</span><span class="row" style="gap:6px"><button type="button" class="secondary" data-doc-action="view" data-file-id="'+escapeHtml(match[3])+'">View</button><button type="button" data-doc-action="download" data-file-id="'+escapeHtml(match[3])+'">Download</button></span></div>';
           }).join('')+'</div></div>'
         : '';
       const paymentStatus=String(r.payment_status||'pending').toLowerCase();
       const utr=String(r.transaction_id||'').trim();
       const status=String(r.status||'pending').toLowerCase();
       const actions=[];
+      if(status==='completed') actions.push('<button type="button" data-export-record="'+escapeHtml(id)+'">Download Complete Application Record (PDF)</button>');
       if(status==='pending') actions.push('<button type="button" data-stage="accepted" data-id="'+escapeHtml(id)+'">Accept Application</button>');
       if(status==='accepted') actions.push('<button type="button" class="secondary" data-verify-payment data-id="'+escapeHtml(id)+'" data-utr="'+escapeHtml(utr)+'" '+(utr?'':'disabled title="Customer UTR not submitted yet"')+'>Verify UTR</button>');
       if(status==='accepted'&&paymentStatus==='verified') actions.push('<button type="button" data-stage="processing" data-id="'+escapeHtml(id)+'">Move to Processing</button>');
@@ -93,6 +96,18 @@
       const paymentLabel=paymentStatus==='verified'?'Payment Verified':paymentStatus==='submitted'?'UTR Submitted – Verification Pending':'Awaiting Payment / UTR';
       return '<article class="request"><div class="row between"><h3>'+escapeHtml(serviceTitle)+'</h3><span class="completed-pill">'+escapeHtml(status.toUpperCase())+'</span></div><div class="muted" style="font-size:13px;margin:2px 0 6px">'+escapeHtml(customerName)+' · '+escapeHtml(created?new Date(created).toLocaleString('en-IN'):'Date not available')+'</div><div class="muted" style="font-size:12px">Request ID: '+escapeHtml(id)+'</div><div class="kv">'+fields+'</div><div class="notice">Payment: '+escapeHtml(paymentLabel)+(utr?' · UTR: '+escapeHtml(utr):'')+'</div>'+documentsHtml+'<div class="actions">'+actions.join('')+'</div></article>';
     }).join('');
+    host.querySelectorAll('button[data-export-record]').forEach(btn=>btn.addEventListener('click',()=>{
+      const row=allRows.find(item=>String(item.$id||item.id||'')===btn.dataset.exportRecord);
+      if(!row){message('Application record not found. Refresh and try again.','error');return;}
+      const excluded=new Set(['$permissions','$collectionId','$databaseId','$tableId']);
+      const entries=Object.entries(row).filter(([key])=>!excluded.has(key));
+      const rowsHtml=entries.map(([key,value])=>'<tr><th>'+escapeHtml(key)+'</th><td>'+escapeHtml(value===null?'—':typeof value==='object'?JSON.stringify(value):String(value))+'</td></tr>').join('');
+      const docText=String(row.details||'').split(/\\r?\\n/).filter(line=>/fileId:\\s*[A-Za-z0-9][A-Za-z0-9._-]*/.test(line)).join('\\n')||'No uploaded document details recorded.';
+      const win=window.open('','_blank','width=900,height=700');
+      if(!win){message('Allow pop-ups to create the PDF record.','error');return;}
+      win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>ONE SERVICES Application Record</title><style>body{font:13px Arial,sans-serif;color:#172033;margin:28px}h1{color:#174c7e}p{color:#526176}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #d8e0ea;padding:9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{width:28%;background:#f1f5f9}.note{background:#eef6ff;padding:12px;margin-top:18px}@media print{button{display:none}@page{size:A4;margin:14mm}}</style></head><body><h1>ONE SERVICES</h1><h2>Complete Application Record</h2><p>Generated for internal records and safety. This report contains the application data currently stored in ONE SERVICES.</p><table>'+rowsHtml+'</table><h3>Uploaded document details</h3><pre style="white-space:pre-wrap;font:12px Arial">'+escapeHtml(docText)+'</pre><div class="note">Keep this report securely. It may contain customer personal information. Generated: '+escapeHtml(new Date().toLocaleString('en-IN'))+'</div><p><button onclick="window.print()">Print / Save as PDF</button></p><script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></body></html>');
+      win.document.close();
+    }));
     host.querySelectorAll('button[data-verify-payment]').forEach(btn=>btn.addEventListener('click',async()=>{
       const rowId=btn.dataset.id,utr=(btn.dataset.utr||'').trim();
       if(!utr){message('Customer has not submitted a UTR yet.','error');return;}
