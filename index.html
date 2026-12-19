@@ -1723,6 +1723,43 @@ async function restoreLogin(){
   }
 }
 
+// CUSTOMER HELP DESK BUTTON + MESSAGE FORM
+const helpDeskToggle=document.getElementById("helpDeskToggle");
+const helpDeskChat=document.getElementById("helpDeskChat");
+if(helpDeskToggle&&helpDeskChat){
+  helpDeskToggle.addEventListener("click",()=>{
+    const opening=helpDeskChat.classList.contains("hidden");
+    helpDeskChat.classList.toggle("hidden",!opening);
+    helpDeskToggle.textContent=opening?"✕ Close Help Desk":"🤖 Open Help Desk";
+    if(opening){
+      if(!currentUser){toast("Please login to use Help Desk.");showPage("login");return;}
+      loadCustomerHelpDesk();
+    }
+  });
+}
+const customerHelpDeskForm=document.getElementById("customerHelpDeskForm");
+if(customerHelpDeskForm){
+  customerHelpDeskForm.addEventListener("submit",async(event)=>{
+    event.preventDefault();
+    if(!currentUser){toast("Please login to send a Help Desk message.");showPage("login");return;}
+    const subject=document.getElementById("helpDeskSubject").value.trim();
+    const request_id=document.getElementById("helpDeskRequestId").value.trim();
+    const message=document.getElementById("helpDeskMessage").value.trim();
+    const status=document.getElementById("helpDeskStatus");
+    const sendButton=customerHelpDeskForm.querySelector('button[type="submit"]');
+    if(!subject||!message){status.textContent="Please enter subject and message.";return;}
+    sendButton.disabled=true;status.textContent="Sending message…";
+    try{
+      await callCustomerHelpDesk({action:"customer_send_helpdesk",subject,request_id,message});
+      document.getElementById("helpDeskMessage").value="";
+      status.textContent="Message sent successfully.";
+      await loadCustomerHelpDesk();
+    }catch(error){
+      status.textContent=error.message||"Could not send message. Please try again.";
+    }finally{sendButton.disabled=false;}
+  });
+}
+
 // INITIALIZE
 renderServices();
 restoreLogin();
