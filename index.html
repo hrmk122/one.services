@@ -1719,6 +1719,7 @@ async function restoreLogin(){
     const authUser=await account.get();
     currentUser=await ensureProfile(authUser);
     updateDashboard();
+    showPage("dashboard");
   }catch(err){
     if(err.code!==401) console.error("Could not restore Appwrite session:",err);
     currentUser=null;
