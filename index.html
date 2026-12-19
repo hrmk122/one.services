@@ -1670,7 +1670,40 @@ function openPaymentAcknowledgement(request){
     .actions{text-align:center;margin:22px auto}.actions button{border:0;border-radius:8px;background:#14558a;color:#fff;padding:12px 20px;font-weight:700;cursor:pointer}
     @media(max-width:600px){body{padding:10px}.top,main,footer{padding:22px}.grid{grid-template-columns:1fr}}
     @media print{body{padding:0;background:#fff}.sheet{box-shadow:none;border:0;border-radius:0}.actions{display:none}@page{size:A4;margin:14mm}}
-  </style></head><body><article class="sheet"><header class="top"><div class="brand-row"><img class="receipt-logo" src="${logoUrl}" alt="ONE SERVICES Logo"><div><div class="brand">ONE SERVICES</div><div class="tag">SLN MADHU H R · DIGITAL ASSISTANT PARTNER</div></div></div><div class="issued">Issued on: ${issuedAt} (IST)</div><div class="status">✓ PAYMENT VERIFIED</div></header><main><h1 class="heading">PAYMENT RECEIPT</h1><p class="sub">Receipt for payment received and recorded by ONE SERVICES.</p><section class="amount"><small>AMOUNT VERIFIED</small><strong>₹${amount}</strong></section><section class="grid">
+  
+/* FINAL OVERRIDE: customer request root and compact cards */
+#myServiceRequestsPanel #requestHistory{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:1360px!important;
+  margin:0 auto!important;
+  padding:8px 8px!important;
+}
+#myServiceRequestsPanel #requestHistory .request-item{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:1360px!important;
+  margin:0 auto 6px!important;
+  padding:8px!important;
+}
+#myServiceRequestsPanel #requestHistory .request-head{padding-bottom:5px!important;gap:5px!important}
+#myServiceRequestsPanel #requestHistory .request-section{margin-top:4px!important;padding:5px!important}
+#myServiceRequestsPanel #requestHistory .request-section-heading{margin:0 0 3px!important}
+#myServiceRequestsPanel #requestHistory .request-progress{gap:3px!important}
+#myServiceRequestsPanel #requestHistory .request-step{padding:3px 1px!important}
+#myServiceRequestsPanel #requestHistory .request-step .dot{width:17px!important;height:17px!important;margin-bottom:2px!important}
+#myServiceRequestsPanel #requestHistory .request-meta{gap:4px!important;margin:4px 0!important}
+#myServiceRequestsPanel #requestHistory .request-field{padding:4px 6px!important}
+#myServiceRequestsPanel #requestHistory .request-date{margin-top:4px!important;padding-top:4px!important}
+#myServiceRequestsPanel #requestHistory .payment-box{margin-top:4px!important;padding:6px!important}
+#myServiceRequestsPanel #requestHistory .request-section p{margin:2px 0!important;line-height:1.25!important}
+#myServiceRequestsPanel #requestHistory .final-application-download{margin-top:4px!important;padding:6px 9px!important;min-height:30px!important}
+@media(max-width:600px){
+ #myServiceRequestsPanel #requestHistory{padding:8px 4px!important}
+ #myServiceRequestsPanel #requestHistory .request-item{padding:6px!important}
+ #myServiceRequestsPanel #requestHistory .request-section{padding:4px!important}
+}
+</style></head><body><article class="sheet"><header class="top"><div class="brand-row"><img class="receipt-logo" src="${logoUrl}" alt="ONE SERVICES Logo"><div><div class="brand">ONE SERVICES</div><div class="tag">SLN MADHU H R · DIGITAL ASSISTANT PARTNER</div></div></div><div class="issued">Issued on: ${issuedAt} (IST)</div><div class="status">✓ PAYMENT VERIFIED</div></header><main><h1 class="heading">PAYMENT RECEIPT</h1><p class="sub">Receipt for payment received and recorded by ONE SERVICES.</p><section class="amount"><small>AMOUNT VERIFIED</small><strong>₹${amount}</strong></section><section class="grid">
     <div class="field"><small>Customer Name</small><strong>${customer}</strong></div><div class="field"><small>Request Reference</small><strong>${reference}</strong></div>
     <div class="field"><small>Service</small><strong>${service}</strong></div><div class="field"><small>Service Details</small><strong>${serviceType}</strong></div>
     <div class="field"><small>Service Charge</small><strong>₹${Number(request.serviceCharge||0).toLocaleString("en-IN")}</strong></div><div class="field"><small>Application Fee</small><strong>₹${Number(request.applicationFee||0).toLocaleString("en-IN")}</strong></div>
