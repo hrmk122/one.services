@@ -565,14 +565,28 @@ Already have an account?
 
 <div class="service-grid" id="dashboardServices"></div>
 
+<style>
+#myServiceRequestsPanel{padding:0;overflow:hidden;border:1px solid #d7e4ef;border-radius:16px}
+#myServiceRequestsPanel .requests-accordion-trigger{width:100%;display:flex;align-items:center;gap:14px;padding:18px 20px;border:0;background:linear-gradient(110deg,#f4f9ff,#fff);color:#102b45;text-align:left}
+#myServiceRequestsPanel .requests-accordion-icon{width:44px;height:44px;display:grid;place-items:center;flex:0 0 44px;border-radius:13px;background:#e3f1ff;font-size:22px}
+#myServiceRequestsPanel .requests-accordion-copy{flex:1;min-width:0}
+#myServiceRequestsPanel .requests-accordion-copy strong{display:block;font-size:17px}
+#myServiceRequestsPanel .requests-accordion-copy small{display:block;color:#718096;font-size:12px;margin-top:2px}
+#myServiceRequestsPanel .requests-accordion-arrow{font-size:20px;color:#0878d1;transition:transform .2s}
+#myServiceRequestsPanel.open .requests-accordion-arrow{transform:rotate(180deg)}
+#myServiceRequestsPanel #requestHistory{padding:0 16px 14px}
+#myServiceRequestsPanel #requestHistoryRefresh{padding:0 16px 14px}
+@media(max-width:600px){#myServiceRequestsPanel .requests-accordion-trigger{padding:14px}.requests-accordion-copy strong{font-size:15px}}
+</style>
 <div class="panel section" id="myServiceRequestsPanel">
-<div class="between">
-<h2>My Service Requests</h2>
-<button class="btn secondary" id="requestHistoryToggle" type="button" aria-expanded="false" onclick="toggleMyServiceRequests()">View My Requests &amp; Status ▾</button>
-</div>
+<button class="requests-accordion-trigger" id="requestHistoryToggle" type="button" aria-expanded="false" onclick="toggleMyServiceRequests()">
+<span class="requests-accordion-icon" aria-hidden="true">📋</span>
+<span class="requests-accordion-copy"><strong>My Service Requests</strong><small>View submitted applications and track their status</small></span>
+<span class="requests-accordion-arrow" aria-hidden="true">⌄</span>
+</button>
 <div id="requestHistory" hidden style="margin-top:15px"></div>
 <div id="requestHistoryRefresh" hidden style="display:flex;justify-content:flex-end;margin-top:10px">
-<button class="btn secondary" type="button" onclick="loadRequests()">Refresh</button>
+<button class="btn secondary" type="button" onclick="loadRequests()">↻ Refresh</button>
 </div>
 </div>
 
