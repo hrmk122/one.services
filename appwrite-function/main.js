@@ -1,4 +1,5 @@
-import { Client, TablesDB, Query, Storage, Tokens, Account, InputFile } from 'node-appwrite';
+import { Client, TablesDB, Query, Storage, Tokens, Account } from 'node-appwrite';
+import { InputFile } from 'node-appwrite/file';
 import crypto from 'node:crypto';
 import { ID } from 'node-appwrite';
 
