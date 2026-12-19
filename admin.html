@@ -115,7 +115,7 @@
     }));
 
     host.querySelectorAll('button[data-verify-payment]').forEach(btn=>btn.addEventListener('click',async()=>{
-      const i=btn.dataset.i,rowId=btn.dataset.id,status=btn.dataset.status||'accepted';
+      const i=btn.dataset.i,rowId=btn.dataset.id,status=(btn.dataset.status||'accepted').toLowerCase();
       if(!confirm('Verify the customer UTR and mark this payment as verified? Please check your bank / PhonePe transaction first.'))return;
       btn.disabled=true;
       try{
