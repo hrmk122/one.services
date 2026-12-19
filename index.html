@@ -1448,8 +1448,7 @@ try{
       permissions:[
         Appwrite.Permission.read(Appwrite.Role.user(currentUser.id)),
         Appwrite.Permission.update(Appwrite.Role.user(currentUser.id)),
-        Appwrite.Permission.delete(Appwrite.Role.user(currentUser.id)),
-        Appwrite.Permission.read(Appwrite.Role.user(DOCUMENTS_ADMIN_USER_ID))
+        Appwrite.Permission.delete(Appwrite.Role.user(currentUser.id))
       ]
     });
     uploadedDocs.push({id:uploaded.$id,name:file.name,label:item.label,size:file.size,type:file.type});
