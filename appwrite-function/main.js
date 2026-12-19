@@ -12,13 +12,14 @@ const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || '';
 
 const ALLOWED_ORIGINS = new Set([
   'https://one-servicessln.vercel.app',
+  'https://oneservicessln.vercel.app',
   'https://oneservicessln-git-backup-before-admin-dashboard-mk-245e.vercel.app'
 ]);
 
 function corsHeaders(origin = '') {
   const allowedOrigin = ALLOWED_ORIGINS.has(origin)
     ? origin
-    : 'https://one-servicessln.vercel.app';
+    : 'https://oneservicessln.vercel.app';
   return {
     'Access-Control-Allow-Origin': allowedOrigin,
     'Vary': 'Origin',
