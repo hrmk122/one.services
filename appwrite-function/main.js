@@ -105,7 +105,7 @@ export default async ({ req, res, log, error }) => {
 
     // Customer payment submission and final-document access are authenticated with an Appwrite user JWT.
     if (action === 'customer_submit_payment' || action === 'customer_download_final') {
-      const userJwt = req.headers?.['x-appwrite-user-jwt'] || req.headers?.['X-Appwrite-User-JWT'] || '';
+      const userJwt = req.headers?.['x-appwrite-user-jwt'] || req.headers?.['X-Appwrite-User-JWT'] || String(body.userJwt || '').trim();
       if (!userJwt) return json(res, 401, { ok: false, message: 'Customer login required.' }, headers);
       const userClient = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setJWT(userJwt);
       const userAccount = new Account(userClient);
