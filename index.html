@@ -880,8 +880,12 @@ async function getRequests(){
     const serviceCharge=row.service_charge!==undefined && row.service_charge!==null ? Number(row.service_charge) : (serviceMatch?Number(serviceMatch[1]):null);
     const applicationFee=row.application_fee!==undefined && row.application_fee!==null ? Number(row.application_fee) : (feeMatch?Number(feeMatch[1]):null);
     const totalAmount=row.total_amount!==undefined && row.total_amount!==null ? Number(row.total_amount) : (row.admin_amount!==undefined && row.admin_amount!==null ? Number(row.admin_amount) : (serviceCharge!==null && applicationFee!==null ? serviceCharge+applicationFee : null));
-    const paymentStatus=["pending","submitted","verified"].includes(storedPayment) ? storedPayment : (storedPayment==="unpaid" ? "pending" : (paymentMatch?paymentMatch[1].toLowerCase():(totalAmount!==null?"pending":"not_set")));
-    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",amount:totalAmount,serviceCharge,applicationFee,paymentStatus,pdfUrl:row.pdf_url||"",transactionId:row.transaction_id||"",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
+    const amountAssigned=serviceCharge!==null && applicationFee!==null &&
+      Number(serviceCharge)+Number(applicationFee)>0 &&
+      totalAmount!==null && Number(totalAmount)>0 &&
+      Math.abs(Number(totalAmount)-(Number(serviceCharge)+Number(applicationFee)))<0.01;
+    const paymentStatus=["pending","submitted","verified"].includes(storedPayment) ? storedPayment : (storedPayment==="unpaid" ? "pending" : (paymentMatch?paymentMatch[1].toLowerCase():(amountAssigned?"pending":"not_set")));
+    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",amount:amountAssigned?totalAmount:null,serviceCharge:amountAssigned?serviceCharge:null,applicationFee:amountAssigned?applicationFee:null,paymentStatus,pdfUrl:row.pdf_url||"",transactionId:row.transaction_id||"",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
   });
 }
 
