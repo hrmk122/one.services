@@ -8,6 +8,10 @@ const PROJECT_ID = process.env.APPWRITE_FUNCTION_PROJECT_ID || '6b083d9900274420
 const DATABASE_ID = process.env.APPWRITE_DATABASE_ID || '6b0842cf00184b534974';
 const REQUESTS_TABLE_ID = process.env.APPWRITE_REQUESTS_TABLE_ID || 'service_requests';
 const PROFILES_TABLE_ID = process.env.APPWRITE_PROFILES_TABLE_ID || 'profiles';
+const HELPDESK_TABLE_ID = process.env.APPWRITE_HELPDESK_TABLE_ID || '6b26dfdd000e0b2763cd';
+const NOTIFICATION_EMAIL = process.env.HELPDESK_NOTIFICATION_EMAIL || 'oneservicessln@gmail.com';
+const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
+const EMAIL_FROM = process.env.HELPDESK_EMAIL_FROM || '';
 const DOCUMENTS_BUCKET_ID = process.env.APPWRITE_DOCUMENTS_BUCKET_ID || '6b265802001c77c6b8d9';
 const API_KEY = process.env.APPWRITE_API_KEY || '';
 const ADMIN_ID = process.env.ADMIN_ID || '';
@@ -78,7 +82,7 @@ export default async ({ req, res, log, error }) => {
   try {
     if (req.method === 'OPTIONS') return res.text('', 204, headers);
     if (req.method === 'GET') {
-      return json(res, 200, { ok: true, service: 'ONE SERVICES Admin API', version: '3.0.0' }, headers);
+      return json(res, 200, { ok: true, service: 'ONE SERVICES Admin API', version: '3.1.0' }, headers);
     }
     if (req.method !== 'POST') {
       return json(res, 405, { ok: false, message: 'Method not allowed.' }, headers);
@@ -103,6 +107,7 @@ export default async ({ req, res, log, error }) => {
     }
 
 
+    if(action==='customer_send_helpdesk'||action==='customer_list_helpdesk'){const userJwt=req.headers?.['x-appwrite-user-jwt']||req.headers?.['X-Appwrite-User-JWT']||'';if(!userJwt)return json(res,401,{ok:false,message:'Customer login required.'},headers);const userClient=new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setJWT(userJwt);const authUser=await new Account(userClient).get();if(!API_KEY)return json(res,500,{ok:false,message:'Server configuration missing: APPWRITE_API_KEY.'},headers);const hdb=new TablesDB(new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY));if(action==='customer_send_helpdesk'){const subject=String(body.subject||'').trim().slice(0,200),message=String(body.message||'').trim().slice(0,5000),requestId=String(body.request_id||'').trim().slice(0,100);if(!subject||!message)return json(res,400,{ok:false,message:'Subject and message are required.'},headers);let profile={};try{profile=await hdb.getRow({databaseId:DATABASE_ID,tableId:PROFILES_TABLE_ID,rowId:authUser.$id});}catch{}const row=await hdb.createRow({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,rowId:ID.unique(),data:{customer_id:authUser.$id,customer_name:String(profile.full_name||authUser.name||'Customer').slice(0,150),customer_email:String(authUser.email||profile.email||'').slice(0,254),request_id:requestId,subject,message,sender_type:'customer',status:'open'}});let emailNotified=false;if(RESEND_API_KEY&&EMAIL_FROM){try{const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:EMAIL_FROM,to:[NOTIFICATION_EMAIL],subject:'ONE SERVICES Help Desk: '+subject,text:'New Help Desk message\nCustomer: '+(profile.full_name||authUser.name||'Customer')+'\nEmail: '+(authUser.email||'')+'\nRequest ID: '+requestId+'\n\n'+message})});emailNotified=mail.ok;}catch(e){log?.('Help Desk email error: '+(e?.message||String(e)));}}return json(res,201,{ok:true,row,emailNotified},headers);}const result=await hdb.listRows({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,queries:[Query.equal('customer_id',authUser.$id),Query.orderDesc('$createdAt'),Query.limit(100)]});return json(res,200,{ok:true,rows:result.rows||[]},headers);}
     // Customer payment submission and final-document access are authenticated with an Appwrite user JWT.
     if (action === 'customer_submit_payment' || action === 'customer_download_final') {
       const userJwt = req.headers?.['x-appwrite-user-jwt'] || req.headers?.['X-Appwrite-User-JWT'] || String(body.userJwt || '').trim();
@@ -151,6 +156,7 @@ export default async ({ req, res, log, error }) => {
     const storage = new Storage(client);
     const tokens = new Tokens(client);
 
+    if(action==='admin_list_helpdesk'){const result=await db.listRows({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,queries:[Query.orderDesc('$createdAt'),Query.limit(200)]});return json(res,200,{ok:true,rows:result.rows||[]},headers);}if(action==='admin_reply_helpdesk'){const rowId=String(body.rowId||'').trim(),reply=String(body.reply||'').trim().slice(0,5000);if(!rowId||!reply)return json(res,400,{ok:false,message:'Message ID and reply are required.'},headers);const row=await db.updateRow({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,rowId,data:{admin_reply:reply,status:'replied',replied_at:new Date().toISOString()}});return json(res,200,{ok:true,row},headers);}
     if (action === 'list_requests') {
       const result = await db.listRows({
         databaseId: DATABASE_ID,
