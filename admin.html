@@ -52,14 +52,18 @@
     host.innerHTML='<h3 style="margin-top:0">Request list</h3>'+rows.map((r,i)=>{
       const id=r.$id||r.id||'';const excluded=new Set(['$id','$createdAt','$updatedAt','$permissions','$collectionId','$databaseId','$tableId']);
       const fields=Object.entries(r).filter(([k])=>!excluded.has(k)).slice(0,18).map(([k,v])=>`<div><strong>${escapeHtml(k)}</strong>${escapeHtml(typeof v==='object'?JSON.stringify(v):v)}</div>`).join('');
-      return `<article class="request"><h3>Request ${i+1} · ${escapeHtml(r.status||'pending')}</h3><div class="muted" style="font-size:12px">Row ID: ${escapeHtml(id)}</div><div class="kv">${fields}</div><div class="actions"><input aria-label="Service amount" type="number" min="0" step="0.01" placeholder="Amount" id="amt-${i}" value="${escapeHtml(r.admin_amount??'')}"><input aria-label="Admin note" type="text" placeholder="Admin note" id="note-${i}" value="${escapeHtml(r.admin_note??'')}"><button type="button" data-action="accepted" data-id="${escapeHtml(id)}" data-i="${i}">Accept</button><button type="button" class="danger" data-action="rejected" data-id="${escapeHtml(id)}" data-i="${i}">Reject</button></div></article>`;
+      const noteText=String(r.admin_note??'');
+      const paymentMatch=noteText.match(/\[PAYMENT_STATUS:(pending|submitted|verified)\]/i);
+      const paymentStatus=paymentMatch?paymentMatch[1].toLowerCase():'pending';
+      const cleanNote=noteText.replace(/\[PAYMENT_STATUS:(pending|submitted|verified)\]/ig,'').trim();
+      return `<article class="request"><h3>Request ${i+1} · ${escapeHtml(r.status||'pending')}</h3><div class="muted" style="font-size:12px">Row ID: ${escapeHtml(id)}</div><div class="kv">${fields}</div><div class="actions"><input aria-label="Service amount" type="number" min="0" step="0.01" placeholder="Amount" id="amt-${i}" value="${escapeHtml(r.admin_amount??'')}"><select aria-label="Payment status" id="pay-${i}" style="max-width:220px"><option value="pending" ${paymentStatus==='pending'?'selected':''}>Not Paid / Awaiting</option><option value="submitted" ${paymentStatus==='submitted'?'selected':''}>Payment Submitted</option><option value="verified" ${paymentStatus==='verified'?'selected':''}>Payment Verified</option></select><input aria-label="Admin note" type="text" placeholder="Admin note" id="note-${i}" value="${escapeHtml(cleanNote)}"><button type="button" data-action="accepted" data-id="${escapeHtml(id)}" data-i="${i}">Accept</button><button type="button" class="danger" data-action="rejected" data-id="${escapeHtml(id)}" data-i="${i}">Reject</button></div></article>`;
     }).join('');
     host.querySelectorAll('button[data-action]').forEach(btn=>btn.addEventListener('click',async()=>{
-      const i=btn.dataset.i,rowId=btn.dataset.id,status=btn.dataset.action,amount=$('amt-'+i).value,note=$('note-'+i).value;
+      const i=btn.dataset.i,rowId=btn.dataset.id,status=btn.dataset.action,amount=$('amt-'+i).value,note=$('note-'+i).value,paymentStatus=$('pay-'+i).value;
       if(!rowId){message('This request has no row ID; cannot update it.','error');return;}
       if(amount!==''&&(!Number.isFinite(Number(amount))||Number(amount)<0)){message('Enter a valid non-negative amount.','error');return;}
       if(!confirm(`Set this request to ${status}?`))return;btn.disabled=true;
-      try{await callAdmin({action:'update_request',rowId,status,admin_amount:amount===''?undefined:Number(amount),admin_note:note});message('Request updated successfully.','success');await loadRequests()}catch(e){message(e.message,'error');btn.disabled=false}
+      try{await callAdmin({action:'update_request',rowId,status,admin_amount:amount===''?undefined:Number(amount),admin_note:`[PAYMENT_STATUS:${paymentStatus}] ${note}`.trim()});message('Request updated successfully.','success');await loadRequests()}catch(e){message(e.message,'error');btn.disabled=false}
     }));
   }
   async function loadRequests(){ $('requests').innerHTML='<p class="muted">Loading requests…</p>';try{const data=await callAdmin({action:'list_requests'});renderRows(Array.isArray(data.rows)?data.rows:[])}catch(e){$('requests').innerHTML='';message(e.message+' Check the Appwrite Function logs and table permissions if this continues.','error')}}
