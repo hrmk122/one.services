@@ -55,15 +55,24 @@
       const noteText=String(r.admin_note??'');
       const paymentMatch=noteText.match(/\[PAYMENT_STATUS:(pending|submitted|verified)\]/i);
       const paymentStatus=paymentMatch?paymentMatch[1].toLowerCase():'pending';
-      const cleanNote=noteText.replace(/\[PAYMENT_STATUS:(pending|submitted|verified)\]/ig,'').trim();
-      return `<article class="request"><h3>Request ${i+1} · ${escapeHtml(r.status||'pending')}</h3><div class="muted" style="font-size:12px">Row ID: ${escapeHtml(id)}</div><div class="kv">${fields}</div><div class="actions"><input aria-label="Service amount" type="number" min="0" step="0.01" placeholder="Amount" id="amt-${i}" value="${escapeHtml(r.admin_amount??'')}"><select aria-label="Payment status" id="pay-${i}" style="max-width:220px"><option value="pending" ${paymentStatus==='pending'?'selected':''}>Not Paid / Awaiting</option><option value="submitted" ${paymentStatus==='submitted'?'selected':''}>Payment Submitted</option><option value="verified" ${paymentStatus==='verified'?'selected':''}>Payment Verified</option></select><input aria-label="Admin note" type="text" placeholder="Admin note" id="note-${i}" value="${escapeHtml(cleanNote)}"><button type="button" data-action="accepted" data-id="${escapeHtml(id)}" data-i="${i}">Accept</button><button type="button" class="danger" data-action="rejected" data-id="${escapeHtml(id)}" data-i="${i}">Reject</button></div></article>`;
+      const serviceMatch=noteText.match(/\[SERVICE_CHARGE:([0-9.]+)\]/i);
+      const feeMatch=noteText.match(/\[APPLICATION_FEE:([0-9.]+)\]/i);
+      const serviceCharge=serviceMatch?serviceMatch[1]:(r.admin_amount??'');
+      const applicationFee=feeMatch?feeMatch[1]:'0';
+      const cleanNote=noteText.replace(/\[(?:PAYMENT_STATUS:(?:pending|submitted|verified)|SERVICE_CHARGE:[0-9.]+|APPLICATION_FEE:[0-9.]+)\]/ig,'').trim();
+      return `<article class="request"><h3>Request ${i+1} · ${escapeHtml(r.status||'pending')}</h3><div class="muted" style="font-size:12px">Row ID: ${escapeHtml(id)}</div><div class="kv">${fields}</div><div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label>Service Charge (₹)<input aria-label="Service Charge" type="number" min="0" step="0.01" placeholder="Service Charge" id="svc-${i}" value="${escapeHtml(serviceCharge)}"></label><label>Application Fee (₹)<input aria-label="Application Fee" type="number" min="0" step="0.01" placeholder="Application Fee" id="fee-${i}" value="${escapeHtml(applicationFee)}"></label><strong id="total-${i}">Total: ₹${(Number(serviceCharge||0)+Number(applicationFee||0)).toLocaleString('en-IN')}</strong><select aria-label="Payment status" id="pay-${i}" style="max-width:220px"><option value="pending" ${paymentStatus==='pending'?'selected':''}>Not Paid / Awaiting</option><option value="submitted" ${paymentStatus==='submitted'?'selected':''}>Payment Submitted</option><option value="verified" ${paymentStatus==='verified'?'selected':''}>Payment Verified</option></select><input aria-label="Admin note" type="text" placeholder="Admin note" id="note-${i}" value="${escapeHtml(cleanNote)}"><button type="button" data-action="accepted" data-id="${escapeHtml(id)}" data-i="${i}">Accept</button><button type="button" class="danger" data-action="rejected" data-id="${escapeHtml(id)}" data-i="${i}">Reject</button></div></article>`;
     }).join('');
+    host.querySelectorAll('input[id^="svc-"],input[id^="fee-"]').forEach(input=>input.addEventListener('input',()=>{
+      const i=input.id.split('-')[1],service=Number($('svc-'+i).value||0),fee=Number($('fee-'+i).value||0);
+      $('total-'+i).textContent='Total: ₹'+(service+fee).toLocaleString('en-IN');
+    }));
     host.querySelectorAll('button[data-action]').forEach(btn=>btn.addEventListener('click',async()=>{
-      const i=btn.dataset.i,rowId=btn.dataset.id,status=btn.dataset.action,amount=$('amt-'+i).value,note=$('note-'+i).value,paymentStatus=$('pay-'+i).value;
+      const i=btn.dataset.i,rowId=btn.dataset.id,status=btn.dataset.action,service=$('svc-'+i).value,fee=$('fee-'+i).value,note=$('note-'+i).value,paymentStatus=$('pay-'+i).value;
       if(!rowId){message('This request has no row ID; cannot update it.','error');return;}
-      if(amount!==''&&(!Number.isFinite(Number(amount))||Number(amount)<0)){message('Enter a valid non-negative amount.','error');return;}
-      if(!confirm(`Set this request to ${status}?`))return;btn.disabled=true;
-      try{await callAdmin({action:'update_request',rowId,status,admin_amount:amount===''?undefined:Number(amount),admin_note:`[PAYMENT_STATUS:${paymentStatus}] ${note}`.trim()});message('Request updated successfully.','success');await loadRequests()}catch(e){message(e.message,'error');btn.disabled=false}
+      if([service,fee].some(v=>v!==''&&(!Number.isFinite(Number(v))||Number(v)<0))){message('Enter valid non-negative charges.','error');return;}
+      const total=(Number(service||0)+Number(fee||0));
+      if(!confirm(`Set this request to ${status} with total amount ₹${total}?`))return;btn.disabled=true;
+      try{await callAdmin({action:'update_request',rowId,status,admin_amount:service===''&&fee===''?undefined:total,admin_note:`[SERVICE_CHARGE:${service||0}] [APPLICATION_FEE:${fee||0}] [PAYMENT_STATUS:${paymentStatus}] ${note}`.trim()});message('Request updated successfully.','success');await loadRequests()}catch(e){message(e.message,'error');btn.disabled=false}
     }));
   }
   async function loadRequests(){ $('requests').innerHTML='<p class="muted">Loading requests…</p>';try{const data=await callAdmin({action:'list_requests'});renderRows(Array.isArray(data.rows)?data.rows:[])}catch(e){$('requests').innerHTML='';message(e.message+' Check the Appwrite Function logs and table permissions if this continues.','error')}}
