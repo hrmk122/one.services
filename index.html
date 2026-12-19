@@ -142,11 +142,19 @@ align-items:center;gap:15px;flex-wrap:wrap;
 .dashboard-top h1{color:var(--navy)}
 .profile-card{margin-bottom:30px}
 .profile-card p{color:var(--muted)}
-.request-item{border-bottom:1px solid #e5edf3;padding:15px 0}
-.request-item:last-child{border:0}
-.request-item strong{color:var(--navy)}
-.request-item small{display:block;color:var(--muted)}
+.request-item{margin:16px 0;padding:18px;border:1px solid #dce6ef;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(20,55,85,.06)}
+.request-item:last-child{border:1px solid #dce6ef}
+.request-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid #e8eef4}
+.request-heading{min-width:0}.request-heading strong{display:block;color:var(--navy);font-size:17px}.request-heading p{margin:5px 0 0;color:#536579}
+.request-status{display:inline-flex;align-items:center;padding:6px 11px;border-radius:999px;background:#edf4ff;color:#174c83;font-size:12px;font-weight:800}
+.request-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}
+.request-field{padding:11px 12px;border:1px solid #e7edf3;border-radius:10px;background:#f9fbfd;min-width:0}
+.request-field small{display:block;color:#66788a;font-size:11px;margin-bottom:5px}.request-field strong{display:block;color:#172f46;font-size:14px;overflow-wrap:anywhere}
+.request-section-title{display:block;margin:16px 0 8px;color:#244765;font-size:13px;font-weight:800;letter-spacing:.35px;text-transform:uppercase}
+.request-payment-status{margin:0;padding:10px 12px;border-radius:10px;background:#f2f7f4;color:#245c3e;font-weight:700}
+.request-date{display:block;margin-top:14px;padding-top:11px;border-top:1px solid #edf1f5;color:#748396;font-size:12px}
 .payment-box{margin-top:14px;padding:14px;border:1px solid #d7e5f2;border-radius:12px;background:#f8fbff}
+@media(max-width:600px){.request-item{padding:14px}.request-meta{grid-template-columns:1fr 1fr}.request-heading strong{font-size:15px}}
 .payment-box img{display:block;width:210px;max-width:100%;height:auto;background:#fff;padding:8px;border:1px solid #dbe4ed;border-radius:8px;margin:10px 0}
 .payment-box input{margin:8px 0}.payment-actions{display:flex;gap:8px;flex-wrap:wrap}.payment-actions button{padding:10px 14px}
 
@@ -1566,23 +1574,36 @@ async function loadRequests(){
   catch(err){console.error("Could not load service requests:",err);box.textContent="Could not load your service requests. Check Appwrite table permissions and refresh.";return;}
   if(!requests.length){box.textContent="No service requests submitted yet.";return;}
   requests.forEach(request=>{
-    const item=document.createElement("div");item.className="request-item";
-    const title=document.createElement("strong");title.textContent=request.service||"Service Request";
-    const type=document.createElement("p");type.textContent=request.type||"";
-    const reference=document.createElement("small");reference.textContent="Reference: "+request.id;
-    const state=document.createElement("p");
+    const item=document.createElement("article");item.className="request-item";
     const raw=String(request.status||"pending").toLowerCase();
     const labels={pending:"Pending",accepted:"Accepted",rejected:"Rejected",completed:"Completed",processing:"Processing"};
-    state.textContent="Application Status: "+(labels[raw]||raw);
-    state.style.fontWeight="700";
-    const charges=document.createElement("p");
-    charges.textContent=request.amount!==null&&request.amount!==undefined
-      ? "Service Charge: ₹"+Number(request.serviceCharge||0).toLocaleString("en-IN")+" | Application Fee: ₹"+Number(request.applicationFee||0).toLocaleString("en-IN")+" | Total: ₹"+Number(request.amount).toLocaleString("en-IN")
-      : "Total Amount: Not assigned yet";
-    const payment=document.createElement("p");
     const pstatus=String(request.paymentStatus||"not_set").toLowerCase();
-    payment.textContent="Payment Status: "+({not_set:"Not assigned",pending:"Awaiting payment",submitted:"UTR submitted – verification pending",verified:"Payment verified"}[pstatus]||pstatus);
-    item.append(title,type,reference,state,charges,payment);
+    const paymentLabels={not_set:"Not assigned",pending:"Awaiting payment",submitted:"UTR submitted – verification pending",verified:"Payment verified"};
+    const head=document.createElement("div");head.className="request-head";
+    const heading=document.createElement("div");heading.className="request-heading";
+    const title=document.createElement("strong");title.textContent=request.service||"Service Request";
+    const type=document.createElement("p");type.textContent=request.type||"";
+    heading.append(title,type);
+    const appStatus=document.createElement("span");appStatus.className="request-status";appStatus.textContent="Application: "+(labels[raw]||raw);
+    head.append(heading,appStatus);item.appendChild(head);
+    const meta=document.createElement("div");meta.className="request-meta";
+    const addField=(label,value)=>{
+      const field=document.createElement("div");field.className="request-field";
+      const caption=document.createElement("small");caption.textContent=label;
+      const val=document.createElement("strong");val.textContent=value;
+      field.append(caption,val);meta.appendChild(field);
+    };
+    addField("REFERENCE NUMBER",request.id||"—");
+    addField("SUBMITTED ON",request.date||"—");
+    if(request.amount!==null&&request.amount!==undefined){
+      addField("SERVICE CHARGE","₹"+Number(request.serviceCharge||0).toLocaleString("en-IN"));
+      addField("APPLICATION FEE","₹"+Number(request.applicationFee||0).toLocaleString("en-IN"));
+      addField("TOTAL AMOUNT","₹"+Number(request.amount).toLocaleString("en-IN"));
+    }else addField("TOTAL AMOUNT","Not assigned yet");
+    item.appendChild(meta);
+    const payTitle=document.createElement("span");payTitle.className="request-section-title";payTitle.textContent="Payment Details";
+    const payment=document.createElement("p");payment.className="request-payment-status";payment.textContent=paymentLabels[pstatus]||pstatus;
+    item.append(payTitle,payment);
     if(request.amount!==null&&request.amount!==undefined&&Number(request.amount)>0&&pstatus!=="verified"){
       const pay=document.createElement("div");pay.className="payment-box";
       const heading=document.createElement("strong");heading.textContent="Pay with PhonePe / any UPI app";
@@ -1598,15 +1619,12 @@ async function loadRequests(){
         try{await customerPaymentApi("customer_submit_payment",request,{utr:value});toast("UTR submitted. Admin verification is pending.");await loadRequests();}
         catch(err){toast(err.message||"Could not submit UTR.");submit.disabled=false;}
       });
-      pay.append(heading,qr,upi,instruction,utr,submit);
-      item.appendChild(pay);
+      pay.append(heading,qr,upi,instruction,utr,submit);item.appendChild(pay);
     }
     if(pstatus==="verified"){
-      const documents=document.createElement("section");
-      documents.className="payment-box";
-      documents.style.marginTop="16px";
-      const docTitle=document.createElement("strong");docTitle.textContent="Documents & Acknowledgements";
-      const docIntro=document.createElement("p");docIntro.textContent="Your verified payment records and application documents are available below.";
+      const documents=document.createElement("section");documents.className="payment-box";documents.style.marginTop="16px";
+      const docTitle=document.createElement("span");docTitle.className="request-section-title";docTitle.textContent="Downloads & Acknowledgements";
+      const docIntro=document.createElement("p");docIntro.textContent="Your payment acknowledgement and available application documents.";
       const receiptButton=document.createElement("button");receiptButton.type="button";receiptButton.textContent="Download Payment Receipt / Acknowledgement (PDF)";
       receiptButton.addEventListener("click",()=>openPaymentAcknowledgement(request));
       documents.append(docTitle,docIntro,receiptButton);
@@ -1629,9 +1647,9 @@ async function loadRequests(){
       }
       item.appendChild(documents);
     }
-    const date=document.createElement("small");date.textContent="Submitted: "+request.date;item.appendChild(date);
+    const date=document.createElement("small");date.className="request-date";date.textContent="Request submitted: "+(request.date||"—");item.appendChild(date);
     box.appendChild(item);
-  });
+  });;
 }
 async function trackMyRequest(){
   const input=document.getElementById("trackReference");
