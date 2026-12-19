@@ -1519,6 +1519,44 @@ async function customerPaymentApi(action, request, extra={}){
   return data;
 }
 
+function openPaymentAcknowledgement(request){
+  const printWindow=window.open("","_blank");
+  if(!printWindow){toast("Please allow pop-ups to download your payment acknowledgement.");return;}
+  const safe=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const amount=Number(request.amount||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const customer=safe(currentUser?.name||"Customer");
+  const mobile=safe(currentUser?.mobile||"");
+  const email=safe(currentUser?.email||"");
+  const reference=safe(request.id);
+  const utr=safe(request.transactionId||"Not available");
+  const submitted=safe(request.date||"Not available");
+  const service=safe(request.service||"Digital Service");
+  const serviceType=safe(request.type||"");
+  printWindow.document.open();
+  printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Payment Acknowledgement - ${reference}</title><style>
+    *{box-sizing:border-box}body{margin:0;padding:32px;background:#eef3f8;font-family:Arial,Helvetica,sans-serif;color:#1b2b3a}
+    .sheet{max-width:760px;margin:0 auto;background:#fff;border:1px solid #d8e2ec;border-radius:16px;overflow:hidden;box-shadow:0 8px 28px #10243a18}
+    .top{padding:30px 36px;background:#102b49;color:#fff}.brand{font-size:25px;font-weight:800;letter-spacing:1.5px}.tag{margin-top:6px;color:#d4e5f5;font-size:12px;letter-spacing:1px}
+    .status{display:inline-block;margin-top:20px;padding:8px 13px;border-radius:20px;background:#e1f6e9;color:#12643a;font-weight:700;font-size:12px}
+    main{padding:30px 36px}.heading{font-size:22px;margin:0 0 8px;color:#102b49}.sub{color:#657789;font-size:13px;margin:0 0 24px}
+    .amount{padding:20px;border:1px solid #dce7f0;border-radius:12px;background:#f7fafc;text-align:center;margin-bottom:24px}
+    .amount small{display:block;color:#607488;font-size:12px}.amount strong{display:block;color:#102b49;font-size:32px;margin-top:7px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.field{padding:13px 0;border-bottom:1px solid #e8eef3}.field small{display:block;color:#738496;font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}.field strong{font-size:14px;overflow-wrap:anywhere}
+    .notice{margin-top:24px;padding:14px 16px;border-left:4px solid #2d7b59;background:#f2f8f5;color:#496457;font-size:12px;line-height:1.6}
+    footer{padding:18px 36px;background:#f7f9fb;color:#718194;font-size:11px;line-height:1.6}
+    .actions{text-align:center;margin:22px auto}.actions button{border:0;border-radius:8px;background:#14558a;color:#fff;padding:12px 20px;font-weight:700;cursor:pointer}
+    @media(max-width:600px){body{padding:10px}.top,main,footer{padding:22px}.grid{grid-template-columns:1fr}}
+    @media print{body{padding:0;background:#fff}.sheet{box-shadow:none;border:0;border-radius:0}.actions{display:none}@page{size:A4;margin:14mm}}
+  </style></head><body><article class="sheet"><header class="top"><div class="brand">ONE SERVICES</div><div class="tag">SLN MADHU H R · DIGITAL ASSISTANT PARTNER</div><div class="status">✓ PAYMENT VERIFIED</div></header><main><h1 class="heading">Payment Acknowledgement</h1><p class="sub">This document acknowledges the payment recorded and verified by ONE SERVICES.</p><section class="amount"><small>AMOUNT VERIFIED</small><strong>₹${amount}</strong></section><section class="grid">
+    <div class="field"><small>Customer Name</small><strong>${customer}</strong></div><div class="field"><small>Request Reference</small><strong>${reference}</strong></div>
+    <div class="field"><small>Service</small><strong>${service}</strong></div><div class="field"><small>Service Details</small><strong>${serviceType}</strong></div>
+    <div class="field"><small>Service Charge</small><strong>₹${Number(request.serviceCharge||0).toLocaleString("en-IN")}</strong></div><div class="field"><small>Application Fee</small><strong>₹${Number(request.applicationFee||0).toLocaleString("en-IN")}</strong></div>
+    <div class="field"><small>UPI Transaction / UTR</small><strong>${utr}</strong></div><div class="field"><small>Request Submitted</small><strong>${submitted}</strong></div>
+    <div class="field"><small>Mobile</small><strong>${mobile||"—"}</strong></div><div class="field"><small>Email</small><strong>${email||"—"}</strong></div>
+  </section><div class="notice"><strong>Verification:</strong> Payment status is marked as verified in the ONE SERVICES system.<br>This acknowledgement is issued by an independent digital service centre. It is not a government receipt, government-issued document, or tax invoice.</div></main><footer>ONE SERVICES · SLN Madhu H R Digital Assistant Partner<br>WhatsApp: +91 9180334054 · Email: oneservicessln@gmail.com<br>Keep this acknowledgement for your records.</footer></article><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script></body></html>`);
+  printWindow.document.close();
+}
+
 async function loadRequests(){
   if(!currentUser)return;
   const box=document.getElementById("requestHistory");
@@ -1563,17 +1601,29 @@ async function loadRequests(){
       pay.append(heading,qr,upi,instruction,utr,submit);
       item.appendChild(pay);
     }
-    if(pstatus==="verified"&&request.pdfUrl){
-      const download=document.createElement("button");download.type="button";download.textContent="Download Final Application PDF";
-      download.addEventListener("click",async()=>{
-        download.disabled=true;
-        try{const result=await customerPaymentApi("customer_download_final",request);if(!result.downloadUrl)throw new Error("Secure download link unavailable.");window.open(result.downloadUrl,"_blank","noopener");}
-        catch(err){toast(err.message||"Download failed.");}
-        finally{download.disabled=false;}
-      });
-      item.appendChild(download);
-    }else if(pstatus==="verified"&&!request.pdfUrl){
-      const wait=document.createElement("small");wait.textContent="Payment verified. Final application PDF is not uploaded yet.";item.appendChild(wait);
+    if(pstatus==="verified"){
+      const documents=document.createElement("section");
+      documents.className="payment-box";
+      documents.style.marginTop="16px";
+      const docTitle=document.createElement("strong");docTitle.textContent="Documents & Acknowledgements";
+      const docIntro=document.createElement("p");docIntro.textContent="Your verified payment records and application documents are available below.";
+      const receiptButton=document.createElement("button");receiptButton.type="button";receiptButton.textContent="Download Payment Receipt / Acknowledgement (PDF)";
+      receiptButton.addEventListener("click",()=>openPaymentAcknowledgement(request));
+      documents.append(docTitle,docIntro,receiptButton);
+      if(request.pdfUrl){
+        const finalButton=document.createElement("button");finalButton.type="button";finalButton.textContent="Download Final Application PDF";
+        finalButton.style.marginLeft="8px";
+        finalButton.addEventListener("click",async()=>{
+          finalButton.disabled=true;
+          try{const result=await customerPaymentApi("customer_download_final",request);if(!result.downloadUrl)throw new Error("Secure download link unavailable.");window.open(result.downloadUrl,"_blank","noopener");}
+          catch(err){toast(err.message||"Download failed.");}
+          finally{finalButton.disabled=false;}
+        });
+        documents.appendChild(finalButton);
+      }else{
+        const wait=document.createElement("small");wait.textContent="Final application PDF will be available here after the administrator uploads it.";documents.appendChild(wait);
+      }
+      item.appendChild(documents);
     }
     const date=document.createElement("small");date.textContent="Submitted: "+request.date;item.appendChild(date);
     box.appendChild(item);
