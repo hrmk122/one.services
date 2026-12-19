@@ -1299,7 +1299,10 @@ function updateDocumentUploadStatus(){
 function updateDocumentHelp(){
   const service=selectedService?.name||"";
   const option=document.getElementById("serviceOption")?.value||"";
+  const section=document.getElementById("documentUploadSection");
   const help=document.getElementById("documentHelp");
+  if(section) section.classList.toggle("hidden",service==="Order Premium Logo");
+  if(service==="Order Premium Logo") return;
   const guidance={
     "PAN Card Services":{
       "New PAN Application":"Aadhaar (if using Aadhaar e-KYC), date-of-birth proof, and a recent photograph/signature if the selected PAN process asks for them.",
@@ -1326,7 +1329,6 @@ function updateDocumentHelp(){
     },
     "Ration Card Services":"Ration card copy/number, Aadhaar of relevant family members, address proof and relationship proof for additions or corrections, as applicable.",
     "Other Application Services":"Scholarship/bus-pass/education application notice, student ID, study/marks certificates, Aadhaar and income/caste certificate only where the scheme asks for them.",
-    "Order Premium Logo":"No reference logo upload is required. Enter your logo requirements in the details field."
   };
   const text=service==="Ration Card Services"||service==="Other Application Services"||service==="Order Premium Logo"
     ? guidance[service]
