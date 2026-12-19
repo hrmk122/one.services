@@ -866,7 +866,9 @@ async function getRequests(){
   });
   return (response.rows || []).map(row=>{
     const match=(row.details || "").match(/Reference:\s*(SLN-[A-Za-z0-9-]+)/);
-    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
+    const note=String(row.admin_note || "");
+    const paymentMatch=note.match(/\[PAYMENT_STATUS:(pending|submitted|verified)\]/i);
+    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",amount:row.admin_amount,paymentStatus:paymentMatch?paymentMatch[1].toLowerCase():(row.admin_amount!==undefined && row.admin_amount!==null ? "pending":"not_set"),date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
   });
 }
 
@@ -1395,9 +1397,16 @@ async function trackMyRequest(){
     const state=document.createElement("p");
     state.textContent="Current Status: "+statusLabel;
     state.style.fontWeight="700";
+    const amount=document.createElement("p");
+    amount.textContent="Service Amount: "+(request.amount!==undefined && request.amount!==null && request.amount!=="" ? "₹"+Number(request.amount).toLocaleString("en-IN") : "Not assigned yet");
+    amount.style.fontWeight="700";
+    const payment=document.createElement("p");
+    const paymentLabels={not_set:"Not assigned",pending:"Not Paid / Awaiting Payment",submitted:"Payment Submitted – Verification Pending",verified:"Payment Verified"};
+    payment.textContent="Payment Status: "+(paymentLabels[request.paymentStatus] || "Awaiting update");
+    payment.style.fontWeight="700";
     const date=document.createElement("small");
     date.textContent="Submitted: "+request.date;
-    card.append(heading,type,ref,state,date);
+    card.append(heading,type,ref,state,amount,payment,date);
     result.appendChild(card);
   }catch(err){
     console.error("Could not track request:",err);
