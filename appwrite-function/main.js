@@ -233,7 +233,7 @@ export default async ({ req, res, log, error }) => {
 
     if (action === 'update_request') {
       const rowId = String(body.rowId || '').trim();
-      const status = String(body.status || '').trim();
+      const status = String(body.status || '').trim().toLowerCase();
       if (!rowId) return json(res, 400, { ok: false, message: 'rowId is required.' }, headers);
       if (!['accepted', 'rejected', 'pending', 'processing', 'completed'].includes(status)) {
         return json(res, 400, { ok: false, message: 'Invalid status.' }, headers);
