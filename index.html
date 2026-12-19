@@ -155,6 +155,8 @@ align-items:center;gap:15px;flex-wrap:wrap;
 .request-date{display:block;margin-top:14px;padding-top:11px;border-top:1px solid #edf1f5;color:#748396;font-size:12px}
 .payment-box{margin-top:14px;padding:14px;border:1px solid #d7e5f2;border-radius:12px;background:#f8fbff}
 @media(max-width:600px){.request-item{padding:14px}.request-meta{grid-template-columns:1fr 1fr}.request-heading strong{font-size:15px}}
+
+.request-section{margin-top:16px;padding:15px;border:1px solid #e5edf4;border-radius:14px;background:#fbfdff}.request-section-heading{margin:0 0 12px;color:#244765;font-size:13px;font-weight:800;letter-spacing:.35px}.request-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.request-step{text-align:center;padding:10px 3px;border-radius:10px;background:#f0f3f6;color:#8290a0;font-size:11px;font-weight:700}.request-step .dot{display:flex;width:24px;height:24px;align-items:center;justify-content:center;margin:0 auto 6px;border-radius:50%;background:#dce3ea;color:#637386}.request-step.done{background:#edf8f1;color:#246342}.request-step.done .dot{background:#248653;color:white}.request-step.current{background:#edf4ff;color:#174c83;outline:1px solid #bfd5f4}.request-step.current .dot{background:#2563eb;color:white}.request-payment-status.pending{background:#fff8e8;color:#875a0a}.request-payment-status.submitted{background:#eef5ff;color:#24558c}.request-amount-total{border-color:#cbdcf0;background:#f0f6ff}.request-amount-total strong{font-size:18px;color:#174c83}.request-help{display:inline-block;margin-top:14px;padding:11px 15px;border-radius:10px;background:#eaf7ef;color:#17643b;text-decoration:none;font-size:13px;font-weight:700}@media(max-width:600px){.request-section{padding:11px}.request-progress{gap:4px}.request-step{font-size:10px;padding:8px 2px}}
 .payment-box img{display:block;width:210px;max-width:100%;height:auto;background:#fff;padding:8px;border:1px solid #dbe4ed;border-radius:8px;margin:10px 0}
 .payment-box input{margin:8px 0}.payment-actions{display:flex;gap:8px;flex-wrap:wrap}.payment-actions button{padding:10px 14px}
 
@@ -1586,6 +1588,14 @@ async function loadRequests(){
     heading.append(title,type);
     const appStatus=document.createElement("span");appStatus.className="request-status";appStatus.textContent="Application: "+(labels[raw]||raw);
     head.append(heading,appStatus);item.appendChild(head);
+    const progressSection=document.createElement("section");progressSection.className="request-section";
+    const progressTitle=document.createElement("h4");progressTitle.className="request-section-heading";progressTitle.textContent="① APPLICATION PROGRESS";
+    const progress=document.createElement("div");progress.className="request-progress";
+    const stages=["Submitted","Accepted","Processing","Completed"];const stageIndex=({pending:0,accepted:1,processing:2,completed:3})[raw];
+    if(raw==="rejected"){const msg=document.createElement("p");msg.textContent="Application rejected. Please contact ONE SERVICES for assistance.";msg.style.color="#a52d2d";progressSection.append(progressTitle,msg);}
+    else{stages.forEach((label,index)=>{const step=document.createElement("div");step.className="request-step";if(stageIndex!==undefined&&index<stageIndex)step.classList.add("done");if(stageIndex===index)step.classList.add("current");const dot=document.createElement("span");dot.className="dot";dot.textContent=stageIndex!==undefined&&index<stageIndex?"✓":String(index+1);const caption=document.createElement("span");caption.textContent=label;step.append(dot,caption);progress.appendChild(step);});progressSection.append(progressTitle,progress);}
+    item.appendChild(progressSection);
+    const infoSection=document.createElement("section");infoSection.className="request-section";const infoTitle=document.createElement("h4");infoTitle.className="request-section-heading";infoTitle.textContent="② REQUEST INFORMATION";infoSection.appendChild(infoTitle);
     const meta=document.createElement("div");meta.className="request-meta";
     const addField=(label,value)=>{
       const field=document.createElement("div");field.className="request-field";
@@ -1595,15 +1605,15 @@ async function loadRequests(){
     };
     addField("REFERENCE NUMBER",request.id||"—");
     addField("SUBMITTED ON",request.date||"—");
-    if(request.amount!==null&&request.amount!==undefined){
-      addField("SERVICE CHARGE","₹"+Number(request.serviceCharge||0).toLocaleString("en-IN"));
-      addField("APPLICATION FEE","₹"+Number(request.applicationFee||0).toLocaleString("en-IN"));
-      addField("TOTAL AMOUNT","₹"+Number(request.amount).toLocaleString("en-IN"));
-    }else addField("TOTAL AMOUNT","Not assigned yet");
-    item.appendChild(meta);
-    const payTitle=document.createElement("span");payTitle.className="request-section-title";payTitle.textContent="Payment Details";
-    const payment=document.createElement("p");payment.className="request-payment-status";payment.textContent=paymentLabels[pstatus]||pstatus;
-    item.append(payTitle,payment);
+    infoSection.appendChild(meta);item.appendChild(infoSection);
+    const feeSection=document.createElement("section");feeSection.className="request-section";const feeTitle=document.createElement("h4");feeTitle.className="request-section-heading";feeTitle.textContent="③ FEE SUMMARY";feeSection.appendChild(feeTitle);
+    const feeMeta=document.createElement("div");feeMeta.className="request-meta";
+    const addFee=(label,value,total=false)=>{const field=document.createElement("div");field.className="request-field"+(total?" request-amount-total":"");const cap=document.createElement("small");cap.textContent=label;const val=document.createElement("strong");val.textContent=value;field.append(cap,val);feeMeta.appendChild(field);};
+    if(request.amount!==null&&request.amount!==undefined){addFee("SERVICE CHARGE","₹"+Number(request.serviceCharge||0).toLocaleString("en-IN"));addFee("APPLICATION FEE","₹"+Number(request.applicationFee||0).toLocaleString("en-IN"));addFee("TOTAL AMOUNT","₹"+Number(request.amount).toLocaleString("en-IN"),true);}else addFee("TOTAL AMOUNT","Not assigned yet",true);
+    feeSection.appendChild(feeMeta);item.appendChild(feeSection);
+    const paymentSection=document.createElement("section");paymentSection.className="request-section";const payTitle=document.createElement("h4");payTitle.className="request-section-heading";payTitle.textContent="④ PAYMENT TRACKING";
+    const payment=document.createElement("p");payment.className="request-payment-status "+(pstatus==="pending"?"pending":pstatus==="submitted"?"submitted":"");payment.textContent=(pstatus==="verified"?"✓ ":"")+(paymentLabels[pstatus]||pstatus);
+    paymentSection.append(payTitle,payment);item.appendChild(paymentSection);
     if(request.amount!==null&&request.amount!==undefined&&Number(request.amount)>0&&pstatus!=="verified"){
       const pay=document.createElement("div");pay.className="payment-box";
       const heading=document.createElement("strong");heading.textContent="Pay with PhonePe / any UPI app";
@@ -1619,11 +1629,11 @@ async function loadRequests(){
         try{await customerPaymentApi("customer_submit_payment",request,{utr:value});toast("UTR submitted. Admin verification is pending.");await loadRequests();}
         catch(err){toast(err.message||"Could not submit UTR.");submit.disabled=false;}
       });
-      pay.append(heading,qr,upi,instruction,utr,submit);item.appendChild(pay);
+      pay.append(heading,qr,upi,instruction,utr,submit);paymentSection.appendChild(pay);
     }
     if(pstatus==="verified"){
-      const documents=document.createElement("section");documents.className="payment-box";documents.style.marginTop="16px";
-      const docTitle=document.createElement("span");docTitle.className="request-section-title";docTitle.textContent="Downloads & Acknowledgements";
+      const documents=document.createElement("section");documents.className="request-section";
+      const docTitle=document.createElement("h4");docTitle.className="request-section-heading";docTitle.textContent="⑤ DOWNLOAD CENTRE";
       const docIntro=document.createElement("p");docIntro.textContent="Your payment acknowledgement and available application documents.";
       const receiptButton=document.createElement("button");receiptButton.type="button";receiptButton.textContent="Download Payment Receipt / Acknowledgement (PDF)";
       receiptButton.addEventListener("click",()=>openPaymentAcknowledgement(request));
@@ -1647,6 +1657,7 @@ async function loadRequests(){
       }
       item.appendChild(documents);
     }
+    const help=document.createElement("a");help.className="request-help";help.href="https://wa.me/919180334054?text="+encodeURIComponent("Hello ONE SERVICES, I need help with request "+(request.id||""));help.target="_blank";help.rel="noopener";help.textContent="Need help? Contact ONE SERVICES on WhatsApp";item.appendChild(help);
     const date=document.createElement("small");date.className="request-date";date.textContent="Request submitted: "+(request.date||"—");item.appendChild(date);
     box.appendChild(item);
   });;
