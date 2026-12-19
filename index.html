@@ -146,6 +146,10 @@ align-items:center;gap:15px;flex-wrap:wrap;
 .request-item:last-child{border:0}
 .request-item strong{color:var(--navy)}
 .request-item small{display:block;color:var(--muted)}
+.payment-box{margin-top:14px;padding:14px;border:1px solid #d7e5f2;border-radius:12px;background:#f8fbff}
+.payment-box img{display:block;width:210px;max-width:100%;height:auto;background:#fff;padding:8px;border:1px solid #dbe4ed;border-radius:8px;margin:10px 0}
+.payment-box input{margin:8px 0}.payment-actions{display:flex;gap:8px;flex-wrap:wrap}.payment-actions button{padding:10px 14px}
+
 .policy-panel h1,.policy-panel h2{color:var(--navy);margin-bottom:15px}
 .policy-panel h3{margin:18px 0 7px}
 .policy-panel p,.policy-panel li{margin-bottom:10px}
@@ -877,7 +881,7 @@ async function getRequests(){
     const applicationFee=row.application_fee!==undefined && row.application_fee!==null ? Number(row.application_fee) : (feeMatch?Number(feeMatch[1]):null);
     const totalAmount=row.total_amount!==undefined && row.total_amount!==null ? Number(row.total_amount) : (row.admin_amount!==undefined && row.admin_amount!==null ? Number(row.admin_amount) : (serviceCharge!==null && applicationFee!==null ? serviceCharge+applicationFee : null));
     const paymentStatus=["pending","submitted","verified"].includes(storedPayment) ? storedPayment : (storedPayment==="unpaid" ? "pending" : (paymentMatch?paymentMatch[1].toLowerCase():(totalAmount!==null?"pending":"not_set")));
-    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",amount:totalAmount,serviceCharge,applicationFee,paymentStatus,date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
+    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",amount:totalAmount,serviceCharge,applicationFee,paymentStatus,pdfUrl:row.pdf_url||"",transactionId:row.transaction_id||"",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
   });
 }
 
@@ -1499,60 +1503,78 @@ loadRequests();
 
 // REQUEST HISTORY
 
+async function customerPaymentApi(action, request, extra={}){
+  const jwtResult=await account.createJWT();
+  const response=await fetch("https://starter-function-4h5f.fra.appwrite.run",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","X-Appwrite-User-JWT":jwtResult.jwt},
+    body:JSON.stringify({action,rowId:request.rowId,...extra})
+  });
+  let data={};try{data=await response.json();}catch{}
+  if(!response.ok||data.ok===false)throw new Error(data.message||"Payment request failed.");
+  return data;
+}
+
 async function loadRequests(){
   if(!currentUser)return;
   const box=document.getElementById("requestHistory");
   box.innerHTML="";
   let requests=[];
-  try{
-    requests=await getRequests();
-  }catch(err){
-    console.error("Could not load service requests:",err);
-    box.textContent="Could not load your service requests. Check Appwrite table permissions and refresh.";
-    return;
-  }
-  if(requests.length===0){
-    box.textContent="No service requests submitted yet.";
-    return;
-  }
+  try{requests=await getRequests();}
+  catch(err){console.error("Could not load service requests:",err);box.textContent="Could not load your service requests. Check Appwrite table permissions and refresh.";return;}
+  if(!requests.length){box.textContent="No service requests submitted yet.";return;}
   requests.forEach(request=>{
-    const item=document.createElement("div");
-    item.className="request-item";
-    const title=document.createElement("strong");
-    title.textContent=request.service || "Service Request";
-    const type=document.createElement("p");
-    type.textContent=request.type || "";
-    const reference=document.createElement("small");
-    reference.textContent="Reference: "+request.id;
-    const applicationHeading=document.createElement("p");
-    applicationHeading.textContent="Application Status";
-    applicationHeading.style.fontWeight="700";
-    applicationHeading.style.marginTop="10px";
-    const applicationStatus=document.createElement("p");
-    const rawStatus=String(request.status || "pending").toLowerCase();
-    const statusLabels={pending:"Pending",accepted:"Accepted",rejected:"Rejected",completed:"Completed",processing:"Processing"};
-    applicationStatus.textContent=statusLabels[rawStatus] || (rawStatus.charAt(0).toUpperCase()+rawStatus.slice(1));
-    applicationStatus.style.fontWeight="700";
-    const paymentHeading=document.createElement("p");
-    paymentHeading.textContent="Payment Details";
-    paymentHeading.style.fontWeight="700";
-    paymentHeading.style.marginTop="10px";
+    const item=document.createElement("div");item.className="request-item";
+    const title=document.createElement("strong");title.textContent=request.service||"Service Request";
+    const type=document.createElement("p");type.textContent=request.type||"";
+    const reference=document.createElement("small");reference.textContent="Reference: "+request.id;
+    const state=document.createElement("p");
+    const raw=String(request.status||"pending").toLowerCase();
+    const labels={pending:"Pending",accepted:"Accepted",rejected:"Rejected",completed:"Completed",processing:"Processing"};
+    state.textContent="Application Status: "+(labels[raw]||raw);
+    state.style.fontWeight="700";
     const charges=document.createElement("p");
-    if(request.serviceCharge!==null && request.applicationFee!==null){
-      charges.textContent="Service Charge: ₹"+request.serviceCharge.toLocaleString("en-IN")+" | Application Fee: ₹"+request.applicationFee.toLocaleString("en-IN")+" | Total Amount: ₹"+Number(request.amount||0).toLocaleString("en-IN");
-    }else{
-      charges.textContent="Total Amount: "+(request.amount!==undefined && request.amount!==null && request.amount!=="" ? "₹"+Number(request.amount).toLocaleString("en-IN") : "Not assigned yet");
-    }
+    charges.textContent=request.amount!==null&&request.amount!==undefined
+      ? "Service Charge: ₹"+Number(request.serviceCharge||0).toLocaleString("en-IN")+" | Application Fee: ₹"+Number(request.applicationFee||0).toLocaleString("en-IN")+" | Total: ₹"+Number(request.amount).toLocaleString("en-IN")
+      : "Total Amount: Not assigned yet";
     const payment=document.createElement("p");
-    const paymentLabels={not_set:"Not assigned",pending:"Not Paid / Awaiting Payment",submitted:"Payment Submitted – Verification Pending",verified:"Payment Verified"};
-    payment.textContent="Payment Status: "+(paymentLabels[request.paymentStatus] || "Awaiting update");
-    const date=document.createElement("small");
-    date.textContent="Submitted: "+request.date;
-    item.append(title,type,reference,applicationHeading,applicationStatus,paymentHeading,charges,payment,date);
+    const pstatus=String(request.paymentStatus||"not_set").toLowerCase();
+    payment.textContent="Payment Status: "+({not_set:"Not assigned",pending:"Awaiting payment",submitted:"UTR submitted – verification pending",verified:"Payment verified"}[pstatus]||pstatus);
+    item.append(title,type,reference,state,charges,payment);
+    if(request.amount!==null&&request.amount!==undefined&&Number(request.amount)>0&&pstatus!=="verified"){
+      const pay=document.createElement("div");pay.className="payment-box";
+      const heading=document.createElement("strong");heading.textContent="Pay with PhonePe / any UPI app";
+      const qr=document.createElement("img");qr.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYgAAAGIAQAAAABzOEqLAAAC5klEQVR4nO2bzXLkIAyEv97K+79y70E/hr3tYQiDmaTKHsddQahES42Q+c/Pn/8FXMRFXMRFXMSBiB8Axb2FZZABWfFd4H5j0ajei/gBYp4RVlxADk9gwHK9sWhU70WEPxAYFDOeoQEYOYND6bVN7TgSYRvh8ATCyI8jfmtU70VI2JawcAYINL/80qhehcj1KubdyntFnAisgUiWjeq9iPBHBoD8/ASLd2Q8IbKnHacgfmDih6B0Ec7B07q1bFQXEeRR90YgSwKFg1TZ1+52nICQkB0TnulVM4qTQtIdW9vx/Yisz5+KvPLcyLCEguYdVfuiUb0XEdoIzRDlGrpGrBdCS9nVjlMQMceZ0rZKNXtJ5Qpd/erTiNJLQiBxiFhFFVWl15K1bFQvR8il4crIOH77TyFjpUc2tuMUxFRjJLWHWwBLUa/ffHcZQjHbBpEZVcWLyi3FNTvbcQqiAkG24/oo7whZtHqysx2HIILLY8az4ugsV3r2DNeO6u2ImPfhzknmtx5chwg9caSM/Dh3BaMKcSxdq0b1ckSsV1Y2MnQulRpWvHL5fF2+W2V4P44MOH1iKR8uHdUrEYMQEt9h2jZXM4d89ZLPI7rXaph5Wj/R0wjkip897TgKYcodGsQrIVQM33XhznYcgJhWqoyVioyqCuclbU87TkFM3KB/Okb7OYPCu6cdpyCaIXr76Sn+xl0oXf5YyOdDA0mpihUn3VV916uFCAskITm6SqA30t3tDVdPXIQwqOIhNwppVZd01a3PFyByvzaUXQ97H7WQqdtItW5U70U8+S5F2pFNudNdiuhv/fF5xHQ+qk59NJW7gmZw2552nIWwbTMW5t3pA8knSllxZzu+HzGdj+pCXNVMraR14Oq7v4Poox9kt08nvDc+ViOiob1rdaiWuOdI4VfY8fUIV1NPZbnZlBjXbHS4/SWfR0znox5PpI6lTnSrB2tXO05BTPXHh/7HRVzERVzERZyH+AustHog3pnA2QAAAABJRU5ErkJggg==";qr.alt="ONE SERVICES UPI payment QR";
+      const upi=document.createElement("p");upi.textContent="UPI ID: oneservicessln91@ibl";
+      const instruction=document.createElement("small");instruction.textContent="Scan the QR and pay the exact total amount. Then enter your UTR / transaction ID below.";
+      const utr=document.createElement("input");utr.type="text";utr.maxLength=40;utr.placeholder="Enter UTR / transaction ID";utr.autocomplete="off";
+      const submit=document.createElement("button");submit.type="button";submit.textContent="Submit Payment UTR";
+      submit.addEventListener("click",async()=>{
+        const value=utr.value.trim();
+        if(!/^[A-Za-z0-9-]{6,40}$/.test(value)){toast("Enter a valid UTR / transaction ID (6–40 letters or numbers).");return;}
+        submit.disabled=true;
+        try{await customerPaymentApi("customer_submit_payment",request,{utr:value});toast("UTR submitted. Admin verification is pending.");await loadRequests();}
+        catch(err){toast(err.message||"Could not submit UTR.");submit.disabled=false;}
+      });
+      pay.append(heading,qr,upi,instruction,utr,submit);
+      item.appendChild(pay);
+    }
+    if(pstatus==="verified"&&request.pdfUrl){
+      const download=document.createElement("button");download.type="button";download.textContent="Download Final Application PDF";
+      download.addEventListener("click",async()=>{
+        download.disabled=true;
+        try{const result=await customerPaymentApi("customer_download_final",request);if(!result.downloadUrl)throw new Error("Secure download link unavailable.");window.open(result.downloadUrl,"_blank","noopener");}
+        catch(err){toast(err.message||"Download failed.");}
+        finally{download.disabled=false;}
+      });
+      item.appendChild(download);
+    }else if(pstatus==="verified"&&!request.pdfUrl){
+      const wait=document.createElement("small");wait.textContent="Payment verified. Final application PDF is not uploaded yet.";item.appendChild(wait);
+    }
+    const date=document.createElement("small");date.textContent="Submitted: "+request.date;item.appendChild(date);
     box.appendChild(item);
   });
 }
-
 async function trackMyRequest(){
   const input=document.getElementById("trackReference");
   const result=document.getElementById("trackResult");
