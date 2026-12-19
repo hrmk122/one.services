@@ -152,7 +152,8 @@ export default async ({ req, res, log, error }) => {
 
     return json(res, 400, { ok: false, message: 'Unknown action.' }, headers);
   } catch (e) {
-    const details = e?.stack || e?.message || String(e);
+    const cause = e?.cause ? ` | cause=${e.cause.message || String(e.cause)} | causeCode=${e.cause.code || ''} | causeName=${e.cause.name || ''}` : '';
+    const details = (e?.stack || e?.message || String(e)) + cause;
     log?.('ONE SERVICES Admin API error: ' + details);
     error?.('ONE SERVICES Admin API error: ' + details);
     const status = Number(e?.code) >= 400 && Number(e.code) < 600 ? Number(e.code) : 500;
