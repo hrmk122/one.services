@@ -62,7 +62,7 @@
     if($('pendingCount')) $('pendingCount').textContent=rows.filter(r=>(r.status||'pending').toLowerCase()==='pending').length;
     if($('processingCount')) $('processingCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='processing').length;
     if($('acceptedCount')) $('acceptedCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='accepted').length;
-    $('rejectedCount')?.textContent=rows.filter(r=>(r.status||'').toLowerCase()==='rejected').length;
+    if($('rejectedCount')) $('rejectedCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='rejected').length;
     if($('completedCount')) $('completedCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='completed').length;
     const host=$('requests');
     const filteredRows=rows.filter(r=>(activeFilter==='all'||(r.status||'pending').toLowerCase()===activeFilter)&&(!searchTerm||JSON.stringify(r).toLowerCase().includes(searchTerm)));
