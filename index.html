@@ -1539,8 +1539,6 @@ function openPaymentAcknowledgement(request){
   const safe=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const amount=Number(request.amount||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
   const customer=safe(currentUser?.name||"Customer");
-  const mobile=safe(currentUser?.mobile||"");
-  const email=safe(currentUser?.email||"");
   const reference=safe(request.id);
   const utr=safe(request.transactionId||"Not available");
   const submitted=safe(request.date||"Not available");
@@ -1563,13 +1561,13 @@ function openPaymentAcknowledgement(request){
     .actions{text-align:center;margin:22px auto}.actions button{border:0;border-radius:8px;background:#14558a;color:#fff;padding:12px 20px;font-weight:700;cursor:pointer}
     @media(max-width:600px){body{padding:10px}.top,main,footer{padding:22px}.grid{grid-template-columns:1fr}}
     @media print{body{padding:0;background:#fff}.sheet{box-shadow:none;border:0;border-radius:0}.actions{display:none}@page{size:A4;margin:14mm}}
-  </style></head><body><article class="sheet"><header class="top"><div class="brand-row"><img class="receipt-logo" src="${logoUrl}" alt="ONE SERVICES Logo"><div><div class="brand">ONE SERVICES</div><div class="tag">SLN MADHU H R · DIGITAL ASSISTANT PARTNER</div></div></div><div class="issued">Issued on: ${issuedAt} (IST)</div><div class="status">✓ PAYMENT VERIFIED</div></header><main><h1 class="heading">Payment Acknowledgement</h1><p class="sub">This document acknowledges the payment recorded and verified by ONE SERVICES.</p><section class="amount"><small>AMOUNT VERIFIED</small><strong>₹${amount}</strong></section><section class="grid">
+  </style></head><body><article class="sheet"><header class="top"><div class="brand-row"><img class="receipt-logo" src="${logoUrl}" alt="ONE SERVICES Logo"><div><div class="brand">ONE SERVICES</div><div class="tag">SLN MADHU H R · DIGITAL ASSISTANT PARTNER</div></div></div><div class="issued">Issued on: ${issuedAt} (IST)</div><div class="status">✓ PAYMENT VERIFIED</div></header><main><h1 class="heading">PAYMENT RECEIPT</h1><p class="sub">Receipt for payment received and recorded by ONE SERVICES.</p><section class="amount"><small>AMOUNT VERIFIED</small><strong>₹${amount}</strong></section><section class="grid">
     <div class="field"><small>Customer Name</small><strong>${customer}</strong></div><div class="field"><small>Request Reference</small><strong>${reference}</strong></div>
     <div class="field"><small>Service</small><strong>${service}</strong></div><div class="field"><small>Service Details</small><strong>${serviceType}</strong></div>
     <div class="field"><small>Service Charge</small><strong>₹${Number(request.serviceCharge||0).toLocaleString("en-IN")}</strong></div><div class="field"><small>Application Fee</small><strong>₹${Number(request.applicationFee||0).toLocaleString("en-IN")}</strong></div>
-    <div class="field"><small>UPI Transaction / UTR</small><strong>${utr}</strong></div><div class="field"><small>Request Submitted</small><strong>${submitted}</strong></div><div class="field"><small>Receipt Date &amp; Time</small><strong>${issuedAt} (IST)</strong></div>
-    <div class="field"><small>Mobile</small><strong>${mobile||"—"}</strong></div><div class="field"><small>Email</small><strong>${email||"—"}</strong></div>
-  </section><div class="notice"><strong>Verification:</strong> Payment status is marked as verified in the ONE SERVICES system.<br>This acknowledgement is issued by an independent digital service centre. It is not a government receipt, government-issued document, or tax invoice.</div></main><footer>ONE SERVICES · SLN Madhu H R Digital Assistant Partner<br>WhatsApp: +91 9180334054 · Email: oneservicessln@gmail.com<br>Keep this acknowledgement for your records.</footer></article><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script></body></html>`);
+    <div class="field"><small>UPI Transaction ID / UTR No.</small><strong>${utr}</strong></div><div class="field"><small>Request Submitted</small><strong>${submitted}</strong></div><div class="field"><small>Receipt Date &amp; Time</small><strong>${issuedAt} (IST)</strong></div>
+    
+  </section><div class="notice"><strong>Verification:</strong> Payment status is marked as verified in the ONE SERVICES system.<br>ONE SERVICES is an independent digital service centre. This is a service-centre payment receipt, not a government receipt or a GST tax invoice.</div></main><footer>ONE SERVICES · SLN Madhu H R Digital Assistant Partner<br>Thank you for choosing ONE SERVICES. Please retain this receipt for your records.</footer></article><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script></body></html>`);
   printWindow.document.close();
 }
 
