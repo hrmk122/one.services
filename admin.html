@@ -110,6 +110,21 @@
       win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>ONE SERVICES Application Record</title><style>body{font:13px Arial,sans-serif;color:#172033;margin:28px}h1{color:#174c7e}p{color:#526176}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #d8e0ea;padding:9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{width:28%;background:#f1f5f9}.note{background:#eef6ff;padding:12px;margin-top:18px}@media print{button{display:none}@page{size:A4;margin:14mm}}</style></head><body><h1>ONE SERVICES</h1><h2>Complete Application Record</h2><p>Generated for internal records and safety. This report contains the application data currently stored in ONE SERVICES.</p><table>'+rowsHtml+'</table><h3>Uploaded document details</h3><pre style="white-space:pre-wrap;font:12px Arial">'+escapeHtml(docText)+'</pre><div class="note">Keep this report securely. It may contain customer personal information. Generated: '+escapeHtml(new Date().toLocaleString('en-IN'))+'</div><p><button onclick="window.print()">Print / Save as PDF</button></p><script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></body></html>');
       win.document.close();
     }));
+    host.querySelectorAll('button[data-doc-action][data-file-id]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const fileId=btn.dataset.fileId;
+      const action=btn.dataset.docAction;
+      if(!fileId||!['view','download'].includes(action))return;
+      const original=btn.textContent;
+      btn.disabled=true;btn.textContent='Please wait…';
+      try{
+        const result=await callAdmin({action:'create_document_download',fileId});
+        const url=action==='view'?result.viewUrl:result.downloadUrl;
+        if(!url)throw new Error('Secure document link was not returned.');
+        const opened=window.open(url,'_blank','noopener');
+        if(!opened)window.location.href=url;
+      }catch(err){message(err.message||'Could not open the uploaded document.','error');}
+      finally{btn.disabled=false;btn.textContent=original;}
+    }));
     host.querySelectorAll('input[data-service-charge],input[data-application-charge]').forEach(input=>input.addEventListener('input',()=>{const id=input.dataset.serviceCharge||input.dataset.applicationCharge;const sc=Number(host.querySelector('input[data-service-charge="'+CSS.escape(id)+'"]')?.value||0);const af=Number(host.querySelector('input[data-application-charge="'+CSS.escape(id)+'"]')?.value||0);const total=host.querySelector('input[data-total-amount="'+CSS.escape(id)+'"]');if(total)total.value=(sc+af).toFixed(2);}));
     host.querySelectorAll('button[data-save-amount]').forEach(btn=>btn.addEventListener('click',async()=>{const id=btn.dataset.saveAmount;const scInput=host.querySelector('input[data-service-charge="'+CSS.escape(id)+'"]'),afInput=host.querySelector('input[data-application-charge="'+CSS.escape(id)+'"]');const service_charge=Number(scInput?.value),application_fee=Number(afInput?.value);if(!scInput?.value.trim()||!afInput?.value.trim()||!Number.isFinite(service_charge)||!Number.isFinite(application_fee)||service_charge<0||application_fee<0){message('Enter valid Service Charge and Application Charge.','error');return;}const total_amount=service_charge+application_fee;btn.disabled=true;try{await callAdmin({action:'update_request',rowId:id,status:allRows.find(r=>String(r.$id||r.id||'')===id)?.status||'pending',service_charge,application_fee,total_amount});message('Charges saved. Total: ₹'+total_amount.toFixed(2),'success');await loadRequests();}catch(e){message(e.message,'error');btn.disabled=false;}}));
     host.querySelectorAll('button[data-verify-payment]').forEach(btn=>btn.addEventListener('click',async()=>{
