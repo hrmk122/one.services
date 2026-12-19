@@ -52,6 +52,15 @@
     host.innerHTML='<h3 style="margin-top:0">Request list</h3>'+rows.map((r,i)=>{
       const id=r.$id||r.id||'';const excluded=new Set(['$id','$createdAt','$updatedAt','$permissions','$collectionId','$databaseId','$tableId']);
       const fields=Object.entries(r).filter(([k])=>!excluded.has(k)).slice(0,18).map(([k,v])=>`<div><strong>${escapeHtml(k)}</strong>${escapeHtml(typeof v==='object'?JSON.stringify(v):v)}</div>`).join('');
+      const detailsText=String(r.details??'');
+      const documentLines=detailsText.split(/\\r?\\n/).filter(line=>/fileId:\\s*[A-Za-z0-9][A-Za-z0-9._-]*/.test(line));
+      const documentsHtml=documentLines.length
+        ? '<div style="margin-top:12px;padding:12px;background:#f7faff;border:1px solid #e4eaf1;border-radius:9px"><strong>Customer Uploaded Documents ('+documentLines.length+')</strong><div style="display:grid;gap:8px;margin-top:8px">'+documentLines.map(line=>{
+            const match=line.match(/^\\s*\\d+\\.\\s*(.*?)\\s*—\\s*(.*?)\\s*\\|\\s*fileId:\\s*([A-Za-z0-9][A-Za-z0-9._-]*)/);
+            if(!match)return '';
+            return '<div class="row between" style="gap:8px"><span style="overflow-wrap:anywhere;font-size:13px">'+escapeHtml(match[1])+' · '+escapeHtml(match[2])+'</span><button type="button" class="secondary" data-doc-download="'+escapeHtml(match[3])+'">View / Download</button></div>';
+          }).join('')+'</div></div>'
+        : '';
       const noteText=String(r.admin_note??'');
       const paymentMatch=noteText.match(/\[PAYMENT_STATUS:(pending|submitted|verified)\]/i);
       const paymentStatus=paymentMatch?paymentMatch[1].toLowerCase():'pending';
@@ -60,11 +69,26 @@
       const serviceCharge=serviceMatch?serviceMatch[1]:(r.admin_amount??'');
       const applicationFee=feeMatch?feeMatch[1]:'0';
       const cleanNote=noteText.replace(/\[(?:PAYMENT_STATUS:(?:pending|submitted|verified)|SERVICE_CHARGE:[0-9.]+|APPLICATION_FEE:[0-9.]+)\]/ig,'').trim();
-      return `<article class="request"><h3>Request ${i+1} · ${escapeHtml(r.status||'pending')}</h3><div class="muted" style="font-size:12px">Row ID: ${escapeHtml(id)}</div><div class="kv">${fields}</div><div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label>Service Charge (₹)<input aria-label="Service Charge" type="number" min="0" step="0.01" placeholder="Service Charge" id="svc-${i}" value="${escapeHtml(serviceCharge)}"></label><label>Application Fee (₹)<input aria-label="Application Fee" type="number" min="0" step="0.01" placeholder="Application Fee" id="fee-${i}" value="${escapeHtml(applicationFee)}"></label><strong id="total-${i}">Total: ₹${(Number(serviceCharge||0)+Number(applicationFee||0)).toLocaleString('en-IN')}</strong><select aria-label="Payment status" id="pay-${i}" style="max-width:220px"><option value="pending" ${paymentStatus==='pending'?'selected':''}>Not Paid / Awaiting</option><option value="submitted" ${paymentStatus==='submitted'?'selected':''}>Payment Submitted</option><option value="verified" ${paymentStatus==='verified'?'selected':''}>Payment Verified</option></select><input aria-label="Admin note" type="text" placeholder="Admin note" id="note-${i}" value="${escapeHtml(cleanNote)}"><button type="button" data-action="accepted" data-id="${escapeHtml(id)}" data-i="${i}">Accept</button><button type="button" class="danger" data-action="rejected" data-id="${escapeHtml(id)}" data-i="${i}">Reject</button></div></article>`;
+      return `<article class="request"><h3>Request ${i+1} · ${escapeHtml(r.status||'pending')}</h3><div class="muted" style="font-size:12px">Row ID: ${escapeHtml(id)}</div><div class="kv">${fields}</div>${documentsHtml}<div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label>Service Charge (₹)<input aria-label="Service Charge" type="number" min="0" step="0.01" placeholder="Service Charge" id="svc-${i}" value="${escapeHtml(serviceCharge)}"></label><label>Application Fee (₹)<input aria-label="Application Fee" type="number" min="0" step="0.01" placeholder="Application Fee" id="fee-${i}" value="${escapeHtml(applicationFee)}"></label><strong id="total-${i}">Total: ₹${(Number(serviceCharge||0)+Number(applicationFee||0)).toLocaleString('en-IN')}</strong><select aria-label="Payment status" id="pay-${i}" style="max-width:220px"><option value="pending" ${paymentStatus==='pending'?'selected':''}>Not Paid / Awaiting</option><option value="submitted" ${paymentStatus==='submitted'?'selected':''}>Payment Submitted</option><option value="verified" ${paymentStatus==='verified'?'selected':''}>Payment Verified</option></select><input aria-label="Admin note" type="text" placeholder="Admin note" id="note-${i}" value="${escapeHtml(cleanNote)}"><button type="button" data-action="accepted" data-id="${escapeHtml(id)}" data-i="${i}">Accept</button><button type="button" class="danger" data-action="rejected" data-id="${escapeHtml(id)}" data-i="${i}">Reject</button></div></article>`;
     }).join('');
     host.querySelectorAll('input[id^="svc-"],input[id^="fee-"]').forEach(input=>input.addEventListener('input',()=>{
       const i=input.id.split('-')[1],service=Number($('svc-'+i).value||0),fee=Number($('fee-'+i).value||0);
       $('total-'+i).textContent='Total: ₹'+(service+fee).toLocaleString('en-IN');
+    }));
+    host.querySelectorAll('button[data-doc-download]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const fileId=btn.dataset.docDownload;
+      btn.disabled=true;
+      const oldText=btn.textContent;
+      btn.textContent='Preparing…';
+      try{
+        const result=await callAdmin({action:'create_document_download',fileId});
+        if(!result.downloadUrl)throw new Error('Secure download link was not returned.');
+        window.open(result.downloadUrl,'_blank','noopener');
+        btn.textContent='Opened';
+      }catch(e){
+        message(e.message,'error');
+        btn.textContent=oldText;
+      }finally{btn.disabled=false}
     }));
     host.querySelectorAll('button[data-action]').forEach(btn=>btn.addEventListener('click',async()=>{
       const i=btn.dataset.i,rowId=btn.dataset.id,status=btn.dataset.action,service=$('svc-'+i).value,fee=$('fee-'+i).value,note=$('note-'+i).value,paymentStatus=$('pay-'+i).value;
