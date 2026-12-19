@@ -5,6 +5,7 @@ const ENDPOINT = process.env.APPWRITE_FUNCTION_API_ENDPOINT || 'https://fra.clou
 const PROJECT_ID = process.env.APPWRITE_FUNCTION_PROJECT_ID || '6b083d990027442050f3';
 const DATABASE_ID = process.env.APPWRITE_DATABASE_ID || '6b0842cf00184b534974';
 const REQUESTS_TABLE_ID = process.env.APPWRITE_REQUESTS_TABLE_ID || 'service_requests';
+const PROFILES_TABLE_ID = process.env.APPWRITE_PROFILES_TABLE_ID || 'profiles';
 const DOCUMENTS_BUCKET_ID = process.env.APPWRITE_DOCUMENTS_BUCKET_ID || '6b265802001c77c6b8d9';
 const API_KEY = process.env.APPWRITE_API_KEY || '';
 const ADMIN_ID = process.env.ADMIN_ID || '';
@@ -123,7 +124,27 @@ export default async ({ req, res, log, error }) => {
         tableId: REQUESTS_TABLE_ID,
         queries: [Query.orderDesc('$createdAt'), Query.limit(100)]
       });
-      return json(res, 200, { ok: true, rows: result.rows || [] }, headers);
+      // Profiles use the Appwrite Auth user ID as their row ID.
+      // Enrich request data for the Admin Dashboard without exposing profile data publicly.
+      const profileResult = await db.listRows({
+        databaseId: DATABASE_ID,
+        tableId: PROFILES_TABLE_ID,
+        queries: [Query.limit(500)]
+      });
+      const profilesById = new Map((profileResult.rows || []).map(profile => [
+        String(profile.$id || profile.id || ''),
+        profile
+      ]));
+      const rows = (result.rows || []).map(row => {
+        const profile = profilesById.get(String(row.customer_id || ''));
+        return {
+          ...row,
+          customer_name: profile?.full_name || row.customer_name || '',
+          customer_mobile: profile?.mobile || row.customer_mobile || '',
+          customer_email: profile?.email || row.customer_email || ''
+        };
+      });
+      return json(res, 200, { ok: true, rows }, headers);
     }
 
     if (action === 'create_document_download') {
