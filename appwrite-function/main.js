@@ -109,7 +109,9 @@ export default async ({ req, res, log, error }) => {
       const userClient = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setJWT(userJwt);
       const userAccount = new Account(userClient);
       const authUser = await userAccount.get();
-      const userDb = new TablesDB(new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY));
+      const serviceClient = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY);
+      const userDb = new TablesDB(serviceClient);
+      const userTokens = new Tokens(serviceClient);
       const rowId = String(body.rowId || '').trim();
       if (!rowId) return json(res, 400, { ok: false, message: 'Request ID is required.' }, headers);
       const row = await userDb.getRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId });
@@ -125,7 +127,7 @@ export default async ({ req, res, log, error }) => {
       const fileId = String(row.pdf_url || '').trim();
       if (!fileId) return json(res, 404, { ok: false, message: 'Final document has not been uploaded yet.' }, headers);
       const expire = new Date(Date.now() + 10 * 60 * 1000).toISOString();
-      const token = await new Tokens(userDb.client).createFileToken({ bucketId: DOCUMENTS_BUCKET_ID, fileId, expire });
+      const token = await userTokens.createFileToken({ bucketId: DOCUMENTS_BUCKET_ID, fileId, expire });
       const fileUrl = ENDPOINT + '/storage/buckets/' + encodeURIComponent(DOCUMENTS_BUCKET_ID) + '/files/' + encodeURIComponent(fileId) + '/download?project=' + encodeURIComponent(PROJECT_ID) + '&token=' + encodeURIComponent(token.secret);
       return json(res, 200, { ok: true, downloadUrl: fileUrl }, headers);
     }
