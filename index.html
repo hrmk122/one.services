@@ -577,18 +577,21 @@ Already have an account?
 #myServiceRequestsPanel #requestHistory{padding:0 16px 14px}
 #myServiceRequestsPanel #requestHistoryRefresh{padding:0 16px 14px}
 /* Compact only the submitted application cards; keep all text sizes unchanged. */
-#myServiceRequestsPanel #requestHistory .request-item{margin:8px auto;padding:9px;max-width:600px;border-radius:12px}
-#myServiceRequestsPanel #requestHistory .request-head{gap:8px;padding-bottom:7px}
-#myServiceRequestsPanel #requestHistory .request-section{margin-top:7px;padding:7px;border-radius:9px}
-#myServiceRequestsPanel #requestHistory .request-section-heading{margin:2px 0 5px}
-#myServiceRequestsPanel #requestHistory .request-progress{gap:4px}
-#myServiceRequestsPanel #requestHistory .request-step{padding:5px 2px}
-#myServiceRequestsPanel #requestHistory .request-step .dot{margin-bottom:3px}
-#myServiceRequestsPanel #requestHistory .request-meta{gap:5px;margin:7px 0}
-#myServiceRequestsPanel #requestHistory .request-field{padding:6px 8px}
-#myServiceRequestsPanel #requestHistory .request-date{margin-top:7px;padding-top:6px}
-#myServiceRequestsPanel #requestHistory .payment-box{margin-top:7px;padding:8px}
-@media(max-width:600px){#myServiceRequestsPanel #requestHistory .request-item{padding:8px}#myServiceRequestsPanel #requestHistory .request-section{padding:7px}}
+#myServiceRequestsPanel #requestHistory .request-item{width:100%;max-width:none;margin:9px 0;padding:12px 14px;border:1px solid #dce6f3;border-radius:18px;background:#fff;box-shadow:0 10px 28px #12243a0b}
+#myServiceRequestsPanel #requestHistory .request-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #e4eaf1}
+#myServiceRequestsPanel #requestHistory .request-heading strong{font-size:16px;color:#10233f}
+#myServiceRequestsPanel #requestHistory .request-heading p{margin:4px 0 0}
+#myServiceRequestsPanel #requestHistory .request-status{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:750}
+#myServiceRequestsPanel #requestHistory .request-section{margin-top:9px;padding:9px 10px;border:1px solid #e4eaf1;border-radius:11px;background:#fbfdff}
+#myServiceRequestsPanel #requestHistory .request-section-heading{margin:2px 0 7px}
+#myServiceRequestsPanel #requestHistory .request-progress{gap:5px}
+#myServiceRequestsPanel #requestHistory .request-step{padding:7px 2px}
+#myServiceRequestsPanel #requestHistory .request-step .dot{margin-bottom:4px}
+#myServiceRequestsPanel #requestHistory .request-meta{gap:7px;margin:8px 0}
+#myServiceRequestsPanel #requestHistory .request-field{padding:8px 10px;border-radius:9px}
+#myServiceRequestsPanel #requestHistory .request-date{margin-top:8px;padding-top:7px}
+#myServiceRequestsPanel #requestHistory .payment-box{margin-top:8px;padding:10px}
+@media(max-width:600px){#myServiceRequestsPanel #requestHistory .request-item{padding:10px;border-radius:14px}#myServiceRequestsPanel #requestHistory .request-section{padding:8px}}
 
 @media(max-width:600px){#myServiceRequestsPanel .requests-accordion-trigger{padding:14px}.requests-accordion-copy strong{font-size:15px}}
 </style>
