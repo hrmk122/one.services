@@ -595,9 +595,9 @@ Already have an account?
   <input id="logoEmail" type="email" placeholder="Enter email address">
   <label>Alternative Email</label>
   <input id="logoAltEmail" type="email" placeholder="Optional alternative email">
-  <label>Logo Upload (Optional)</label>
-  <input id="logoUpload" type="file" accept="image/*">
-  <p class="muted" style="font-size:12px;margin-top:5px">If you select an existing logo, attach it manually in WhatsApp or email after the message opens.</p>
+  <label>Upload Existing Logo / Reference Image (Optional)</label>
+  <input id="logoUpload" type="file" accept="image/png,image/jpeg">
+  <p class="muted" style="font-size:12px;margin-top:5px">Choose your existing logo or reference image here. It will be uploaded securely with your ONE SERVICES request. No need to attach it again in WhatsApp or email.</p>
 </div>
 
 <section id="documentUploadSection" class="notice" style="margin:16px 0">
@@ -1329,7 +1329,7 @@ function updateDocumentHelp(){
     },
     "Ration Card Services":"Ration card copy/number, Aadhaar of relevant family members, address proof and relationship proof for additions or corrections, as applicable.",
     "Other Application Services":"Scholarship/bus-pass/education application notice, student ID, study/marks certificates, Aadhaar and income/caste certificate only where the scheme asks for them.",
-    "Order Premium Logo":"Optional reference logo, sketch or inspiration image (image files only)."
+    "Order Premium Logo":"Upload an existing logo or reference/inspiration image here (optional)."
   };
   const text=service==="Ration Card Services"||service==="Other Application Services"||service==="Order Premium Logo"
     ? guidance[service]
