@@ -27,7 +27,7 @@ function corsHeaders(origin = '') {
     'Access-Control-Allow-Origin': allowedOrigin,
     'Vary': 'Origin',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Session',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Session, X-Appwrite-User-JWT',
     'Access-Control-Max-Age': '86400'
   };
 }
@@ -234,7 +234,7 @@ export default async ({ req, res, log, error }) => {
       const rowId = String(body.rowId || '').trim();
       const status = String(body.status || '').trim();
       if (!rowId) return json(res, 400, { ok: false, message: 'rowId is required.' }, headers);
-      if (!['accepted', 'rejected', 'pending', 'processing'].includes(status)) {
+      if (!['accepted', 'rejected', 'pending', 'processing', 'completed'].includes(status)) {
         return json(res, 400, { ok: false, message: 'Invalid status.' }, headers);
       }
 
