@@ -1,5 +1,6 @@
-import { Client, TablesDB, Query, Storage, Tokens } from 'node-appwrite';
+import { Client, TablesDB, Query, Storage, Tokens, Account, InputFile } from 'node-appwrite';
 import crypto from 'node:crypto';
+import { ID } from 'node-appwrite';
 
 const ENDPOINT = process.env.APPWRITE_FUNCTION_API_ENDPOINT || 'https://fra.cloud.appwrite.io/v1';
 const PROJECT_ID = process.env.APPWRITE_FUNCTION_PROJECT_ID || '6b083d990027442050f3';
@@ -100,6 +101,35 @@ export default async ({ req, res, log, error }) => {
       return json(res, 200, { ok: true, token, expiresAt, expires_in: 21600, adminId: ADMIN_ID }, headers);
     }
 
+
+    // Customer payment submission and final-document access are authenticated with an Appwrite user JWT.
+    if (action === 'customer_submit_payment' || action === 'customer_download_final') {
+      const userJwt = req.headers?.['x-appwrite-user-jwt'] || req.headers?.['X-Appwrite-User-JWT'] || '';
+      if (!userJwt) return json(res, 401, { ok: false, message: 'Customer login required.' }, headers);
+      const userClient = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setJWT(userJwt);
+      const userAccount = new Account(userClient);
+      const authUser = await userAccount.get();
+      const userDb = new TablesDB(new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY));
+      const rowId = String(body.rowId || '').trim();
+      if (!rowId) return json(res, 400, { ok: false, message: 'Request ID is required.' }, headers);
+      const row = await userDb.getRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId });
+      if (String(row.customer_id || '') !== String(authUser.$id)) return json(res, 403, { ok: false, message: 'This request does not belong to your account.' }, headers);
+      if (action === 'customer_submit_payment') {
+        const utr = String(body.utr || '').trim();
+        if (!/^[A-Za-z0-9-]{6,40}$/.test(utr)) return json(res, 400, { ok: false, message: 'Enter a valid UTR / transaction ID (6–40 letters or numbers).' }, headers);
+        if (String(row.payment_status || '').toLowerCase() === 'verified') return json(res, 409, { ok: false, message: 'Payment is already verified.' }, headers);
+        await userDb.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId, data: { transaction_id: utr, payment_status: 'submitted' } });
+        return json(res, 200, { ok: true, message: 'UTR submitted. Admin verification is pending.' }, headers);
+      }
+      if (String(row.payment_status || '').toLowerCase() !== 'verified') return json(res, 403, { ok: false, message: 'Final document is locked until payment is verified.' }, headers);
+      const fileId = String(row.pdf_url || '').trim();
+      if (!fileId) return json(res, 404, { ok: false, message: 'Final document has not been uploaded yet.' }, headers);
+      const expire = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+      const token = await new Tokens(userDb.client).createFileToken({ bucketId: DOCUMENTS_BUCKET_ID, fileId, expire });
+      const fileUrl = ENDPOINT + '/storage/buckets/' + encodeURIComponent(DOCUMENTS_BUCKET_ID) + '/files/' + encodeURIComponent(fileId) + '/download?project=' + encodeURIComponent(PROJECT_ID) + '&token=' + encodeURIComponent(token.secret);
+      return json(res, 200, { ok: true, downloadUrl: fileUrl }, headers);
+    }
+
     const sessionToken = req.headers?.['x-admin-session'] || req.headers?.['X-Admin-Session'] || '';
     if (!verify(sessionToken)) {
       return json(res, 401, { ok: false, message: 'Admin session expired. Please login again.' }, headers);
@@ -145,6 +175,22 @@ export default async ({ req, res, log, error }) => {
         };
       });
       return json(res, 200, { ok: true, rows }, headers);
+    }
+
+
+    if (action === 'upload_final_document') {
+      const rowId = String(body.rowId || '').trim();
+      const fileName = String(body.fileName || 'final-application.pdf').replace(/[^A-Za-z0-9._-]/g, '_').slice(0,100);
+      const encoded = String(body.fileBase64 || '');
+      if (!rowId || !encoded) return json(res, 400, { ok: false, message: 'Request and PDF file are required.' }, headers);
+      if (!fileName.toLowerCase().endsWith('.pdf')) return json(res, 400, { ok: false, message: 'Only PDF files are accepted.' }, headers);
+      if (encoded.length > 11 * 1024 * 1024) return json(res, 413, { ok: false, message: 'PDF is too large. Maximum size is 8 MB.' }, headers);
+      const row = await db.getRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId });
+      const bytes = Buffer.from(encoded, 'base64');
+      if (bytes.length < 5 || bytes.subarray(0,5).toString() !== '%PDF-') return json(res, 400, { ok: false, message: 'The selected file is not a valid PDF.' }, headers);
+      const uploaded = await storage.createFile({ bucketId: DOCUMENTS_BUCKET_ID, fileId: ID.unique(), file: InputFile.fromBuffer(bytes, fileName) });
+      await db.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId, data: { pdf_url: uploaded.$id, status: 'completed' } });
+      return json(res, 200, { ok: true, fileId: uploaded.$id, status: 'completed' }, headers);
     }
 
     if (action === 'create_document_download') {
