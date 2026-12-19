@@ -550,7 +550,7 @@ Already have an account?
 </div>
 <div id="requestHistory" style="margin-top:15px"></div>
 </div>
-
+<div class="panel section" id="customerHelpDesk"><div class="between" style="align-items:center"><div><h2>Help Desk <span aria-hidden="true">🤖</span></h2><p class="muted">Send a message to ONE SERVICES. Our team will reply here.</p></div><button class="btn primary" type="button" id="helpDeskToggle">🤖 Open Help Desk</button></div><div id="helpDeskChat" class="hidden" style="margin-top:16px"><div id="customerHelpDeskMessages" aria-live="polite" style="display:grid;gap:10px;margin-bottom:14px"></div><form id="customerHelpDeskForm"><label for="helpDeskSubject">Subject</label><input id="helpDeskSubject" maxlength="200" required placeholder="What do you need help with?"><label for="helpDeskRequestId">Service Request ID (optional)</label><input id="helpDeskRequestId" maxlength="100" placeholder="Enter request ID if related"><label for="helpDeskMessage">Message</label><textarea id="helpDeskMessage" rows="4" maxlength="5000" required placeholder="Type your message…"></textarea><button class="btn primary full" type="submit">Send Message</button><p id="helpDeskStatus" class="muted" role="status" style="margin-top:8px"></p></form></div></div>
 </section>
 
 <!-- SERVICE REQUEST -->
@@ -1111,6 +1111,7 @@ async function verifyLoginOtp(){
   }catch(err){console.error("Appwrite OTP login error:",err);toast(appwriteErrorMessage(err,"OTP is invalid or expired."));}
 }
 
+const HELP_DESK_API_URL='https://starter-function-4h5f.fra.appwrite.run';async function callCustomerHelpDesk(p){const jwt=await account.createJWT();const r=await fetch(HELP_DESK_API_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Appwrite-User-JWT':jwt.jwt},body:JSON.stringify(p)});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok===false)throw new Error(d.message||'Help Desk request failed.');return d;}function helpDeskEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}async function loadCustomerHelpDesk(){const h=document.getElementById('customerHelpDeskMessages');if(!h||!currentUser)return;h.innerHTML='<p class="muted">Loading messages…</p>';try{const d=await callCustomerHelpDesk({action:'customer_list_helpdesk'}),rows=Array.isArray(d.rows)?d.rows:[];h.innerHTML=rows.length?rows.map(x=>'<article style="padding:13px;border:1px solid #dce6ef;border-radius:11px;background:#f8fbff"><div class="between"><strong>'+helpDeskEsc(x.subject)+'</strong><small class="muted">'+helpDeskEsc(x.status||'open')+'</small></div><p style="white-space:pre-wrap;margin:8px 0">'+helpDeskEsc(x.message)+'</p><small class="muted">'+helpDeskEsc(x.$createdAt?new Date(x.$createdAt).toLocaleString('en-IN'):'')+'</small>'+(x.admin_reply?'<div style="margin-top:10px;padding:11px;background:#eaf7ef;border-radius:9px"><strong>ONE SERVICES Reply</strong><p style="white-space:pre-wrap;margin-top:5px">'+helpDeskEsc(x.admin_reply)+'</p></div>':'<p class="muted" style="margin-top:8px">Reply pending</p>')+'</article>').join(''):'<p class="muted">No Help Desk messages yet.</p>';}catch(e){h.textContent=e.message||'Could not load Help Desk messages.';}}
 function updateDashboard(){
 
 if(!currentUser)return;
@@ -1127,6 +1128,7 @@ document.getElementById("profileEmail").textContent=
 document.getElementById("loginNav").classList.add("hidden");
 
 document.getElementById("dashboardNav").classList.remove("hidden");
+loadCustomerHelpDesk();
 
 }
 
