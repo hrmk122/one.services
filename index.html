@@ -1131,7 +1131,7 @@ document.getElementById("loginNav").classList.add("hidden");
 
 document.getElementById("dashboardNav").classList.remove("hidden");
 loadCustomerHelpDesk();
-if(window.oneServicesCustomerStatusPoll)clearInterval(window.oneServicesCustomerStatusPoll);window.oneServicesCustomerStatusPoll=setInterval(()=>{if(currentUser&&!document.getElementById('dashboardPage').classList.contains('hidden'))loadRequests();},5000);
+if(window.oneServicesCustomerStatusPoll)clearInterval(window.oneServicesCustomerStatusPoll);window.oneServicesCustomerStatusPoll=setInterval(()=>{if(currentUser&&!document.getElementById('dashboardPage').classList.contains('hidden'))loadRequests({silent:true});},5000);
 
 }
 
@@ -1573,13 +1573,17 @@ function openPaymentAcknowledgement(request){
   printWindow.document.close();
 }
 
-async function loadRequests(){
+async function loadRequests(options={}){
   if(!currentUser)return;
   const box=document.getElementById("requestHistory");
-  box.innerHTML="";
+  const focused=box.contains(document.activeElement);
+  // Keep payment inputs intact while a customer is entering a UTR.
+  if(options.silent&&focused)return;
+  const scrollY=window.scrollY;
   let requests=[];
   try{requests=await getRequests();}
-  catch(err){console.error("Could not load service requests:",err);box.textContent="Could not load your service requests. Check Appwrite table permissions and refresh.";return;}
+  catch(err){console.error("Could not load service requests:",err);if(!options.silent)box.textContent="Could not load your service requests. Check Appwrite table permissions and refresh.";return;}
+  box.innerHTML="";
   if(!requests.length){box.textContent="No service requests submitted yet.";return;}
   requests.forEach(request=>{
     const item=document.createElement("article");item.className="request-item";
@@ -1667,7 +1671,8 @@ async function loadRequests(){
     // Remove any legacy WhatsApp help link from customer request/payment tracking cards.
     item.querySelectorAll("a").forEach(link=>{if(/wa\.me|whatsapp/i.test((link.href||"")+" "+(link.textContent||"")))link.remove();});
     box.appendChild(item);
-  });;
+  });
+  if(options.silent)window.scrollTo({top:scrollY,behavior:"instant"});
 }
 async function trackMyRequest(){
   const input=document.getElementById("trackReference");
