@@ -74,6 +74,7 @@
       const fields=Object.entries(r).filter(([k])=>!excluded.has(k)&&!hiddenAdminFields.has(k)).slice(0,18).map(([k,v])=>`<div><strong>${escapeHtml(k)}</strong>${escapeHtml(typeof v==='object'?JSON.stringify(v):v)}</div>`).join('');
       const detailsText=String(r.details??'');
       const documentLines=detailsText.split(/\r?\n/).filter(line=>/fileId:\s*[A-Za-z0-9][A-Za-z0-9._-]*/.test(line));
+      const status=String(r.status||'pending').toLowerCase();
       const documentsHtml=documentLines.length
         ? '<div style="margin-top:12px;padding:12px;background:#f7faff;border:1px solid #e4eaf1;border-radius:9px"><strong>Customer Uploaded Documents ('+documentLines.length+')</strong><div style="display:grid;gap:8px;margin-top:8px">'+documentLines.map(line=>{
             const match=line.match(/^\s*\d+\.\s*(.*?)\s*—\s*(.*?)\s*\|\s*fileId:\s*([A-Za-z0-9][A-Za-z0-9._-]*)/);
@@ -85,7 +86,6 @@
         : '';
       const paymentStatus=String(r.payment_status||'pending').toLowerCase();
       const utr=String(r.transaction_id||'').trim();
-      const status=String(r.status||'pending').toLowerCase();
       const actions=[];
       if(status==='completed') actions.push('<button type="button" data-export-record="'+escapeHtml(id)+'">Download Complete Application Record (PDF)</button>');
       if(status==='pending') actions.push('<button type="button" data-stage="accepted" data-id="'+escapeHtml(id)+'">Accept Application</button>');
