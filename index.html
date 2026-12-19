@@ -530,6 +530,8 @@ Already have an account?
 <button class="btn danger" onclick="logout()">Logout</button>
 </div>
 
+<div class="panel section" id="customerHelpDesk"><div class="between" style="align-items:center"><div><h2>Help Desk <span aria-hidden="true">🤖</span></h2><p class="muted">Send a message to ONE SERVICES. Our team will reply here.</p></div><button class="btn primary" type="button" id="helpDeskToggle">🤖 Open Help Desk</button></div><div id="helpDeskChat" class="hidden" style="margin-top:16px"><div id="customerHelpDeskMessages" aria-live="polite" style="display:grid;gap:10px;margin-bottom:14px"></div><form id="customerHelpDeskForm"><label for="helpDeskSubject">Subject</label><input id="helpDeskSubject" maxlength="200" required placeholder="What do you need help with?"><label for="helpDeskRequestId">Service Request ID (optional)</label><input id="helpDeskRequestId" maxlength="100" placeholder="Enter request ID if related"><label for="helpDeskMessage">Message</label><textarea id="helpDeskMessage" rows="4" maxlength="5000" required placeholder="Type your message…"></textarea><button class="btn primary full" type="submit">Send Message</button><p id="helpDeskStatus" class="muted" role="status" style="margin-top:8px"></p></form></div></div>
+
 <div class="profile-card">
 <h3>My Account</h3>
 <p id="profileMobile"></p>
@@ -550,7 +552,7 @@ Already have an account?
 </div>
 <div id="requestHistory" style="margin-top:15px"></div>
 </div>
-<div class="panel section" id="customerHelpDesk"><div class="between" style="align-items:center"><div><h2>Help Desk <span aria-hidden="true">🤖</span></h2><p class="muted">Send a message to ONE SERVICES. Our team will reply here.</p></div><button class="btn primary" type="button" id="helpDeskToggle">🤖 Open Help Desk</button></div><div id="helpDeskChat" class="hidden" style="margin-top:16px"><div id="customerHelpDeskMessages" aria-live="polite" style="display:grid;gap:10px;margin-bottom:14px"></div><form id="customerHelpDeskForm"><label for="helpDeskSubject">Subject</label><input id="helpDeskSubject" maxlength="200" required placeholder="What do you need help with?"><label for="helpDeskRequestId">Service Request ID (optional)</label><input id="helpDeskRequestId" maxlength="100" placeholder="Enter request ID if related"><label for="helpDeskMessage">Message</label><textarea id="helpDeskMessage" rows="4" maxlength="5000" required placeholder="Type your message…"></textarea><button class="btn primary full" type="submit">Send Message</button><p id="helpDeskStatus" class="muted" role="status" style="margin-top:8px"></p></form></div></div>
+
 </section>
 
 <!-- SERVICE REQUEST -->
