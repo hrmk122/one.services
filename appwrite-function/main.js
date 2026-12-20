@@ -124,6 +124,9 @@ export default async ({ req, res, log, error }) => {
       if (String(row.customer_id || '') !== String(authUser.$id)) return json(res, 403, { ok: false, message: 'This request does not belong to your account.' }, headers);
       if (action === 'customer_submit_payment') {
         const utr = String(body.utr || '').trim();
+        if (String(row.status || '').toLowerCase() !== 'accepted') return json(res, 403, { ok: false, message: 'Payment is available only after the admin accepts the application and submits the amount.' }, headers);
+        const serviceCharge = Number(row.service_charge), applicationFee = Number(row.application_fee), totalAmount = Number(row.total_amount);
+        if (![serviceCharge, applicationFee, totalAmount].every(Number.isFinite) || serviceCharge < 0 || applicationFee < 0 || totalAmount <= 0 || Math.abs(totalAmount - serviceCharge - applicationFee) > 0.01) return json(res, 403, { ok: false, message: 'Payment is not available until the admin submits the service charge and application fee.' }, headers);
         if (!/^[A-Za-z0-9-]{6,40}$/.test(utr)) return json(res, 400, { ok: false, message: 'Enter a valid UTR / transaction ID (6–40 letters or numbers).' }, headers);
         if (String(row.payment_status || '').toLowerCase() === 'verified') return json(res, 409, { ok: false, message: 'Payment is already verified.' }, headers);
         await userDb.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId, data: { transaction_id: utr, payment_status: 'submitted' } });
