@@ -2046,6 +2046,118 @@ function openPaymentAcknowledgement(request){
     <div class="field"><small>UPI Transaction ID / UTR No.</small><strong>${utr}</strong></div><div class="field"><small>Request Submitted</small><strong>${submitted}</strong></div><div class="field"><small>Receipt Date &amp; Time</small><strong>${issuedAt} (IST)</strong></div>
     
   </section><div class="notice"><strong>Verification:</strong> Payment status is marked as verified in the ONE SERVICES system.<br>ONE SERVICES is an independent digital service centre. This is a service-centre payment receipt, not a government receipt or a GST tax invoice.</div></main><footer>ONE SERVICES · SLN Madhu H R Digital Assistant Partner<br>Thank you for choosing ONE SERVICES. Please retain this receipt for your records.</footer></article><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script>
+
+<style id="one-services-application-list-official-design">
+/* Application List only — clean, accessible, official service-portal presentation */
+#dashboardPage #myServiceRequestsPanel #requestHistory{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:14px!important;
+  width:100%!important;
+  max-width:none!important;
+  margin-top:14px!important;
+  box-sizing:border-box!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory[hidden]{display:none!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory > .request-item{
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:15px!important;
+  box-sizing:border-box!important;
+  background:#fff!important;
+  border:1px solid #d7e0e8!important;
+  border-radius:9px!important;
+  box-shadow:0 1px 3px rgba(25,45,65,.045)!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-head{
+  align-items:flex-start!important;
+  gap:9px!important;
+  padding:0 0 11px!important;
+  border-bottom:1px solid #e6ebf0!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading{flex:1 1 150px!important;min-width:0!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading strong{
+  color:#1d354b!important;font-size:15px!important;font-weight:700!important;line-height:1.4!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading p{
+  margin:4px 0 0!important;color:#647588!important;font-size:12px!important;line-height:1.4!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-status{
+  flex:0 1 auto!important;max-width:100%!important;padding:5px 8px!important;
+  border:1px solid #d8e4ef!important;border-radius:5px!important;
+  background:#f2f6fa!important;color:#294d6c!important;
+  font-size:11px!important;font-weight:700!important;line-height:1.35!important;
+  white-space:normal!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-section{
+  margin:11px 0 0!important;padding:0 0 10px!important;
+  border:0!important;border-bottom:1px solid #edf0f3!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-section-heading{
+  margin:0 0 7px!important;color:#52677b!important;
+  font-size:10px!important;font-weight:800!important;letter-spacing:.45px!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-progress{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step,
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.done,
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.current{
+  min-width:0!important;padding:5px 1px!important;border:0!important;
+  border-radius:4px!important;background:#f5f7f9!important;
+  color:#657588!important;outline:0!important;box-shadow:none!important;
+  font-size:10px!important;line-height:1.25!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.done{background:#eef6f0!important;color:#315e43!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.current{background:#edf3f9!important;color:#254e72!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step .dot{
+  width:19px!important;height:19px!important;margin:0 auto 4px!important;font-size:10px!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-meta{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:8px 0 0!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-field{
+  min-width:0!important;padding:7px 8px!important;border:1px solid #e7ebef!important;
+  border-radius:5px!important;background:#fafbfd!important;box-shadow:none!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-field small{
+  margin:0 0 3px!important;color:#718092!important;font-size:9px!important;font-weight:700!important;letter-spacing:.2px!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-field strong{
+  color:#253d53!important;font-size:12px!important;font-weight:700!important;line-height:1.4!important;overflow-wrap:anywhere!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status{
+  display:block!important;margin:0!important;padding:8px 9px!important;
+  border:1px solid #dce8df!important;border-radius:5px!important;
+  background:#f3f8f4!important;color:#315e43!important;font-size:12px!important;line-height:1.4!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status.pending{
+  border-color:#eadfbd!important;background:#fbf7ec!important;color:#765a20!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status.submitted{
+  border-color:#d7e3ef!important;background:#f1f6fb!important;color:#315779!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .payment-box{
+  padding:10px!important;border:1px solid #dce4ec!important;border-radius:6px!important;background:#f8fafc!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-date{
+  margin-top:auto!important;padding-top:10px!important;border:0!important;color:#788797!important;font-size:11px!important
+}
+@media(max-width:950px){
+  #dashboardPage #myServiceRequestsPanel #requestHistory{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+  #dashboardPage #myServiceRequestsPanel #requestHistory{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  #dashboardPage #myServiceRequestsPanel #requestHistory > .request-item{padding:13px!important}
+}
+</style>
+
 </body></html>`);
   printWindow.document.close();
 }
