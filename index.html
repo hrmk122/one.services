@@ -2029,7 +2029,36 @@ function openPaymentAcknowledgement(request){
  #myServiceRequestsPanel #requestHistory .request-item{padding:6px!important}
  #myServiceRequestsPanel #requestHistory .request-section{padding:4px!important}
 }
-</style></head><body><article class="sheet"><header class="top"><div class="brand-row"><img class="receipt-logo" src="${logoUrl}" alt="ONE SERVICES Logo"><div><div class="brand">ONE SERVICES</div><div class="tag">SLN MADHU H R · DIGITAL ASSISTANT PARTNER</div></div></div><div class="issued">Issued on: ${issuedAt} (IST)</div><div class="status">✓ PAYMENT VERIFIED</div></header><main><h1 class="heading">PAYMENT RECEIPT</h1><p class="sub">Receipt for payment received and recorded by ONE SERVICES.</p><section class="amount"><small>AMOUNT VERIFIED</small><strong>₹${amount}</strong></section><section class="grid">
+</style>
+<style id="one-services-application-tracker-modern">
+#myServiceRequestsPanel #requestHistory .request-tracker-card{margin:15px 0!important;padding:18px!important;border:1px solid #e1e8f2!important;border-radius:18px!important;background:linear-gradient(135deg,#f5f8fc 0%,#edf3fa 100%)!important;box-shadow:0 8px 24px rgba(31,55,91,.08)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-card>.request-section-heading{margin:0 0 14px!important;color:#172b49!important;font-size:15px!important;letter-spacing:.8px!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.95fr);gap:14px;align-items:stretch}
+#myServiceRequestsPanel #requestHistory .request-tracker-timeline{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:9px;padding:10px;border-radius:14px;background:rgba(255,255,255,.72)}
+#myServiceRequestsPanel #requestHistory .request-tracker-timeline:before{content:"";position:absolute;left:29px;top:35px;bottom:35px;width:3px;border-radius:4px;background:#d7e1ed}
+#myServiceRequestsPanel #requestHistory .request-tracker-step{position:relative;z-index:1;display:flex;align-items:center;gap:12px;min-height:57px;padding:8px 10px;border-radius:11px;color:#8491a3;background:#f0f2f5}
+#myServiceRequestsPanel #requestHistory .request-tracker-icon{display:flex;flex:0 0 38px;width:38px;height:38px;align-items:center;justify-content:center;border:2px solid #d3dce7;border-radius:50%;background:#fff;color:#8491a3;font-size:17px;font-weight:800}
+#myServiceRequestsPanel #requestHistory .request-tracker-copy{display:flex;flex-direction:column;gap:3px}
+#myServiceRequestsPanel #requestHistory .request-tracker-copy strong{font-size:14px;color:inherit}
+#myServiceRequestsPanel #requestHistory .request-tracker-copy small{font-size:11px;color:inherit}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.done{background:#eaf6f0;color:#246c4b}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.done .request-tracker-icon{background:#168a69;border-color:#168a69;color:white}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.current{background:linear-gradient(105deg,#176fc4,#168ed3);color:#fff;box-shadow:0 5px 15px rgba(23,111,196,.2)}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.current .request-tracker-icon{background:#fff;border-color:#c9e7ff;color:#1475bd}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.current .request-tracker-copy small{color:#e4f3ff}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:20px;border:1px solid #e7edf4;border-radius:14px;background:#fff;box-shadow:0 5px 16px rgba(31,55,91,.06)}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail h3{margin:0 0 17px;color:#172b49;font-size:21px}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail>small{color:#728198;font-size:10px;font-weight:800;letter-spacing:1px}
+#myServiceRequestsPanel #requestHistory .request-tracker-status-value{margin:5px 0 10px;color:#1677bd;font-size:17px}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail p{margin:0 0 18px;color:#43536b;font-size:13px;line-height:1.55}
+#myServiceRequestsPanel #requestHistory .request-tracker-percent-row{display:flex;justify-content:space-between;gap:10px;color:#34445d;font-size:12px}
+#myServiceRequestsPanel #requestHistory .request-tracker-bar{height:9px;margin-top:8px;overflow:hidden;border-radius:20px;background:#e8edf3}
+#myServiceRequestsPanel #requestHistory .request-tracker-bar span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#1677d2,#12a6d4);transition:width .3s ease}
+#myServiceRequestsPanel #requestHistory .request-tracker-updated{margin-top:17px;color:#748196;font-size:11px}
+#myServiceRequestsPanel #requestHistory .request-tracker-rejected{padding:14px;border-radius:10px;background:#fff0f0;color:#a52d2d;font-weight:700}
+@media(max-width:650px){#myServiceRequestsPanel #requestHistory .request-tracker-layout{grid-template-columns:1fr}#myServiceRequestsPanel #requestHistory .request-tracker-timeline{gap:7px}#myServiceRequestsPanel #requestHistory .request-tracker-detail{padding:16px}#myServiceRequestsPanel #requestHistory .request-tracker-detail h3{font-size:19px}}
+</style>
+</head><body><article class="sheet"><header class="top"><div class="brand-row"><img class="receipt-logo" src="${logoUrl}" alt="ONE SERVICES Logo"><div><div class="brand">ONE SERVICES</div><div class="tag">SLN MADHU H R · DIGITAL ASSISTANT PARTNER</div></div></div><div class="issued">Issued on: ${issuedAt} (IST)</div><div class="status">✓ PAYMENT VERIFIED</div></header><main><h1 class="heading">PAYMENT RECEIPT</h1><p class="sub">Receipt for payment received and recorded by ONE SERVICES.</p><section class="amount"><small>AMOUNT VERIFIED</small><strong>₹${amount}</strong></section><section class="grid">
     <div class="field"><small>Customer Name</small><strong>${customer}</strong></div><div class="field"><small>Request Reference</small><strong>${reference}</strong></div>
     <div class="field"><small>Service</small><strong>${service}</strong></div><div class="field"><small>Service Details</small><strong>${serviceType}</strong></div>
     <div class="field"><small>Service Charge</small><strong>₹${Number(request.serviceCharge||0).toLocaleString("en-IN")}</strong></div><div class="field"><small>Application Fee</small><strong>₹${Number(request.applicationFee||0).toLocaleString("en-IN")}</strong></div>
@@ -2229,13 +2258,41 @@ async function loadRequests(options={}){
     heading.append(title,type);
     const appStatus=document.createElement("span");appStatus.className="request-status";appStatus.textContent="Application: "+(labels[raw]||raw);
     head.append(heading,appStatus);item.appendChild(head);
-    const progressSection=document.createElement("section");progressSection.className="request-section";
-    const progressTitle=document.createElement("h4");progressTitle.className="request-section-heading";progressTitle.textContent="① APPLICATION PROGRESS";
-    const progress=document.createElement("div");progress.className="request-progress";
-    const stages=["Submitted","Accepted","Processing","Completed"];const stageIndex=({pending:0,accepted:1,processing:2,completed:3})[raw];
-    if(raw==="rejected"){const msg=document.createElement("p");msg.textContent="Application rejected. Please contact ONE SERVICES for assistance.";msg.style.color="#a52d2d";progressSection.append(progressTitle,msg);}
-    else{stages.forEach((label,index)=>{const step=document.createElement("div");step.className="request-step";if(stageIndex!==undefined&&(raw==="completed"||index<stageIndex))step.classList.add("done");if(stageIndex===index&&raw!=="completed")step.classList.add("current");const dot=document.createElement("span");dot.className="dot";dot.textContent=stageIndex!==undefined&&(raw==="completed"||index<stageIndex)?"✓":String(index+1);const caption=document.createElement("span");caption.textContent=label;step.append(dot,caption);progress.appendChild(step);});progressSection.append(progressTitle,progress);}
-    item.appendChild(progressSection);
+    const progressSection=document.createElement("section");progressSection.className="request-section request-tracker-card";
+    const trackerTitle=document.createElement("h4");trackerTitle.className="request-section-heading";trackerTitle.textContent="APPLICATION TRACKING";
+    const trackerLayout=document.createElement("div");trackerLayout.className="request-tracker-layout";
+    const progress=document.createElement("div");progress.className="request-tracker-timeline";
+    const stages=[{label:"Submitted",icon:"▤"},{label:"Verification",icon:"⌕"},{label:"Processing",icon:"⚙"},{label:"Ready for Delivery",icon:"⇢"}];
+    const stageIndex=({pending:0,accepted:1,processing:2,completed:3})[raw];
+    const progressPercent=raw==="rejected"?0:stageIndex===undefined?10:[15,45,75,100][stageIndex];
+    if(raw==="rejected"){
+      const rejected=document.createElement("div");rejected.className="request-tracker-rejected";rejected.textContent="Application rejected. Please contact ONE SERVICES for assistance.";progress.appendChild(rejected);
+    }else{
+      stages.forEach((stage,index)=>{
+        const step=document.createElement("div");step.className="request-tracker-step";
+        if(stageIndex!==undefined&&(raw==="completed"||index<stageIndex))step.classList.add("done");
+        if(stageIndex===index&&raw!=="completed")step.classList.add("current");
+        const icon=document.createElement("span");icon.className="request-tracker-icon";icon.textContent=stageIndex!==undefined&&(raw==="completed"||index<stageIndex)?"✓":stage.icon;
+        const copy=document.createElement("span");copy.className="request-tracker-copy";
+        const name=document.createElement("strong");name.textContent=stage.label;
+        const hint=document.createElement("small");hint.textContent=index===0?"Request received":index===1?"Application verification":index===2?"Service is being processed":"Service completed";
+        copy.append(name,hint);step.append(icon,copy);progress.appendChild(step);
+      });
+    }
+    const detail=document.createElement("div");detail.className="request-tracker-detail";
+    const detailHeading=document.createElement("h3");detailHeading.textContent=raw==="rejected"?"Application Update":raw==="completed"?"Ready for Delivery":raw==="processing"?"Processing":"Verification";
+    const statusCaption=document.createElement("small");statusCaption.textContent="CURRENT STATUS";
+    const statusValue=document.createElement("strong");statusValue.className="request-tracker-status-value";statusValue.textContent=labels[raw]||raw;
+    const detailText=document.createElement("p");detailText.textContent=raw==="completed"?"Your service application has been completed. You can check the available downloads below.":raw==="processing"?"Your application is being processed by our team.":raw==="accepted"?"Your application has been received and is under verification by our team.":"Your application has been submitted successfully. Our team will review the details.";
+    const percentRow=document.createElement("div");percentRow.className="request-tracker-percent-row";
+    const percentLabel=document.createElement("strong");percentLabel.textContent="STATUS SUMMARY";
+    const percentValue=document.createElement("strong");percentValue.textContent=progressPercent+"%";
+    percentRow.append(percentLabel,percentValue);
+    const bar=document.createElement("div");bar.className="request-tracker-bar";
+    const fill=document.createElement("span");fill.style.width=progressPercent+"%";bar.appendChild(fill);
+    const updated=document.createElement("small");updated.className="request-tracker-updated";updated.textContent="Submitted: "+(request.date||"—");
+    detail.append(detailHeading,statusCaption,statusValue,detailText,percentRow,bar,updated);
+    trackerLayout.append(progress,detail);progressSection.append(trackerTitle,trackerLayout);item.appendChild(progressSection);
     const infoSection=document.createElement("section");infoSection.className="request-section";const infoTitle=document.createElement("h4");infoTitle.className="request-section-heading";infoTitle.textContent="② REQUEST INFORMATION";infoSection.appendChild(infoTitle);
     const meta=document.createElement("div");meta.className="request-meta";
     const addField=(label,value)=>{
