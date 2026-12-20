@@ -449,6 +449,8 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
  #dashboardPage .dashboard-top>div:last-child button{flex:1}
 }
 
+</style>
+
 /* ONE SERVICES customer feature centre */
 #dashboardPage .customer-feature-centre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:24px 0}
 #dashboardPage .customer-feature-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:142px;padding:17px;border:1px solid #e0def7;border-radius:15px;background:linear-gradient(145deg,#fff,#f8f7ff);box-shadow:0 7px 20px rgba(42,48,115,.055)}
@@ -817,49 +819,6 @@ Already have an account?
 <p>Select a service to submit your request.</p>
 </div>
 <div class="service-grid" id="dashboardServices" aria-label="Available customer services"></div>
-
-/* Dashboard alignment and responsive grid refinement */
-#dashboardPage #dashboardServices,
-#dashboardPage .customer-feature-centre{
- display:grid!important;
- grid-template-columns:repeat(4,minmax(0,1fr))!important;
- gap:16px!important;
- align-items:stretch!important;
- width:100%!important;
- margin:18px 0 24px!important;
-}
-#dashboardPage #dashboardServices .service-card,
-#dashboardPage .customer-feature-card{
- box-sizing:border-box!important;
- width:100%!important;
- min-width:0!important;
- min-height:176px!important;
- height:100%!important;
- display:flex!important;
- flex-direction:column!important;
- align-items:flex-start!important;
- padding:18px!important;
- border-radius:14px!important;
-}
-#dashboardPage #dashboardServices .service-card h3,
-#dashboardPage .customer-feature-card strong{min-height:40px;line-height:1.4!important}
-#dashboardPage #dashboardServices .service-card p,
-#dashboardPage .customer-feature-card small{flex:1 1 auto!important;line-height:1.55!important}
-#dashboardPage #dashboardServices .service-card button,
-#dashboardPage .customer-feature-card button{margin-top:auto!important;align-self:flex-start!important;max-width:100%!important}
-#dashboardPage .customer-feature-centre{margin-top:26px!important}
-#dashboardPage .customer-feature-panel{width:100%;box-sizing:border-box}
-@media(max-width:900px){
- #dashboardPage #dashboardServices,#dashboardPage .customer-feature-centre{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-}
-@media(max-width:520px){
- #dashboardPage #dashboardServices,#dashboardPage .customer-feature-centre{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
- #dashboardPage #dashboardServices .service-card,#dashboardPage .customer-feature-card{min-height:0!important;padding:16px!important}
- #dashboardPage #dashboardServices .service-card h3,#dashboardPage .customer-feature-card strong{min-height:0}
- #dashboardPage .customer-feature-panel{padding:15px!important}
-}
-
-</style>
 
 <div class="customer-feature-centre" aria-label="Customer tools">
   <article class="customer-feature-card"><span class="customer-feature-icon">🔔</span><strong>Notifications</strong><small>See updates when your application or payment status changes.</small><button type="button" onclick="toggleCustomerFeature('customerNotificationsPanel')">View Notifications <span id="customerNotificationCount"></span></button></article>
