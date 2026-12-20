@@ -407,19 +407,20 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
 #dashboardPage{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,34px)}
 #dashboardPage .dashboard-top{padding:clamp(20px,3vw,30px);margin-bottom:22px;border:1px solid #dcd8ff;border-radius:20px;background:radial-gradient(ellipse at 95% 0%,#e8e4ff 0,transparent 38%),linear-gradient(120deg,#f5f8ff,#fff 62%,#f1fbf7);box-shadow:0 12px 32px rgba(42,48,115,.07)}
 #dashboardPage .dashboard-top .eyebrow{color:#6255d8;letter-spacing:1.8px;font-weight:850}
-#dashboardPage .dashboard-top h1{margin:7px 0;color:#123d60;font-size:clamp(26px,3vw,36px);letter-spacing:-.8px}
+#dashboardPage .dashboard-top h1{margin:7px 0;color:#123d60;font-size:clamp(22px,2.2vw,28px);font-weight:750;letter-spacing:-.35px;line-height:1.25}
 #dashboardPage .dashboard-top .muted{margin:5px 0 0;color:#68788a}
 #dashboardPage .dashboard-top .btn.secondary{border:1px solid #d8d3ff;background:#f0eeff;color:#5145cd;border-radius:10px;font-weight:750}
 #dashboardPage .dashboard-top .btn.danger{border-radius:10px;font-weight:750}
 #dashboardPage #customerHelpDesk{margin:18px 0 22px;padding:14px;border:1px solid #dcd8ff;border-radius:17px;background:#fff;box-shadow:0 8px 24px rgba(42,48,115,.05)}
-#dashboardPage .customer-side-menu{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 12px;border:1px solid #dcd8ff;border-radius:13px;background:linear-gradient(110deg,#f0eeff,#fff 65%,#f0faf5);box-shadow:0 5px 15px rgba(42,48,115,.05)}
+#dashboardPage #customerHelpDesk:has(#helpDeskChat.hidden){display:none}
+#dashboardPage .customer-side-menu{display:flex;align-items:center;gap:12px;margin:14px 0 10px;padding:10px 14px;border:1px solid #dedafa;border-radius:12px;background:linear-gradient(110deg,#f4f2ff,#fff 68%,#f3faf7);box-shadow:0 4px 14px rgba(42,48,115,.045)}
 #dashboardPage .customer-side-label{padding:0 8px;color:#7468cb;font-size:10px;font-weight:850;letter-spacing:1px;white-space:nowrap}
 #dashboardPage .customer-side-link{display:flex;align-items:center;gap:9px;min-height:34px;padding:6px 12px;border:1px solid #ded9ff;border-radius:9px;background:#fff;color:#4238a7;font-size:13px;font-weight:800;cursor:pointer}
 #dashboardPage .customer-side-link:hover{background:#f4f1ff;border-color:#bdb5f5}
 #dashboardPage .side-chevron{font-size:19px;line-height:1}
-#dashboardPage #customerProfilePanel{margin:0 0 14px;padding:12px 14px;gap:8px 10px}
-#dashboardPage #customerProfilePanel h3{font-size:14px;padding-bottom:7px}
-#dashboardPage #customerProfilePanel p{padding:7px 9px;font-size:12px}
+#dashboardPage #customerProfilePanel{margin:0 0 14px;padding:11px 13px;gap:7px 9px;border-radius:12px}
+#dashboardPage #customerProfilePanel h3{font-size:13px;padding-bottom:6px}
+#dashboardPage #customerProfilePanel p{padding:7px 9px;font-size:12px;line-height:1.3}
 @media(max-width:600px){#dashboardPage .customer-side-menu{gap:6px;padding:8px}#dashboardPage .customer-side-label{font-size:9px;padding:0 4px}}
 #dashboardPage .profile-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px 12px;margin:0 0 16px;padding:13px 16px;border:1px solid #dcd8ff;border-radius:14px;background:linear-gradient(115deg,#fff 0%,#f8f7ff 58%,#f2fbf7 100%);box-shadow:0 7px 18px rgba(42,48,115,.06)}
 #dashboardPage .profile-card h3{grid-column:1/-1;margin:0;padding-bottom:8px;border-bottom:1px solid #e7e4fb;color:#173e60;font-size:15px;font-weight:850;letter-spacing:.2px}
