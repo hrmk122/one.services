@@ -791,6 +791,49 @@ Already have an account?
 <p>Select a service to submit your request.</p>
 </div>
 
+<style>
+#dashboardPage .customer-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+#dashboardPage .customer-stat{padding:13px 15px;border:1px solid #dce7f2;border-radius:12px;background:linear-gradient(135deg,#fff,#f5f8ff)}
+#dashboardPage .customer-stat small{display:block;color:#6b7d90;font-size:11px;font-weight:750;letter-spacing:.45px}
+#dashboardPage .customer-stat strong{display:block;margin-top:4px;color:#183f62;font-size:23px;line-height:1.2}
+#dashboardPage .customer-tools-panel{margin:14px 0;padding:15px 17px;border:1px solid #dce5f0;border-radius:13px;background:#fff}
+#dashboardPage .customer-tools-panel h3{margin:0 0 8px;color:#183f62;font-size:15px}
+#dashboardPage .customer-tools-panel p{margin:0;color:#66788a;font-size:13px}
+#dashboardPage .customer-search{margin:10px 0 16px}
+#dashboardPage .customer-search input{border:1px solid #d5e1ee;border-radius:10px;background:#fbfdff}
+#dashboardPage .customer-shortcuts{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+#dashboardPage .customer-shortcuts button{padding:9px 12px;border:1px solid #d7e3f0;border-radius:9px;background:#f5f8ff;color:#28517a;font-size:12px;font-weight:750}
+#dashboardPage .customer-notice-list{display:grid;gap:8px;margin-top:9px}
+#dashboardPage .customer-notice{padding:9px 11px;border-left:3px solid #6255d8;border-radius:7px;background:#f7f8ff;color:#40556b;font-size:12px}
+#dashboardPage .customer-faq details{padding:10px 0;border-bottom:1px solid #edf1f5}
+#dashboardPage .customer-faq summary{color:#244b6a;font-size:13px;font-weight:750;cursor:pointer}
+#dashboardPage .customer-faq details p{margin:7px 0 0;color:#6b7d90;font-size:12px}
+@media(max-width:600px){#dashboardPage .customer-tools{gap:7px}#dashboardPage .customer-stat{padding:10px 9px}#dashboardPage .customer-stat strong{font-size:19px}#dashboardPage .customer-stat small{font-size:9px;letter-spacing:.1px}}
+</style>
+<div class="customer-tools" aria-label="Application summary">
+  <div class="customer-stat"><small>MY APPLICATIONS</small><strong id="customerTotalCount">—</strong></div>
+  <div class="customer-stat"><small>IN PROGRESS</small><strong id="customerProgressCount">—</strong></div>
+  <div class="customer-stat"><small>COMPLETED</small><strong id="customerCompletedCount">—</strong></div>
+</div>
+<div class="customer-tools-panel">
+  <h3>Find a Service</h3><p>Search the service list by name and apply directly.</p>
+  <div class="customer-search"><input id="customerServiceSearch" type="search" placeholder="Search services..." aria-label="Search services"></div>
+</div>
+<div class="customer-tools-panel" id="customerNotifications">
+  <h3>🔔 Updates</h3><p>Recent updates to your applications and payment status will appear here.</p>
+  <div class="customer-notice-list" id="customerNoticeList"><div class="customer-notice">Your latest updates will appear here when available.</div></div>
+</div>
+<div class="customer-shortcuts" aria-label="Customer shortcuts">
+  <button type="button" onclick="openCustomerDocuments()">📄 My Documents</button>
+  <button type="button" onclick="document.getElementById('customerFaq').scrollIntoView({behavior:'smooth',block:'center'})">❔ Help &amp; FAQ</button>
+</div>
+<div class="customer-tools-panel customer-faq" id="customerFaq">
+  <h3>Help &amp; FAQ</h3>
+  <details><summary>How can I check my application status?</summary><p>Open My Service Requests below to see your application progress and latest status.</p></details>
+  <details><summary>Where can I download my documents?</summary><p>Available receipts and final PDFs appear inside the relevant request after payment verification and document upload.</p></details>
+  <details><summary>How can I contact support?</summary><p>Use the Help Desk button at the top of your dashboard to send a message to ONE SERVICES.</p></details>
+  <details><summary>How do I make a payment?</summary><p>Open your request details, follow the payment instructions, and submit your UTR for verification.</p></details>
+</div>
 <div class="service-grid" id="dashboardServices"></div>
 
 <style>
@@ -1271,6 +1314,30 @@ box.classList.add("show");
 setTimeout(()=>box.classList.remove("show"),3500);
 }
 
+// CUSTOMER DASHBOARD QUICK TOOLS — derived from the existing Appwrite request records.
+async function refreshCustomerDashboardTools(){
+  if(!currentUser)return;
+  const total=document.getElementById("customerTotalCount");
+  if(!total)return;
+  try{
+    const requests=await getRequests();
+    const norm=value=>String(value||"pending").toLowerCase();
+    total.textContent=String(requests.length);
+    document.getElementById("customerProgressCount").textContent=String(requests.filter(r=>["pending","accepted","processing"].includes(norm(r.status))).length);
+    document.getElementById("customerCompletedCount").textContent=String(requests.filter(r=>norm(r.status)==="completed").length);
+    const list=document.getElementById("customerNoticeList");list.replaceChildren();
+    if(!requests.length){const note=document.createElement("div");note.className="customer-notice";note.textContent="No application updates yet. Choose a service to get started.";list.appendChild(note);}
+    else requests.slice(0,4).forEach(request=>{const note=document.createElement("div");note.className="customer-notice";const status=norm(request.status),payment=norm(request.paymentStatus);note.textContent=(request.service||"Your service request")+" — Application: "+status.charAt(0).toUpperCase()+status.slice(1)+(payment!=="not_set"?" · Payment: "+payment:"");list.appendChild(note);});
+  }catch(error){console.warn("Could not refresh customer dashboard summary:",error);total.textContent="—";document.getElementById("customerProgressCount").textContent="—";document.getElementById("customerCompletedCount").textContent="—";}
+}
+function openCustomerDocuments(){
+  const box=document.getElementById("requestHistory"),button=document.getElementById("requestHistoryToggle");
+  if(box&&button&&box.hidden)toggleMyServiceRequests();
+  document.getElementById("myServiceRequestsPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
+const customerServiceSearch=document.getElementById("customerServiceSearch");
+if(customerServiceSearch)customerServiceSearch.addEventListener("input",()=>{const query=customerServiceSearch.value.trim().toLowerCase();document.querySelectorAll("#dashboardServices .service-card").forEach(card=>{card.hidden=!card.textContent.toLowerCase().includes(query);});});
+
 // NAVIGATION
 
 function showPage(name){
@@ -1293,6 +1360,7 @@ target.classList.remove("hidden");
 window.scrollTo({top:0,behavior:"smooth"});
 
 if(name==="dashboard"){
+refreshCustomerDashboardTools();
 if(!currentUser){
 showPage("login");
 return;
@@ -1503,6 +1571,7 @@ document.getElementById("loginNav").classList.add("hidden");
 
 document.getElementById("dashboardNav").classList.remove("hidden");
 loadCustomerHelpDesk();
+refreshCustomerDashboardTools();
 if(window.oneServicesCustomerStatusPoll)clearInterval(window.oneServicesCustomerStatusPoll);window.oneServicesCustomerStatusPoll=setInterval(()=>{if(currentUser&&!document.getElementById('dashboardPage').classList.contains('hidden'))loadRequests({silent:true});},5000);
 
 }
