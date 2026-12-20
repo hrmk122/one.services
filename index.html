@@ -924,6 +924,13 @@ Already have an account?
 <span class="requests-accordion-copy"><strong>MY SERVICE REQUESTS</strong><small>VIEW MY REQUESTS &amp; STATUS</small></span>
 <span class="requests-accordion-arrow" aria-hidden="true">⌄</span>
 </button>
+<div id="customerRequestSections" class="customer-request-sections" hidden aria-label="Application sections">
+  <button type="button" data-request-section="submitted">Submitted <span data-section-count="submitted">0</span></button>
+  <button type="button" data-request-section="payment">Payment Verify <span data-section-count="payment">0</span></button>
+  <button type="button" data-request-section="decision">Accept / Reject <span data-section-count="decision">0</span></button>
+  <button type="button" data-request-section="processing">Processing <span data-section-count="processing">0</span></button>
+  <button type="button" data-request-section="completed">Completed <span data-section-count="completed">0</span></button>
+</div>
 <div id="requestHistory" hidden style="margin-top:15px"></div>
 <div id="requestHistoryRefresh" hidden style="display:flex;justify-content:flex-end;margin-top:10px">
 <button class="btn secondary" type="button" onclick="loadRequests()">↻ Refresh</button>
@@ -2058,6 +2065,24 @@ function openPaymentAcknowledgement(request){
 #myServiceRequestsPanel #requestHistory .request-tracker-rejected{padding:14px;border-radius:10px;background:#fff0f0;color:#a52d2d;font-weight:700}
 @media(max-width:650px){#myServiceRequestsPanel #requestHistory .request-tracker-layout{grid-template-columns:1fr}#myServiceRequestsPanel #requestHistory .request-tracker-timeline{gap:7px}#myServiceRequestsPanel #requestHistory .request-tracker-detail{padding:16px}#myServiceRequestsPanel #requestHistory .request-tracker-detail h3{font-size:19px}}
 </style>
+
+<style id="one-services-customer-request-sections">
+#customerRequestSections{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:16px 0 13px;padding:12px;border:1px solid #dce5ef;border-radius:16px;background:rgba(255,255,255,.82);box-shadow:0 7px 22px rgba(35,56,86,.07)}
+#customerRequestSections[hidden]{display:none}
+#customerRequestSections button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:72px;padding:10px 7px;border:1px solid #dce5ef;border-radius:12px;background:#f7f9fc;color:#334a67;font-size:12px;font-weight:750;cursor:pointer;transition:all .18s ease}
+#customerRequestSections button span{display:flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 7px;border-radius:20px;background:#e6edf5;color:#435a77;font-size:11px}
+#customerRequestSections button.active{border-color:#168bd0;background:linear-gradient(140deg,#087ec5,#16a4d4);color:#fff;box-shadow:0 6px 16px rgba(15,133,198,.2)}
+#customerRequestSections button.active span{background:rgba(255,255,255,.22);color:#fff}
+#myServiceRequestsPanel #requestHistory{padding:12px;border-radius:17px;background:linear-gradient(135deg,#dce7f0 0%,#eaf0f5 48%,#d5e2ec 100%)}
+#myServiceRequestsPanel #requestHistory .request-tracker-card{padding:18px!important;border:1px solid rgba(255,255,255,.85)!important;border-radius:17px!important;background:rgba(255,255,255,.88)!important;box-shadow:0 8px 22px rgba(30,54,80,.1)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-layout{grid-template-columns:minmax(0,1fr) minmax(250px,.9fr)!important;gap:15px!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-timeline{padding:13px!important;background:#f4f8fb!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-step{min-height:65px!important;border-radius:12px!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.current{background:linear-gradient(105deg,#0784c9,#18a8dc)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail{padding:21px!important;border-radius:14px!important;box-shadow:0 7px 18px rgba(32,56,82,.1)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-bar span{background:linear-gradient(90deg,#087fc8,#19b1dc)!important}
+@media(max-width:720px){#customerRequestSections{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px}#customerRequestSections button{min-height:62px}#myServiceRequestsPanel #requestHistory{padding:8px}#myServiceRequestsPanel #requestHistory .request-tracker-layout{grid-template-columns:1fr!important}}
+</style>
 </head><body><article class="sheet"><header class="top"><div class="brand-row"><img class="receipt-logo" src="${logoUrl}" alt="ONE SERVICES Logo"><div><div class="brand">ONE SERVICES</div><div class="tag">SLN MADHU H R · DIGITAL ASSISTANT PARTNER</div></div></div><div class="issued">Issued on: ${issuedAt} (IST)</div><div class="status">✓ PAYMENT VERIFIED</div></header><main><h1 class="heading">PAYMENT RECEIPT</h1><p class="sub">Receipt for payment received and recorded by ONE SERVICES.</p><section class="amount"><small>AMOUNT VERIFIED</small><strong>₹${amount}</strong></section><section class="grid">
     <div class="field"><small>Customer Name</small><strong>${customer}</strong></div><div class="field"><small>Request Reference</small><strong>${reference}</strong></div>
     <div class="field"><small>Service</small><strong>${service}</strong></div><div class="field"><small>Service Details</small><strong>${serviceType}</strong></div>
@@ -2243,9 +2268,41 @@ async function loadRequests(options={}){
   catch(err){console.error("Could not load service requests:",err);if(!options.silent)box.textContent="Could not load your service requests. Check Appwrite table permissions and refresh.";return;}
   const hiddenCompletedIds=getHiddenCompletedRequestIds();
   requests=requests.filter(request=>!(String(request.status||"").toLowerCase()==="completed"&&hiddenCompletedIds.includes(String(request.rowId||request.id))));
+  const sectionBar=document.getElementById("customerRequestSections");
+  const sectionKey=request=>{
+    const status=String(request.status||"pending").toLowerCase();
+    const payment=String(request.paymentStatus||"not_set").toLowerCase();
+    if(status==="pending")return "submitted";
+    if(status==="accepted"&&payment!=="verified")return "payment";
+    if(status==="accepted"&&payment==="verified"||status==="rejected")return "decision";
+    if(status==="processing")return "processing";
+    if(status==="completed")return "completed";
+    return "submitted";
+  };
+  const sectionDefs=[["submitted","Submitted"],["payment","Payment Verify"],["decision","Accept / Reject"],["processing","Processing"],["completed","Completed"]];
+  sectionBar.hidden=false;
+  sectionDefs.forEach(([key])=>{
+    const count=sectionBar.querySelector('[data-section-count="'+key+'"]');
+    if(count)count.textContent=String(requests.filter(item=>sectionKey(item)===key).length);
+  });
+  sectionBar.querySelectorAll("[data-request-section]").forEach(button=>{
+    button.classList.toggle("active",button.dataset.requestSection===window.oneServicesCustomerRequestSection);
+    button.setAttribute("aria-pressed",button.dataset.requestSection===window.oneServicesCustomerRequestSection?"true":"false");
+    if(!button.dataset.bound){
+      button.dataset.bound="1";
+      button.addEventListener("click",()=>{
+        window.oneServicesCustomerRequestSection=button.dataset.requestSection;
+        loadRequests();
+      });
+    }
+  });
   box.innerHTML="";
-  if(!requests.length){box.textContent="No visible service requests. Completed applications you clear are hidden from this dashboard only.";return;}
-  requests.forEach(request=>{
+  if(!requests.length){box.textContent="No applications yet. Your submitted applications will appear here.";return;}
+  const selectedSection=window.oneServicesCustomerRequestSection;
+  if(!selectedSection){box.textContent="Select an application section above to view your applications.";return;}
+  const visibleRequests=requests.filter(request=>sectionKey(request)===selectedSection);
+  if(!visibleRequests.length){box.textContent="No applications in this section yet.";return;}
+  visibleRequests.forEach(request=>{
     const item=document.createElement("article");item.className="request-item";
     const raw=String(request.status||"pending").toLowerCase();
     const labels={pending:"Pending",accepted:"Accepted",rejected:"Rejected",completed:"Completed",processing:"Processing"};
