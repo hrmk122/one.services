@@ -51,7 +51,7 @@
 <button type="button" data-filter="accepted">Accepted</button>
 <button type="button" data-filter="processing">Processing</button>
 <button type="button" data-filter="completed">Completed</button>
-<button type="button" data-filter="all">All Applications</button></div>
+</div>
     <div id="requests" class="card" style="margin-top:10px"><p class="muted">Loading requests…</p></div>
   </section>
 </main>
@@ -177,9 +177,9 @@ async function loadHelpDeskInbox(){const h=$('helpDeskInboxRows');if(!h)return;t
   $('requestTabs').addEventListener('click',event=>{const tab=event.target.closest('button[data-filter]');if(!tab)return;activeFilter=tab.dataset.filter;renderRows(allRows)});
   $('requestSearch').addEventListener('input',event=>{searchTerm=event.target.value.trim().toLowerCase();renderRows(allRows)});
   $('sortRequests').addEventListener('change',event=>{sortOrder=event.target.value;renderRows(allRows)});
-  $('refreshBtn').addEventListener('click',loadRequests);$('openHelpDesk')?.addEventListener('click',()=>{$('helpDeskInbox').classList.remove('hidden');loadHelpDeskInbox();});$('closeHelpDesk')?.addEventListener('click',()=>$('helpDeskInbox').classList.add('hidden'));
+  $('refreshBtn').addEventListener('click',async event=>{event.preventDefault();const button=$('refreshBtn');if(button.disabled)return;button.disabled=true;button.textContent='Refreshing…';try{await loadRequests();}finally{button.disabled=false;button.textContent='Refresh requests';}});$('openHelpDesk')?.addEventListener('click',()=>{$('helpDeskInbox').classList.remove('hidden');loadHelpDeskInbox();});$('closeHelpDesk')?.addEventListener('click',()=>$('helpDeskInbox').classList.add('hidden'));
   $('logoutBtn').addEventListener('click',()=>{sessionStorage.removeItem('oneServicesAdminSession');sessionStorage.removeItem('oneServicesAdminSessionExpires');location.href='/admin-login.html'});
-  (async()=>{try{const check=await callAdmin({action:'verify_session'});$('checking').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');$('identity').textContent='Signed in as '+(check.adminId||'Administrator');await loadRequests();$('openHelpDesk').classList.remove('hidden');window.oneServicesAdminHelpDeskPoll=setInterval(()=>{if(!$('helpDeskInbox').classList.contains('hidden'))loadHelpDeskInbox();},3000);window.oneServicesAdminStatusPoll=setInterval(()=>loadRequests(true),5000)}catch(e){$('checking').classList.add('hidden');$('loginRequired').classList.remove('hidden');message(e.message||'Admin verification failed.','error')}})();
+  (async()=>{try{const check=await callAdmin({action:'verify_session'});$('checking').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');$('identity').textContent='Signed in as '+(check.adminId||'Administrator');await loadRequests();$('openHelpDesk').classList.remove('hidden');window.oneServicesAdminHelpDeskPoll=setInterval(()=>{if(!$('helpDeskInbox').classList.contains('hidden'))loadHelpDeskInbox();},3000);window.oneServicesAdminStatusPoll=setInterval(()=>loadRequests(true),3000)}catch(e){$('checking').classList.add('hidden');$('loginRequired').classList.remove('hidden');message(e.message||'Admin verification failed.','error')}})();
 })();
 </script>
 </body></html>
