@@ -743,28 +743,48 @@ Already have an account?
 
 <section id="dashboardPage" class="page hidden">
 
+<style>
+#dashboardPage .dashboard-helpdesk-row{display:flex;justify-content:flex-end;margin:0 0 12px}
+#dashboardPage .dashboard-top{align-items:center}
+#dashboardPage .dashboard-home-btn{min-width:104px}
+#dashboardPage .customer-profile-nav{display:flex;align-items:center;margin:12px 0 8px}
+#dashboardPage .customer-profile-trigger{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:0;border-bottom:2px solid #287db8;background:transparent;color:#17466a;font-size:14px;font-weight:800;cursor:pointer}
+#dashboardPage .customer-profile-trigger:hover{color:#0878d1;background:#f1f7fc}
+#dashboardPage .profile-chevron{font-size:18px;line-height:1}
+#dashboardPage #customerProfilePanel{display:flex;align-items:center;flex-wrap:wrap;gap:12px 26px;margin:0 0 16px;padding:12px 0;border:0;border-bottom:1px solid #dce6ef;border-radius:0;background:transparent;box-shadow:none}
+#dashboardPage #customerProfilePanel .profile-detail{display:flex;flex-direction:column;gap:2px;min-width:150px}
+#dashboardPage #customerProfilePanel .profile-detail span{color:#718096;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+#dashboardPage #customerProfilePanel .profile-detail strong{color:#173e5b;font-size:13px;font-weight:750;overflow-wrap:anywhere}
+#dashboardPage #customerProfilePanel .profile-logout{margin-left:auto}
+@media(max-width:600px){#dashboardPage .dashboard-top{gap:12px}#dashboardPage .dashboard-home-btn{min-width:80px;padding:9px 12px}#dashboardPage #customerProfilePanel{gap:10px 18px}#dashboardPage #customerProfilePanel .profile-detail{min-width:calc(50% - 12px)}#dashboardPage #customerProfilePanel .profile-logout{margin-left:0}}
+</style>
+
+<div class="dashboard-helpdesk-row">
+<button class="btn secondary" type="button" id="helpDeskToggle">🤖 Help Desk</button>
+</div>
+
 <div class="dashboard-top">
 <div>
 <div class="eyebrow">CUSTOMER DASHBOARD</div>
 <h1 id="welcomeName">Welcome!</h1>
 <p class="muted">Choose the service you need.</p>
 </div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn secondary" type="button" id="helpDeskToggle">🤖 Help Desk</button><button class="btn danger" onclick="logout()">Logout</button></div>
+<button class="btn lightbtn dashboard-home-btn" type="button" onclick="showPage('home')">⌂ Home</button>
+</div>
+
+<div class="customer-profile-nav">
+<button type="button" class="customer-profile-trigger" aria-controls="customerProfilePanel" aria-expanded="false" onclick="const panel=document.getElementById('customerProfilePanel');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden');this.setAttribute('aria-expanded',String(opening));this.querySelector('.profile-chevron').textContent=opening?'⌄':'›'">
+<span aria-hidden="true">👤</span><span>Profile</span><span class="profile-chevron">›</span>
+</button>
+</div>
+<div class="profile-card hidden" id="customerProfilePanel">
+<div class="profile-detail"><span>Name</span><strong id="profileName"></strong></div>
+<div class="profile-detail"><span>Email ID</span><strong id="profileEmail"></strong></div>
+<div class="profile-detail"><span>Mobile Number</span><strong id="profileMobile"></strong></div>
+<button class="btn danger profile-logout" type="button" onclick="logout()">Logout</button>
 </div>
 
 <div class="panel section" id="customerHelpDesk"><div id="helpDeskChat" class="hidden" style="margin-top:0;border:1px solid #d7e3dc;border-radius:16px;overflow:hidden;background:#efeae2"><div style="display:flex;align-items:center;gap:11px;padding:13px 15px;background:#075e54;color:white"><div style="font-size:25px">🤖</div><div style="flex:1"><strong style="display:block">ONE SERVICES Help Desk</strong><small>Customer Support · Live chat</small></div><button id="closeCustomerHelpDesk" type="button" aria-label="Close Help Desk" style="border:0;background:transparent;color:white;font-size:25px;padding:2px 8px;cursor:pointer">✕</button></div><div id="customerHelpDeskMessages" aria-live="polite" style="height:340px;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px;background-color:#efeae2;background-image:radial-gradient(#d8d2c8 0.6px,transparent 0.6px);background-size:12px 12px"></div><form id="customerHelpDeskForm" style="display:flex;align-items:end;gap:8px;padding:10px;background:#f7f7f7"><input id="helpDeskSubject" type="hidden" value="Help Desk Support"><textarea id="helpDeskMessage" rows="1" maxlength="5000" required placeholder="Type a message..." style="flex:1;resize:vertical;min-height:44px;max-height:110px;margin:0;border-radius:22px;padding:12px 15px"></textarea><button class="btn primary" type="submit" style="min-width:76px;border-radius:22px">➤ Send</button></form><p id="helpDeskStatus" class="muted" role="status" style="margin:0;padding:0 14px 9px;background:#f7f7f7"></p></div></div>
-
-<aside class="customer-side-menu" aria-label="Customer menu">
-  <div class="customer-side-label">ACCOUNT</div>
-  <button type="button" class="customer-side-link" aria-controls="customerProfilePanel" aria-expanded="false" onclick="const panel=document.getElementById('customerProfilePanel');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden');this.setAttribute('aria-expanded',String(opening));this.querySelector('.side-chevron').textContent=opening?'⌄':'›'">
-    <span aria-hidden="true">👤</span><span>My Profile</span><span class="side-chevron">›</span>
-  </button>
-</aside>
-<div class="profile-card hidden" id="customerProfilePanel">
-<h3>My Profile</h3>
-<p id="profileMobile"></p>
-<p id="profileEmail"></p>
-</div>
 
 <div class="section-title">
 <h2>What Services Can We Provide?</h2>
@@ -1470,11 +1490,14 @@ if(!currentUser)return;
 document.getElementById("welcomeName").textContent=
 "Welcome, "+currentUser.name;
 
+document.getElementById("profileName").textContent=
+currentUser.name || "Not provided";
+
 document.getElementById("profileMobile").textContent=
-"Mobile: "+currentUser.mobile;
+currentUser.mobile || "Not provided";
 
 document.getElementById("profileEmail").textContent=
-"Email: "+currentUser.email;
+currentUser.email || "Not provided";
 
 document.getElementById("loginNav").classList.add("hidden");
 
