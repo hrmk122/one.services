@@ -402,6 +402,40 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
   body:has(#homePage:not(.hidden)) #homePage .hero{border-radius:18px}
 }
 
+
+/* CUSTOMER DASHBOARD — aligned ONE SERVICES blue/violet/green visual theme */
+#dashboardPage{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,34px)}
+#dashboardPage .dashboard-top{padding:clamp(20px,3vw,30px);margin-bottom:22px;border:1px solid #dcd8ff;border-radius:20px;background:radial-gradient(ellipse at 95% 0%,#e8e4ff 0,transparent 38%),linear-gradient(120deg,#f5f8ff,#fff 62%,#f1fbf7);box-shadow:0 12px 32px rgba(42,48,115,.07)}
+#dashboardPage .dashboard-top .eyebrow{color:#6255d8;letter-spacing:1.8px;font-weight:850}
+#dashboardPage .dashboard-top h1{margin:7px 0;color:#123d60;font-size:clamp(26px,3vw,36px);letter-spacing:-.8px}
+#dashboardPage .dashboard-top .muted{margin:5px 0 0;color:#68788a}
+#dashboardPage .dashboard-top .btn.secondary{border:1px solid #d8d3ff;background:#f0eeff;color:#5145cd;border-radius:10px;font-weight:750}
+#dashboardPage .dashboard-top .btn.danger{border-radius:10px;font-weight:750}
+#dashboardPage #customerHelpDesk{margin:18px 0 22px;padding:14px;border:1px solid #dcd8ff;border-radius:17px;background:#fff;box-shadow:0 8px 24px rgba(42,48,115,.05)}
+#dashboardPage .profile-card{display:grid;grid-template-columns:minmax(160px,.7fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px 24px;margin:0 0 30px;padding:22px 25px;border:1px solid #dcd8ff;border-radius:17px;background:linear-gradient(115deg,#fff 0%,#f8f7ff 58%,#f2fbf7 100%);box-shadow:0 10px 28px rgba(42,48,115,.07)}
+#dashboardPage .profile-card h3{grid-column:1/-1;margin:0 0 2px;padding-bottom:13px;border-bottom:1px solid #e7e4fb;color:#173e60;font-size:17px;font-weight:850;letter-spacing:.2px}
+#dashboardPage .profile-card p{min-width:0;margin:0;padding:11px 13px;border:1px solid #e8e8f5;border-radius:10px;background:#fff;color:#344b61;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#dashboardPage .section-title{margin:30px 0 17px}
+#dashboardPage .section-title h2{color:#153e60;font-size:clamp(21px,2.4vw,28px);letter-spacing:-.45px}
+#dashboardPage .section-title p{color:#6c7c8c}
+#dashboardPage #dashboardServices .service-card{position:relative;overflow:hidden;border:1px solid #e0def7;border-radius:16px;background:linear-gradient(145deg,#fff,#fbfaff);box-shadow:0 8px 24px rgba(42,48,115,.06);transition:transform .2s,border-color .2s,box-shadow .2s}
+#dashboardPage #dashboardServices .service-card:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,#5145cd,#8b7cf0,#18a66a)}
+#dashboardPage #dashboardServices .service-card:hover{transform:translateY(-4px);border-color:#bdb5f5;box-shadow:0 15px 30px rgba(65,55,150,.12)}
+#dashboardPage #dashboardServices .service-card h3{color:#173e60}
+#dashboardPage #dashboardServices .service-card button{border:0;border-radius:9px;background:linear-gradient(110deg,#7566e8,#5145cd);color:#fff;font-weight:800}
+#dashboardPage #myServiceRequestsPanel{margin-top:28px;border:1px solid #dcd8ff!important;border-radius:16px!important;box-shadow:0 9px 26px rgba(42,48,115,.06)!important}
+#dashboardPage #myServiceRequestsPanel .requests-accordion-trigger{background:linear-gradient(110deg,#f0eeff,#f8fbff 60%,#f0faf5)!important}
+#dashboardPage #myServiceRequestsPanel .requests-accordion-icon{background:#e9e6ff!important;color:#5145cd!important}
+#dashboardPage #myServiceRequestsPanel .requests-accordion-arrow{color:#6255d8!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-item:before{background:linear-gradient(180deg,#5145cd,#18a66a)!important}
+@media(max-width:700px){
+ #dashboardPage .profile-card{grid-template-columns:1fr;gap:9px;padding:17px}
+ #dashboardPage .profile-card h3{grid-column:auto}
+ #dashboardPage .dashboard-top{align-items:flex-start}
+ #dashboardPage .dashboard-top>div:last-child{width:100%}
+ #dashboardPage .dashboard-top>div:last-child button{flex:1}
+}
+
 </style>
 </head>
 
