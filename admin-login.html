@@ -1,8 +1,77 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#091a32"><title>ONE SERVICES | Admin Access</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0874b8">
+<title>ONE SERVICES | Admin Login</title>
 <style>
-:root{color-scheme:dark;--bg:#071426;--panel:#10243d;--line:#29415e;--muted:#9fb1c8;--gold:#e7bd69;--white:#f6f8fc}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 15% 10%,#173b62 0,transparent 42%),radial-gradient(ellipse at 90% 90%,#172d4a 0,transparent 40%),var(--bg);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--white)}.shell{width:100%;max-width:440px}.brand{display:flex;align-items:center;gap:12px;margin:0 0 20px}.mark{width:54px;height:54px;flex:0 0 54px;border-radius:14px;display:grid;place-items:center;background:#fff;padding:5px;overflow:hidden}.mark img{width:100%;height:100%;object-fit:contain}.brand b{display:block;letter-spacing:2px;font-size:17px}.brand small{color:var(--muted);letter-spacing:2px;font-size:10px}.card{padding:30px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#132b47f5,#0d1e34f5);box-shadow:0 24px 80px #0008}h1{font-size:25px;margin:0 0 7px;letter-spacing:-.5px}.sub{margin:0 0 25px;color:var(--muted);line-height:1.5}.secure{display:flex;align-items:center;gap:8px;color:var(--gold);font-size:11px;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:18px}label{display:block;margin:16px 0 7px;font-size:13px;font-weight:650;color:#dce5f2}input{width:100%;padding:14px 15px;border:1px solid #38516e;border-radius:11px;background:#08182b;color:white;font:inherit;outline:none}input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e7bd6920}button{width:100%;margin-top:22px;padding:14px;border:0;border-radius:11px;background:linear-gradient(100deg,#c99b4d,#f0d18b);color:#14243a;font:700 15px system-ui;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.msg{display:none;margin-top:15px;padding:12px;border-radius:10px;background:#3b2026;color:#ffd4d8;line-height:1.45;overflow-wrap:anywhere}.foot{text-align:center;color:#8295ae;font-size:11px;margin:18px 0 0}.back{display:block;text-align:center;margin-top:18px;color:#d7e1ef;text-decoration:none;font-size:13px}.back:hover{color:var(--gold)}@media(max-width:420px){.card{padding:24px 20px}h1{font-size:23px}}
-</style></head><body><main class="shell"><div class="brand"><div class="mark"><img src="/assets/one-services-logo-transparent.png" alt="ONE SERVICES logo"></div><div><b>ONE SERVICES</b><small>ADMINISTRATOR PORTAL</small></div></div><section class="card"><div class="secure">✦ Secure administrator access</div><h1>Welcome back</h1><p class="sub">Sign in with your authorized Admin ID and password to manage customer service requests.</p><form id="loginForm"><label for="adminId">Admin ID</label><input id="adminId" name="adminId" autocomplete="username" placeholder="Enter Admin ID" required maxlength="64"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required><button id="loginBtn" type="submit">Sign in securely</button></form><div id="msg" class="msg" role="alert"></div></section><a class="back" href="/">← Back to ONE SERVICES</a><p class="foot">AUTHORIZED ACCESS ONLY · ONE SERVICES</p></main>
+:root{--blue:#0876b9;--deep:#07345d;--green:#08a85b;--ink:#123b5d;--muted:#6d7884;--line:#d5dde4}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f4f8fb}
+.page{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;border-top:5px solid transparent;border-image:linear-gradient(90deg,#f59b23 0 33.33%,#10a45a 33.33% 66.66%,#0876b9 66.66%) 1}
+.welcome{position:relative;overflow:hidden;display:flex;align-items:center;padding:7.2%;color:#fff;background:radial-gradient(circle at 12% 15%,#1687c7 0,transparent 38%),linear-gradient(145deg,#086cae 0%,#064b7c 52%,#062c50 100%)}
+.welcome:before{content:"";position:absolute;width:440px;height:440px;border:48px solid #ffffff0b;border-radius:50%;left:-170px;bottom:-210px}
+.welcome:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;background-image:radial-gradient(#fff .7px,transparent .7px);background-size:24px 24px}
+.welcome-content{position:relative;z-index:1;max-width:590px}
+.portal{display:inline-block;padding:10px 18px;border-radius:13px;background:#ffffff24;color:#eaf6ff;font-size:13px;font-weight:800;letter-spacing:.7px}
+.welcome h1{max-width:590px;margin:26px 0 0;font-size:clamp(32px,3.3vw,48px);line-height:1.12;letter-spacing:-1.5px;font-weight:800}
+.login-side{display:flex;align-items:center;justify-content:center;padding:54px 7%;background:#f5f8fa}
+.login-wrap{width:min(100%,580px)}
+.login-badge{display:inline-block;padding:10px 17px;border-radius:10px;background:#e5f5ed;color:#07884e;font-size:13px;font-weight:800;letter-spacing:.5px}
+h2{margin:22px 0 12px;color:#123d60;font-size:clamp(29px,2.4vw,38px);line-height:1.15;letter-spacing:-1.2px}
+.subtitle{margin:0 0 34px;color:var(--muted);font-size:17px;line-height:1.55}
+label{display:block;margin:20px 0 10px;color:#344657;font-size:14px;font-weight:750}
+.required{color:#d94343;margin-left:2px}
+.field{position:relative}
+.field-icon{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:#8795a2;pointer-events:none}
+input{display:block;width:100%;height:61px;padding:0 18px 0 53px;border:1px solid #cfd8df;border-radius:15px;background:#fbfcfd;color:#263746;font:inherit;font-size:16px;outline:none;box-shadow:0 1px 2px #102f4610}
+input:focus{border-color:#1688c2;box-shadow:0 0 0 3px #1688c21a}
+input::placeholder{color:#858d95}
+button{width:100%;height:57px;margin-top:28px;border:0;border-radius:14px;background:linear-gradient(100deg,#0bb967,#008f50);color:white;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 12px 22px #079b5726;transition:filter .15s,transform .15s}
+button:hover{filter:brightness(1.04);transform:translateY(-1px)}
+button:disabled{opacity:.65;cursor:wait;transform:none}
+.arrow{font-size:22px;vertical-align:-2px;margin-left:10px}
+.msg{display:none;margin-top:16px;padding:13px 15px;border-radius:10px;background:#fff0f0;color:#a52632;border:1px solid #f2c9cd;line-height:1.45;overflow-wrap:anywhere}
+.back{display:block;width:max-content;margin:28px auto 0;color:#65717d;text-decoration:none;font-size:14px;font-weight:650}
+.back:hover{color:#0876b9}
+@media(max-width:850px){.page{grid-template-columns:1fr}.welcome{min-height:260px;padding:48px 7%}.welcome h1{font-size:34px}.login-side{padding:48px 7%;min-height:540px}}
+@media(max-width:480px){.welcome{min-height:220px}.welcome h1{font-size:29px}.login-side{padding:38px 6%;min-height:520px}.subtitle{font-size:15px;margin-bottom:26px}input{height:56px}}
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="welcome" aria-label="Welcome">
+    <div class="welcome-content">
+      <span class="portal">ADMIN PORTAL</span>
+      <h1>Welcome back! Manage your services.</h1>
+    </div>
+  </section>
+  <section class="login-side">
+    <div class="login-wrap">
+      <span class="login-badge">ADMIN LOGIN</span>
+      <h2>Sign in to your account</h2>
+      <p class="subtitle">Enter your Admin ID and password to continue.</p>
+      <form id="loginForm">
+        <label for="adminId">Admin ID<span class="required">*</span></label>
+        <div class="field">
+          <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4 3.4-6 8-6s7.3 2 8 6"/></svg>
+          <input id="adminId" name="adminId" autocomplete="username" placeholder="Enter Admin ID" required maxlength="64">
+        </div>
+        <label for="password">Password<span class="required">*</span></label>
+        <div class="field">
+          <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+        </div>
+        <button id="loginBtn" type="submit">Sign in <span class="arrow">→</span></button>
+      </form>
+      <div id="msg" class="msg" role="alert"></div>
+      <a class="back" href="/">← &nbsp;Back to home</a>
+    </div>
+  </section>
+</main>
 <script>
-(()=>{const FUNCTION_URL='https://starter-function-4h5f.fra.appwrite.run';const $=id=>document.getElementById(id);$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn'),adminId=$('adminId').value.trim(),password=$('password').value;btn.disabled=true;btn.textContent='Verifying…';$('msg').style.display='none';try{const r=await fetch(FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',adminId,password})});let d={};try{d=await r.json()}catch{}if(!r.ok||!d.ok||!d.token)throw new Error(d.message||'Login failed. Please check your details.');sessionStorage.setItem('oneServicesAdminSession',d.token);sessionStorage.setItem('oneServicesAdminSessionExpires',String(Date.now()+8*60*60*1000));location.href='/admin.html'}catch(err){$('msg').textContent=err.message||'Unable to connect. Try again.';$('msg').style.display='block'}finally{btn.disabled=false;btn.textContent='Sign in securely'}})})();
-</script></body></html>
+(()=>{const FUNCTION_URL='https://starter-function-4h5f.fra.appwrite.run';const $=id=>document.getElementById(id);$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn'),adminId=$('adminId').value.trim(),password=$('password').value;btn.disabled=true;btn.textContent='Verifying…';$('msg').style.display='none';try{const r=await fetch(FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',adminId,password})});let d={};try{d=await r.json()}catch{}if(!r.ok||!d.ok||!d.token)throw new Error(d.message||'Login failed. Please check your details.');sessionStorage.setItem('oneServicesAdminSession',d.token);sessionStorage.setItem('oneServicesAdminSessionExpires',String(Date.now()+8*60*60*1000));location.href='/admin.html'}catch(err){$('msg').textContent=err.message||'Unable to connect. Try again.';$('msg').style.display='block'}finally{btn.disabled=false;btn.innerHTML='Sign in <span class="arrow">→</span>'}})})();
+</script>
+</body>
+</html>
