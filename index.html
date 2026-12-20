@@ -919,16 +919,15 @@ Already have an account?
 @media(max-width:390px){#myServiceRequestsPanel #requestHistory .request-meta{grid-template-columns:1fr!important}}
 </style>
 <div class="panel section" id="myServiceRequestsPanel">
-<div class="requests-accordion-trigger requests-static-heading" id="requestHistoryToggle" aria-label="My service requests and status">
-<span class="requests-accordion-icon" aria-hidden="true">📋</span>
-<span class="requests-accordion-copy"><strong>MY SERVICE REQUESTS</strong><small>TRACK YOUR APPLICATIONS</small></span>
+<div class="my-applications-heading" id="requestHistoryToggle" aria-label="My applications and status">
+  <div class="my-applications-title">MY APPLICATIONS</div>
+  <div class="my-applications-subtitle">TRACK AND MANAGE YOUR SERVICE REQUESTS</div>
 </div>
 <div id="customerRequestSections" class="customer-request-sections" aria-label="Application sections">
-  <button type="button" data-request-section="submitted">Submitted <span data-section-count="submitted">0</span></button>
-  <button type="button" data-request-section="payment">Payment Verify <span data-section-count="payment">0</span></button>
-  <button type="button" data-request-section="decision">Accept / Reject <span data-section-count="decision">0</span></button>
-  <button type="button" data-request-section="processing">Processing <span data-section-count="processing">0</span></button>
-  <button type="button" data-request-section="completed">Completed <span data-section-count="completed">0</span></button>
+  <button type="button" data-request-section="submitted"><span class="application-tab-label">Submitted</span><span class="application-tab-count" data-section-count="submitted">0</span></button>
+  <button type="button" data-request-section="payment"><span class="application-tab-label">Payment Verify</span><span class="application-tab-count" data-section-count="payment">0</span></button>
+  <button type="button" data-request-section="processing"><span class="application-tab-label">Processing</span><span class="application-tab-count" data-section-count="processing">0</span></button>
+  <button type="button" data-request-section="completed"><span class="application-tab-label">Completed</span><span class="application-tab-count" data-section-count="completed">0</span></button>
 </div>
 <div id="requestHistory" hidden style="margin-top:15px"></div>
 <div id="requestHistoryRefresh" hidden style="display:flex;justify-content:flex-end;margin-top:10px">
@@ -2158,6 +2157,105 @@ function openPaymentAcknowledgement(request){
 }
 </style>
 
+
+<style id="one-services-my-applications-modern-only">
+/* MY APPLICATIONS ONLY — scoped to the customer application panel */
+#dashboardPage #myServiceRequestsPanel{
+  margin-top:24px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:1px solid #dce5ef!important;
+  border-radius:14px!important;
+  background:#fff!important;
+  box-shadow:0 5px 18px rgba(25,55,85,.06)!important;
+}
+#dashboardPage #myServiceRequestsPanel .my-applications-heading{
+  padding:20px 22px 16px!important;
+  border-bottom:1px solid #e8eef4!important;
+  background:linear-gradient(110deg,#f4f7ff 0%,#f7fbff 55%,#f3faf8 100%)!important;
+}
+#dashboardPage #myServiceRequestsPanel .my-applications-title{
+  color:#173b5b!important;font-size:19px!important;font-weight:800!important;
+  letter-spacing:.8px!important;line-height:1.3!important;
+}
+#dashboardPage #myServiceRequestsPanel .my-applications-subtitle{
+  margin-top:5px!important;color:#718196!important;font-size:11px!important;
+  font-weight:600!important;letter-spacing:.65px!important;
+}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:10px!important;padding:16px 18px!important;margin:0!important;
+  background:#fff!important;border:0!important;
+}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;min-width:0!important;min-height:56px!important;
+  margin:0!important;padding:11px 13px!important;border:1px solid #dce5ef!important;
+  border-radius:10px!important;background:#f8fafc!important;color:#344b61!important;
+  font:600 13px/1.3 inherit!important;text-align:left!important;cursor:pointer!important;
+  box-shadow:none!important;transition:background .15s,border-color .15s,transform .15s!important;
+}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:hover{
+  background:#f0f6ff!important;border-color:#b8cce2!important;transform:translateY(-1px)!important;
+}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button.active{
+  border-color:#3c6f9c!important;background:#edf4fb!important;color:#173f62!important;
+  box-shadow:inset 0 0 0 1px #3c6f9c!important;
+}
+#dashboardPage #myServiceRequestsPanel .application-tab-label{overflow-wrap:anywhere!important}
+#dashboardPage #myServiceRequestsPanel .application-tab-count{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 27px!important;width:27px!important;height:27px!important;
+  border-radius:8px!important;background:#e8eef5!important;color:#294d6c!important;
+  font-size:12px!important;font-weight:800!important;
+}
+#dashboardPage #myServiceRequestsPanel button.active .application-tab-count{
+  background:#d8e8f7!important;color:#173f62!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory{
+  display:block!important;width:auto!important;max-width:none!important;
+  margin:0 18px 18px!important;padding:0!important;box-sizing:border-box!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory[hidden]{display:none!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory > .request-item{
+  width:100%!important;max-width:none!important;min-width:0!important;
+  margin:0 0 14px!important;padding:18px!important;box-sizing:border-box!important;
+  border:1px solid #dce5ed!important;border-radius:11px!important;
+  background:#fff!important;box-shadow:0 2px 8px rgba(30,55,80,.045)!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-status{
+  border-radius:6px!important;padding:7px 10px!important;font-size:12px!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-section{
+  border-radius:8px!important;background:#fbfcfe!important;
+  border:1px solid #e8edf3!important;padding:12px!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-section-heading{
+  color:#345873!important;font-size:12px!important;letter-spacing:.45px!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-field{
+  background:#fff!important;border:1px solid #e7edf3!important;border-radius:7px!important;
+  padding:10px!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .payment-box{
+  padding:14px!important;border-radius:9px!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistoryRefresh{
+  margin:0 18px 16px!important;
+}
+@media(max-width:760px){
+  #dashboardPage #myServiceRequestsPanel #customerRequestSections{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:12px!important;gap:8px!important;
+  }
+  #dashboardPage #myServiceRequestsPanel #customerRequestSections button{min-height:52px!important;padding:9px!important;font-size:12px!important}
+  #dashboardPage #myServiceRequestsPanel #requestHistory{margin:0 12px 12px!important}
+  #dashboardPage #myServiceRequestsPanel #requestHistory > .request-item{padding:12px!important}
+}
+@media(max-width:360px){
+  #dashboardPage #myServiceRequestsPanel #customerRequestSections{grid-template-columns:1fr!important}
+}
+</style>
+
 </body></html>`);
   printWindow.document.close();
 }
@@ -2294,13 +2392,12 @@ async function loadRequests(options={}){
     const status=String(request.status||"pending").toLowerCase();
     const payment=String(request.paymentStatus||"not_set").toLowerCase();
     if(status==="pending")return "submitted";
-    if(status==="accepted"&&payment==="submitted")return "payment";
-    if(status==="accepted"||status==="rejected")return "decision";
-    if(status==="processing")return "processing";
+    if(status==="accepted")return "payment";
+    if(status==="rejected"||status==="processing")return "processing";
     if(status==="completed")return "completed";
     return "submitted";
   };
-  const sectionDefs=[["submitted","Submitted"],["payment","Payment Verify"],["decision","Accept / Reject"],["processing","Processing"],["completed","Completed"]];
+  const sectionDefs=[["submitted","Submitted"],["payment","Payment Verify"],["processing","Processing"],["completed","Completed"]];
   sectionBar.hidden=false;
   sectionDefs.forEach(([key])=>{
     const count=sectionBar.querySelector('[data-section-count="'+key+'"]');
@@ -2319,8 +2416,8 @@ async function loadRequests(options={}){
   });
   box.innerHTML="";
   if(!requests.length){box.textContent="No applications yet. Your submitted applications will appear here.";return;}
+  if(!window.oneServicesCustomerRequestSection)window.oneServicesCustomerRequestSection="submitted";
   const selectedSection=window.oneServicesCustomerRequestSection;
-  if(!selectedSection){box.hidden=true;box.textContent="Select an application section above to view your applications.";return;}
   box.hidden=false;
   const refresh=document.getElementById("requestHistoryRefresh");if(refresh)refresh.hidden=false;
   const visibleRequests=requests.filter(request=>sectionKey(request)===selectedSection);
@@ -2343,7 +2440,7 @@ async function loadRequests(options={}){
     const progressSection=document.createElement("section");progressSection.className="request-section";
     const progressTitle=document.createElement("h4");progressTitle.className="request-section-heading";progressTitle.textContent="① APPLICATION PROGRESS";
     const progress=document.createElement("div");progress.className="request-progress";
-    const stages=["Submitted","Accepted","Processing","Completed"];const stageIndex=({pending:0,accepted:1,processing:2,completed:3})[raw];
+    const stages=["Submitted","Payment Verify","Processing","Completed"];const stageIndex=({pending:0,accepted:1,processing:2,completed:3})[raw];
     if(raw==="rejected"){const msg=document.createElement("p");msg.textContent="Application rejected. Please contact ONE SERVICES for assistance.";msg.style.color="#a52d2d";progressSection.append(progressTitle,msg);}
     else{stages.forEach((label,index)=>{const step=document.createElement("div");step.className="request-step";if(stageIndex!==undefined&&(raw==="completed"||index<stageIndex))step.classList.add("done");if(stageIndex===index&&raw!=="completed")step.classList.add("current");const dot=document.createElement("span");dot.className="dot";dot.textContent=stageIndex!==undefined&&(raw==="completed"||index<stageIndex)?"✓":String(index+1);const caption=document.createElement("span");caption.textContent=label;step.append(dot,caption);progress.appendChild(step);});progressSection.append(progressTitle,progress);}
     item.appendChild(progressSection);
