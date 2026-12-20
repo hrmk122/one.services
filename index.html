@@ -502,6 +502,46 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
 #myServiceRequestsPanel #requestHistory .request-tracker-updated{margin-top:18px!important;padding-top:12px;border-top:1px solid #edf1f5}
 @media(max-width:650px){#myServiceRequestsPanel #requestHistory .request-tracker-layout{grid-template-columns:1fr!important}#myServiceRequestsPanel #requestHistory .request-tracker-detail{padding:17px!important}#myServiceRequestsPanel #requestHistory .request-tracker-card>.request-section-heading{font-size:18px!important}}
 </style>
+<style id="one-services-request-details-premium-style">
+#myServiceRequestsPanel #requestHistory .request-item{position:relative;overflow:hidden;padding:20px!important;border:1px solid #d9e4ef!important;border-radius:20px!important;background:linear-gradient(145deg,#f8fbff 0%,#edf4fa 100%)!important;box-shadow:0 12px 30px rgba(27,55,85,.11)!important}
+#myServiceRequestsPanel #requestHistory .request-item:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#087fc5,#12a8d5,#6256c9)}
+#myServiceRequestsPanel #requestHistory .request-head{align-items:center!important;padding:8px 2px 17px!important;border-bottom:1px solid #dce6ef!important}
+#myServiceRequestsPanel #requestHistory .request-service-title{font-size:clamp(20px,2.5vw,25px)!important;font-weight:950!important;color:#142b49!important;letter-spacing:-.5px}
+#myServiceRequestsPanel #requestHistory .request-app-reference{font-size:13px!important;color:#637891!important;font-weight:750!important;letter-spacing:.3px}
+#myServiceRequestsPanel #requestHistory .request-status{padding:8px 13px!important;border:1px solid #c9e3f4!important;border-radius:30px!important;background:linear-gradient(110deg,#e8f5ff,#eaf7f5)!important;color:#126b9d!important;font-size:12px!important;font-weight:900!important;box-shadow:0 3px 9px rgba(24,105,150,.07)}
+#myServiceRequestsPanel #requestHistory .request-section{position:relative;margin-top:15px!important;padding:17px!important;border:1px solid #e0e9f1!important;border-radius:16px!important;background:linear-gradient(145deg,#fff,#f8fbfe)!important;box-shadow:0 5px 15px rgba(31,57,83,.045)!important}
+#myServiceRequestsPanel #requestHistory .request-section-heading{display:flex;align-items:center;gap:10px;margin:0 0 14px!important;padding-bottom:11px;border-bottom:1px solid #e9eff5;color:#1d3859!important;font-size:14px!important;font-weight:950!important;letter-spacing:.65px!important}
+#myServiceRequestsPanel #requestHistory .request-section-heading:before{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:#e6f3fc;color:#087dbb;font-size:17px;box-shadow:inset 0 0 0 1px #d4e9f7}
+#myServiceRequestsPanel #requestHistory .request-tracker-card>.request-section-heading:before{content:"⌖"}
+#myServiceRequestsPanel #requestHistory .request-section:nth-of-type(2)>.request-section-heading:before{content:"▤"}
+#myServiceRequestsPanel #requestHistory .request-section:nth-of-type(3)>.request-section-heading:before{content:"₹";font-weight:950}
+#myServiceRequestsPanel #requestHistory .request-section:nth-of-type(4)>.request-section-heading:before{content:"◈"}
+#myServiceRequestsPanel #requestHistory .request-section:nth-of-type(5)>.request-section-heading:before{content:"↓"}
+#myServiceRequestsPanel #requestHistory .request-meta{gap:11px!important;margin:0!important}
+#myServiceRequestsPanel #requestHistory .request-field{padding:14px!important;border:1px solid #e2eaf2!important;border-radius:13px!important;background:linear-gradient(145deg,#f9fcff,#f0f6fb)!important}
+#myServiceRequestsPanel #requestHistory .request-field small{margin-bottom:7px!important;color:#72849a!important;font-size:10px!important;font-weight:900!important;letter-spacing:.75px!important}
+#myServiceRequestsPanel #requestHistory .request-field strong{color:#1b3555!important;font-size:16px!important;font-weight:900!important;line-height:1.45}
+#myServiceRequestsPanel #requestHistory .request-amount-total{border-color:#b9dff0!important;background:linear-gradient(120deg,#e8f6ff,#eaf8f5)!important}
+#myServiceRequestsPanel #requestHistory .request-amount-total strong{color:#087eb7!important;font-size:21px!important}
+#myServiceRequestsPanel #requestHistory .request-payment-status{display:flex;align-items:center;gap:9px;margin:0!important;padding:13px 15px!important;border:1px solid #f0dcae;border-radius:12px;background:#fff8e8;color:#94630c;font-size:14px;font-weight:900}
+#myServiceRequestsPanel #requestHistory .request-payment-status:before{content:"◷";display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%;background:#ffedc5;color:#9a6500;font-size:16px}
+#myServiceRequestsPanel #requestHistory .request-payment-status.submitted{border-color:#b9dff0;background:#edf8ff;color:#126a9c}
+#myServiceRequestsPanel #requestHistory .request-payment-status.submitted:before{content:"↗";background:#d8effc;color:#087db8}
+#myServiceRequestsPanel #requestHistory .request-payment-status:not(.pending):not(.submitted){border-color:#bde5ce;background:#eefaf2;color:#187448}
+#myServiceRequestsPanel #requestHistory .request-payment-status:not(.pending):not(.submitted):before{content:"✓";background:#d5f2df;color:#187448}
+#myServiceRequestsPanel #requestHistory .payment-box{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:14px!important;padding:20px!important;border:1px solid #cfe1ef!important;border-radius:16px!important;background:linear-gradient(145deg,#f4faff,#edf6fb)!important;text-align:center}
+#myServiceRequestsPanel #requestHistory .payment-box>strong{color:#183a5d;font-size:17px;font-weight:950}
+#myServiceRequestsPanel #requestHistory .payment-box img{width:min(190px,65vw);height:auto;padding:9px;border:1px solid #dce7f0;border-radius:14px;background:#fff;box-shadow:0 6px 18px rgba(28,58,87,.1)}
+#myServiceRequestsPanel #requestHistory .payment-box p{margin:0;padding:9px 14px;border:1px dashed #a9cce0;border-radius:10px;background:#fff;color:#126a9c;font-size:14px;font-weight:900;letter-spacing:.25px}
+#myServiceRequestsPanel #requestHistory .payment-box small{max-width:520px;color:#62768d;font-size:12px;line-height:1.6}
+#myServiceRequestsPanel #requestHistory .payment-box input{width:100%;max-width:460px;min-height:46px;padding:12px 14px;border:1px solid #cbd9e6;border-radius:11px;background:#fff;color:#183452;font-size:14px;outline:none}
+#myServiceRequestsPanel #requestHistory .payment-box input:focus{border-color:#1593ca;box-shadow:0 0 0 3px rgba(21,147,202,.13)}
+#myServiceRequestsPanel #requestHistory .payment-box button{width:100%;max-width:460px;min-height:46px;padding:12px 18px;border:0;border-radius:11px;background:linear-gradient(105deg,#087fc5,#14a5cf);color:#fff;font-size:14px;font-weight:950;letter-spacing:.2px;box-shadow:0 6px 15px rgba(8,127,197,.2);cursor:pointer}
+#myServiceRequestsPanel #requestHistory .payment-box button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+#myServiceRequestsPanel #requestHistory .payment-box button:disabled{opacity:.6;cursor:wait}
+@media(max-width:650px){#myServiceRequestsPanel #requestHistory .request-item{padding:14px!important}#myServiceRequestsPanel #requestHistory .request-section{padding:13px!important}#myServiceRequestsPanel #requestHistory .request-field strong{font-size:14px!important}#myServiceRequestsPanel #requestHistory .request-amount-total strong{font-size:19px!important}#myServiceRequestsPanel #requestHistory .request-status{font-size:11px!important}}
+</style>
+
 </head>
 
 <body>
