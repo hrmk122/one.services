@@ -455,7 +455,7 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
 <body>
 
 <header>
-<div class="brand">
+<div class="brand" id="homeOnlyBrand">
 <img class="logo" src="/assets/one-services-logo-transparent.png" alt="ONE SERVICES Logo">
 <div>
 <div class="brand-title"><h2>ONE SERVICES</h2><span class="computer-icon" role="img" aria-label="Computer icon">💻</span></div>
@@ -1015,7 +1015,7 @@ Do not enter passwords, OTPs, bank PINs or unnecessary sensitive identity inform
 
 </main>
 
-<footer>
+<footer id="homeOnlyFooter">
 <img class="footer-logo" src="/assets/one-services-logo-transparent.png" alt="ONE SERVICES Logo">
 <h2>ONE SERVICES</h2>
 <p>SLN Madhu H R Digital Assistant Partner</p>
@@ -1254,6 +1254,11 @@ setTimeout(()=>box.classList.remove("show"),3500);
 // NAVIGATION
 
 function showPage(name){
+
+const homeOnlyBrand=document.getElementById("homeOnlyBrand");
+const homeOnlyFooter=document.getElementById("homeOnlyFooter");
+if(homeOnlyBrand) homeOnlyBrand.classList.toggle("hidden",name!=="home");
+if(homeOnlyFooter) homeOnlyFooter.classList.toggle("hidden",name!=="home");
 
 document.querySelectorAll(".page").forEach(page=>{
 page.classList.add("hidden");
