@@ -473,6 +473,35 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
 #myServiceRequestsPanel #requestHistory .request-tracker-bar span{background:linear-gradient(90deg,#087fc8,#19b1dc)!important}
 @media(max-width:720px){#customerRequestSections{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}#customerRequestSections button{min-height:78px;font-size:12px}#myServiceRequestsPanel #requestHistory{padding:8px}#myServiceRequestsPanel #requestHistory .request-tracker-layout{grid-template-columns:1fr!important}}
 </style>
+<style id="one-services-customer-tracker-exact-reference">
+#myServiceRequestsPanel .requests-static-heading{display:flex!important;align-items:center;gap:13px;padding:17px 20px;border:1px solid #dce5ef;border-radius:15px;background:linear-gradient(115deg,#f8fbff,#edf4fa);cursor:default!important}
+#myServiceRequestsPanel .requests-static-heading .requests-accordion-arrow{display:none!important}
+#myServiceRequestsPanel .requests-static-heading .requests-accordion-copy strong{font-weight:900;letter-spacing:.55px}
+#myServiceRequestsPanel .request-head{align-items:flex-start!important}
+#myServiceRequestsPanel .request-service-title{display:block;color:#12243e;font-size:21px;font-weight:900;letter-spacing:-.35px}
+#myServiceRequestsPanel .request-app-reference{margin:4px 0 0;color:#607188;font-size:13px;font-weight:600}
+#myServiceRequestsPanel #requestHistory .request-tracker-card{padding:17px!important;border:1px solid rgba(255,255,255,.95)!important;border-radius:19px!important;background:rgba(255,255,255,.94)!important;box-shadow:0 10px 26px rgba(31,55,83,.12)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-card>.request-section-heading{margin:0 0 15px!important;text-align:center;color:#13243c!important;font-size:21px!important;font-weight:950!important;letter-spacing:.35px!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-layout{grid-template-columns:minmax(0,1.05fr) minmax(270px,.95fr)!important;gap:15px!important;padding:0!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-timeline{position:relative;justify-content:space-around!important;gap:13px!important;padding:16px 13px 16px 19px!important;border:1px solid #e5edf4;border-radius:15px!important;background:linear-gradient(180deg,#f7fbfe,#edf4f9)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-timeline:before{left:37px!important;top:48px!important;bottom:48px!important;width:4px!important;background:linear-gradient(180deg,#20a8db,#1688ce,#c4d0dc)!important;box-shadow:0 0 9px rgba(20,145,206,.2)}
+#myServiceRequestsPanel #requestHistory .request-tracker-step{min-height:69px!important;gap:12px!important;padding:9px 12px!important;border-radius:12px!important;background:#eef1f4!important;color:#7a8796!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-icon{flex-basis:43px!important;width:43px!important;height:43px!important;border:2px solid #cbd7e1!important;background:#f9fcff!important;color:#728397!important;font-size:20px!important;box-shadow:0 2px 6px rgba(30,70,100,.07)}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.done{background:#dff2fb!important;color:#1c405d!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.done .request-tracker-icon{border-color:#16a3d5!important;background:#16a3d5!important;color:#fff!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.current{background:linear-gradient(105deg,#087fc5,#12a7df)!important;color:#fff!important;box-shadow:0 7px 18px rgba(7,132,199,.28)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.current .request-tracker-icon{border-color:#bce9fb!important;background:#fff!important;color:#0785c9!important;box-shadow:0 0 0 4px rgba(22,158,213,.13)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-copy strong{font-size:15px!important;font-weight:850!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-copy small{font-size:11px!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail{padding:22px!important;border:1px solid #e4ebf2!important;border-radius:15px!important;background:#fff!important;box-shadow:0 8px 20px rgba(28,53,79,.1)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail h3{margin-bottom:17px!important;font-size:22px!important;font-weight:900!important;color:#152943!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-status-value{font-size:17px!important;font-weight:850!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail p{font-size:13px!important;line-height:1.65!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-bar{height:10px!important;background:#e6edf3!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-bar span{background:linear-gradient(90deg,#087bc8,#12b3df)!important;box-shadow:0 0 8px rgba(15,150,211,.25)}
+#myServiceRequestsPanel #requestHistory .request-tracker-updated{margin-top:18px!important;padding-top:12px;border-top:1px solid #edf1f5}
+@media(max-width:650px){#myServiceRequestsPanel #requestHistory .request-tracker-layout{grid-template-columns:1fr!important}#myServiceRequestsPanel #requestHistory .request-tracker-detail{padding:17px!important}#myServiceRequestsPanel #requestHistory .request-tracker-card>.request-section-heading{font-size:18px!important}}
+</style>
 </head>
 
 <body>
@@ -939,11 +968,10 @@ Already have an account?
 @media(max-width:390px){#myServiceRequestsPanel #requestHistory .request-meta{grid-template-columns:1fr!important}}
 </style>
 <div class="panel section" id="myServiceRequestsPanel">
-<button class="requests-accordion-trigger" id="requestHistoryToggle" type="button" aria-expanded="false" onclick="toggleMyServiceRequests()">
+<div class="requests-accordion-trigger requests-static-heading" id="requestHistoryToggle" aria-label="My service requests and status">
 <span class="requests-accordion-icon" aria-hidden="true">📋</span>
-<span class="requests-accordion-copy"><strong>MY SERVICE REQUESTS</strong><small>VIEW MY REQUESTS &amp; STATUS</small></span>
-<span class="requests-accordion-arrow" aria-hidden="true">⌄</span>
-</button>
+<span class="requests-accordion-copy"><strong>MY SERVICE REQUESTS</strong><small>TRACK YOUR APPLICATIONS</small></span>
+</div>
 <div id="customerRequestSections" class="customer-request-sections" aria-label="Application sections">
   <button type="button" data-request-section="submitted">Submitted <span data-section-count="submitted">0</span></button>
   <button type="button" data-request-section="payment">Payment Verify <span data-section-count="payment">0</span></button>
@@ -2112,16 +2140,9 @@ function openPaymentAcknowledgement(request){
 }
 
 function toggleMyServiceRequests(){
-  const box=document.getElementById("requestHistory");
-  const refresh=document.getElementById("requestHistoryRefresh");
-  const button=document.getElementById("requestHistoryToggle");
-  if(!box||!button)return;
-  const opening=box.hidden;
-  box.hidden=!opening;
-  if(refresh)refresh.hidden=!opening;
-  button.setAttribute("aria-expanded",String(opening));
-  button.textContent=opening?"Hide My Requests & Status ▴":"View My Requests & Status ▾";
-  if(opening)loadRequests();
+  const panel=document.getElementById("myServiceRequestsPanel");
+  if(panel)panel.classList.add("open");
+  loadRequests();
 }
 
 
@@ -2276,7 +2297,9 @@ async function loadRequests(options={}){
   box.innerHTML="";
   if(!requests.length){box.textContent="No applications yet. Your submitted applications will appear here.";return;}
   const selectedSection=window.oneServicesCustomerRequestSection;
-  if(!selectedSection){box.textContent="Select an application section above to view your applications.";return;}
+  if(!selectedSection){box.hidden=true;box.textContent="Select an application section above to view your applications.";return;}
+  box.hidden=false;
+  const refresh=document.getElementById("requestHistoryRefresh");if(refresh)refresh.hidden=false;
   const visibleRequests=requests.filter(request=>sectionKey(request)===selectedSection);
   if(!visibleRequests.length){box.textContent="No applications in this section yet.";return;}
   visibleRequests.forEach(request=>{
@@ -2288,12 +2311,14 @@ async function loadRequests(options={}){
     const head=document.createElement("div");head.className="request-head";
     const heading=document.createElement("div");heading.className="request-heading";
     const title=document.createElement("strong");title.textContent=request.service||"Service Request";
-    const type=document.createElement("p");type.textContent=request.type||"";
+    title.className="request-service-title";
+    const type=document.createElement("p");type.textContent="App #"+String(request.id||"—");
+    type.className="request-app-reference";
     heading.append(title,type);
     const appStatus=document.createElement("span");appStatus.className="request-status";appStatus.textContent="Application: "+(labels[raw]||raw);
     head.append(heading,appStatus);item.appendChild(head);
     const progressSection=document.createElement("section");progressSection.className="request-section request-tracker-card";
-    const trackerTitle=document.createElement("h4");trackerTitle.className="request-section-heading";trackerTitle.textContent="APPLICATION TRACKING";
+    const trackerTitle=document.createElement("h4");trackerTitle.className="request-section-heading";trackerTitle.textContent="TRACK YOUR APPLICATION";
     const trackerLayout=document.createElement("div");trackerLayout.className="request-tracker-layout";
     const progress=document.createElement("div");progress.className="request-tracker-timeline";
     const stages=[{label:"Submitted",icon:"▤"},{label:"Verification",icon:"⌕"},{label:"Processing",icon:"⚙"},{label:"Ready for Delivery",icon:"⇢"}];
