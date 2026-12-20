@@ -795,30 +795,7 @@ Already have an account?
 </div>
 <div class="service-grid" id="dashboardServices" aria-label="Available customer services"></div>
 
-<div class="customer-feature-centre" aria-label="Customer tools">
-  <article class="customer-feature-card"><span class="customer-feature-icon">🔔</span><strong>Notifications</strong><small>See updates when your application or payment status changes.</small><button type="button" onclick="toggleCustomerFeature('customerNotificationsPanel')">View Notifications <span id="customerNotificationCount"></span></button></article>
-  <article class="customer-feature-card"><span class="customer-feature-icon">📍</span><strong>Application Timeline</strong><small>Follow each request from submission to completion.</small><button type="button" onclick="openCustomerTimeline()">Track Application</button></article>
-  <article class="customer-feature-card"><span class="customer-feature-icon">📁</span><strong>My Documents</strong><small>Access documents you uploaded and files shared by ONE SERVICES.</small><button type="button" onclick="openCustomerDocuments()">Open Documents</button></article>
-  <article class="customer-feature-card"><span class="customer-feature-icon">❔</span><strong>Help & FAQ</strong><small>Find quick answers about requests, payments and documents.</small><button type="button" onclick="toggleCustomerFeature('customerFaqPanel')">View FAQs</button></article>
-</div>
-<section class="customer-feature-panel hidden" id="customerNotificationsPanel" aria-live="polite">
-  <h3>Notifications</h3><p>Application and payment updates for your account.</p>
-  <div id="customerNotificationsList"><p class="muted">No notifications yet.</p></div>
-  <button type="button" class="btn secondary" onclick="refreshCustomerNotifications()">Refresh</button>
-</section>
-<section class="customer-feature-panel hidden" id="customerDocumentsPanel">
-  <h3>My Documents</h3><p>Your uploaded documents, available final PDFs and payment acknowledgements.</p>
-  <div id="customerDocumentsList"><p class="muted">Loading documents…</p></div>
-</section>
-<section class="customer-feature-panel hidden customer-faq" id="customerFaqPanel">
-  <h3>Help & Frequently Asked Questions</h3><p>Quick guidance for using ONE SERVICES.</p>
-  <details><summary>How do I apply for a service?</summary><p>Choose a service from the customer dashboard, complete the required details, attach the requested documents and submit your application.</p></details>
-  <details><summary>Where can I check my application status?</summary><p>Open Application Timeline or My Service Requests & Status. The timeline shows the latest status recorded by ONE SERVICES.</p></details>
-  <details><summary>When can I make a payment?</summary><p>Wait until the administrator accepts your application and assigns the charges. Use the payment instructions shown in your request and submit the UTR for verification.</p></details>
-  <details><summary>Where can I download my completed application?</summary><p>Open My Documents. A final application PDF appears after the administrator uploads it and makes it available to your account.</p></details>
-  <details><summary>How do I contact customer support?</summary><p>Use the Help Desk at the top of this dashboard to send a message to ONE SERVICES support.</p></details>
-  <details><summary>Why is my final PDF not available yet?</summary><p>The final PDF is shown only after the administrator completes the application and uploads the document.</p></details>
-</section>
+
 
 
 <style>
