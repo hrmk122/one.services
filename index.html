@@ -2035,7 +2035,48 @@ function openPaymentAcknowledgement(request){
     <div class="field"><small>Service Charge</small><strong>₹${Number(request.serviceCharge||0).toLocaleString("en-IN")}</strong></div><div class="field"><small>Application Fee</small><strong>₹${Number(request.applicationFee||0).toLocaleString("en-IN")}</strong></div>
     <div class="field"><small>UPI Transaction ID / UTR No.</small><strong>${utr}</strong></div><div class="field"><small>Request Submitted</small><strong>${submitted}</strong></div><div class="field"><small>Receipt Date &amp; Time</small><strong>${issuedAt} (IST)</strong></div>
     
-  </section><div class="notice"><strong>Verification:</strong> Payment status is marked as verified in the ONE SERVICES system.<br>ONE SERVICES is an independent digital service centre. This is a service-centre payment receipt, not a government receipt or a GST tax invoice.</div></main><footer>ONE SERVICES · SLN Madhu H R Digital Assistant Partner<br>Thank you for choosing ONE SERVICES. Please retain this receipt for your records.</footer></article><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script></body></html>`);
+  </section><div class="notice"><strong>Verification:</strong> Payment status is marked as verified in the ONE SERVICES system.<br>ONE SERVICES is an independent digital service centre. This is a service-centre payment receipt, not a government receipt or a GST tax invoice.</div></main><footer>ONE SERVICES · SLN Madhu H R Digital Assistant Partner<br>Thank you for choosing ONE SERVICES. Please retain this receipt for your records.</footer></article><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script>
+<style id="one-services-customer-visual-refresh">
+/* Customer dashboard visual refresh only — existing markup and behaviour retained */
+#dashboardPage{color:#172b46}
+#dashboardPage .dashboard-helpdesk-row{margin-bottom:16px}
+#dashboardPage .dashboard-top{padding:25px 28px;margin:0 0 14px;border:1px solid #e0e7f2;border-radius:18px;background:linear-gradient(115deg,#fff 0%,#f5f7ff 58%,#f0f4ff 100%);box-shadow:0 8px 26px rgba(35,54,94,.06)}
+#dashboardPage .dashboard-top .eyebrow{color:#6256c9;letter-spacing:1.7px;font-weight:800}
+#dashboardPage .dashboard-top h1{color:#182b4b;font-size:clamp(25px,3vw,34px);letter-spacing:-.5px}
+#dashboardPage .dashboard-top p{color:#687891}
+#dashboardPage .customer-profile-nav{margin:10px 0 12px}
+#dashboardPage .customer-profile-trigger{border:1px solid #e1e6f0;border-radius:11px;background:#fff;color:#344766;padding:10px 15px;box-shadow:0 3px 12px rgba(28,48,82,.04)}
+#dashboardPage .customer-profile-trigger:hover{background:#f6f7ff;border-color:#c9c6f4;color:#5145bd}
+#dashboardPage #customerProfilePanel{padding:18px 20px;margin:0 0 18px;border:1px solid #e2e7f0;border-radius:14px;background:#fff;box-shadow:0 5px 18px rgba(28,48,82,.05)}
+#dashboardPage #customerProfilePanel .profile-detail strong{color:#1c3150;font-size:14px}
+#dashboardPage #customerProfilePanel .profile-logout{border-radius:9px}
+#dashboardPage #customerHelpDesk{padding:0;border:0;background:transparent;box-shadow:none;margin:16px 0 25px}
+#dashboardPage #helpDeskToggle{border-radius:10px;background:linear-gradient(110deg,#5145bd,#3477c9);box-shadow:0 5px 14px rgba(81,69,189,.18)}
+#dashboardPage .section-title{margin:24px 0 15px}
+#dashboardPage .section-title h2{color:#1b3153;font-size:22px;letter-spacing:-.25px}
+#dashboardPage .section-title p{color:#728097}
+#dashboardPage #dashboardServices{gap:16px}
+#dashboardPage #dashboardServices .service-card{border:1px solid #e1e7f0;border-radius:15px;background:linear-gradient(155deg,#fff,#fbfcff);padding:21px;box-shadow:0 5px 18px rgba(29,49,82,.055);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+#dashboardPage #dashboardServices .service-card:hover{transform:translateY(-3px);border-color:#c9c8f1;box-shadow:0 11px 25px rgba(52,67,130,.10)}
+#dashboardPage #dashboardServices .service-card h3{color:#20385d;font-size:17px}
+#dashboardPage #dashboardServices .service-card p{color:#718097;line-height:1.55}
+#dashboardPage #dashboardServices .service-card button{border-radius:8px;background:#eef0ff;color:#5145bd;padding:10px 14px}
+#dashboardPage #myServiceRequestsPanel{margin-top:25px;border:1px solid #e0e6f0;border-radius:16px;background:#fff;box-shadow:0 6px 22px rgba(29,49,82,.05)}
+#dashboardPage #myServiceRequestsPanel .requests-accordion-trigger{background:linear-gradient(110deg,#f6f7ff,#fff);color:#203556}
+#dashboardPage #myServiceRequestsPanel .requests-accordion-icon{background:#eceeff;color:#5145bd}
+#dashboardPage #myServiceRequestsPanel .requests-accordion-arrow{color:#5145bd}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-item{border:1px solid #e1e7f0!important;border-radius:12px!important;box-shadow:0 4px 14px rgba(29,49,82,.045)!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-status{background:#eef0ff;color:#5145bd}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.current .dot{background:#6256c9}
+@media(max-width:600px){
+ #dashboardPage .dashboard-top{padding:19px 17px;border-radius:14px}
+ #dashboardPage .dashboard-top h1{font-size:25px}
+ #dashboardPage #dashboardServices{grid-template-columns:1fr}
+ #dashboardPage #customerProfilePanel{padding:14px}
+}
+</style>
+
+</body></html>`);
   printWindow.document.close();
 }
 
