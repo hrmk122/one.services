@@ -2376,8 +2376,8 @@ async function loadRequests(options={}){
       const qr=document.createElement("img");qr.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYgAAAGIAQAAAABzOEqLAAAC5klEQVR4nO2bzXLkIAyEv97K+79y70E/hr3tYQiDmaTKHsddQahES42Q+c/Pn/8FXMRFXMRFXMSBiB8Axb2FZZABWfFd4H5j0ajei/gBYp4RVlxADk9gwHK9sWhU70WEPxAYFDOeoQEYOYND6bVN7TgSYRvh8ATCyI8jfmtU70VI2JawcAYINL/80qhehcj1KubdyntFnAisgUiWjeq9iPBHBoD8/ASLd2Q8IbKnHacgfmDih6B0Ec7B07q1bFQXEeRR90YgSwKFg1TZ1+52nICQkB0TnulVM4qTQtIdW9vx/Yisz5+KvPLcyLCEguYdVfuiUb0XEdoIzRDlGrpGrBdCS9nVjlMQMceZ0rZKNXtJ5Qpd/erTiNJLQiBxiFhFFVWl15K1bFQvR8il4crIOH77TyFjpUc2tuMUxFRjJLWHWwBLUa/ffHcZQjHbBpEZVcWLyi3FNTvbcQqiAkG24/oo7whZtHqysx2HIILLY8az4ugsV3r2DNeO6u2ImPfhzknmtx5chwg9caSM/Dh3BaMKcSxdq0b1ckSsV1Y2MnQulRpWvHL5fF2+W2V4P44MOH1iKR8uHdUrEYMQEt9h2jZXM4d89ZLPI7rXaph5Wj/R0wjkip897TgKYcodGsQrIVQM33XhznYcgJhWqoyVioyqCuclbU87TkFM3KB/Okb7OYPCu6cdpyCaIXr76Sn+xl0oXf5YyOdDA0mpihUn3VV916uFCAskITm6SqA30t3tDVdPXIQwqOIhNwppVZd01a3PFyByvzaUXQ97H7WQqdtItW5U70U8+S5F2pFNudNdiuhv/fF5xHQ+qk59NJW7gmZw2552nIWwbTMW5t3pA8knSllxZzu+HzGdj+pCXNVMraR14Oq7v4Poox9kt08nvDc+ViOiob1rdaiWuOdI4VfY8fUIV1NPZbnZlBjXbHS4/SWfR0znox5PpI6lTnSrB2tXO05BTPXHh/7HRVzERVzERZyH+AustHog3pnA2QAAAABJRU5ErkJggg==";qr.alt="ONE SERVICES UPI payment QR";qr.className="qr-code";
       const upi=document.createElement("p");upi.className="upi-box";upi.textContent="UPI ID: oneservicessln91@ibl";
       const instruction=document.createElement("small");instruction.className="instruction";instruction.textContent="Scan the QR and pay the exact total amount. Then enter your UTR / transaction ID below.";
-      const utr=document.createElement("input");utr.type="text";utr.maxLength=40;utr.placeholder="Enter UTR / transaction ID";utr.autocomplete="off";
-      const submit=document.createElement("button");submit.type="button";submit.className="submit-btn";submit.textContent="Submit Payment UTR";
+      const utr=document.createElement("input");utr.type="text";utr.maxLength=40;utr.placeholder="Enter UTR / transaction ID";utr.autocomplete="off";utr.className="utr-input-modern";
+      const submit=document.createElement("button");submit.type="button";submit.className="submit-btn utr-submit-modern";submit.textContent="Submit Payment UTR";
       submit.addEventListener("click",async()=>{
         const value=utr.value.trim();
         if(!/^[A-Za-z0-9-]{6,40}$/.test(value)){toast("Enter a valid UTR / transaction ID (6–40 letters or numbers).");return;}
@@ -2801,6 +2801,31 @@ showPage("home");
 @media(max-width:420px){
   #dashboardPage #myServiceRequestsPanel #customerRequestSections{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   #dashboardPage #myServiceRequestsPanel #customerRequestSections button{min-height:96px!important}
+}
+</style>
+
+<style id="one-services-utr-modern-touch">
+/* Subtle modern styling — payment UTR entry only */
+#dashboardPage #myServiceRequestsPanel .payment-box .utr-input-modern{
+  display:block;width:100%;box-sizing:border-box;margin:14px 0 10px;
+  min-height:46px;padding:12px 14px;border:1px solid #cbd8e5;border-radius:9px;
+  background:#fff;color:#20384e;font:500 14px inherit;letter-spacing:.2px;
+  outline:none;transition:border-color .18s ease,box-shadow .18s ease;
+}
+#dashboardPage #myServiceRequestsPanel .payment-box .utr-input-modern:focus{
+  border-color:#477ba5;box-shadow:0 0 0 3px rgba(71,123,165,.12);
+}
+#dashboardPage #myServiceRequestsPanel .payment-box .utr-submit-modern{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:43px;padding:10px 19px;border:1px solid #234f73;border-radius:9px;
+  background:#234f73;color:#fff;font:700 13px inherit;letter-spacing:.2px;
+  box-shadow:0 3px 8px rgba(35,79,115,.14);transition:background .18s,transform .18s,box-shadow .18s;
+}
+#dashboardPage #myServiceRequestsPanel .payment-box .utr-submit-modern:hover:not(:disabled){
+  background:#193e5d;transform:translateY(-1px);box-shadow:0 5px 12px rgba(35,79,115,.2);
+}
+#dashboardPage #myServiceRequestsPanel .payment-box .utr-submit-modern:disabled{
+  opacity:.6;cursor:wait;
 }
 </style>
 </body>
