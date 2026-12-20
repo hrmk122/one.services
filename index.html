@@ -2486,5 +2486,34 @@ showPage("home");
  #dashboardPage #customerProfilePanel{padding:14px}
 }
 </style>
+<style id="one-services-application-list-layout-only">
+/* ONE SERVICES APPLICATION LIST GRID ONLY — no other dashboard styling */
+#dashboardPage #myServiceRequestsPanel #requestHistory{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:start!important;
+  gap:12px!important;
+  width:100%!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory > .request-item{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:900px){
+  #dashboardPage #myServiceRequestsPanel #requestHistory{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:600px){
+  #dashboardPage #myServiceRequestsPanel #requestHistory{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
+</style>
 </body>
 </html>
