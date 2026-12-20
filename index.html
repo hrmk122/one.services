@@ -2273,8 +2273,8 @@ async function loadRequests(options={}){
     const status=String(request.status||"pending").toLowerCase();
     const payment=String(request.paymentStatus||"not_set").toLowerCase();
     if(status==="pending")return "submitted";
-    if(status==="accepted"&&payment!=="verified")return "payment";
-    if(status==="accepted"&&payment==="verified"||status==="rejected")return "decision";
+    if(status==="accepted"&&payment==="submitted")return "payment";
+    if(status==="accepted"||status==="rejected")return "decision";
     if(status==="processing")return "processing";
     if(status==="completed")return "completed";
     return "submitted";
