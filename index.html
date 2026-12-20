@@ -453,6 +453,26 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
 
 
 
+<style id="one-services-customer-sections-polished">
+#customerRequestSections{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin:18px 0 15px;padding:13px;border:1px solid #d7e2ed;border-radius:19px;background:linear-gradient(145deg,#f7fbff,#e9f1f8);box-shadow:0 10px 26px rgba(28,57,88,.11)}
+#customerRequestSections[hidden]{display:grid!important}
+#customerRequestSections button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:92px;padding:12px 8px;border:1px solid #d8e3ee;border-radius:15px;background:linear-gradient(160deg,#fff,#f3f7fb);color:#203c5a;font-size:13px;font-weight:850;letter-spacing:.15px;text-align:center;box-shadow:0 4px 10px rgba(34,60,90,.055);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+#customerRequestSections button:before{content:"";width:27px;height:3px;border-radius:5px;background:linear-gradient(90deg,#1786c5,#24b3d2)}
+#customerRequestSections button span{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border:1px solid #d8e7f2;border-radius:20px;background:#e9f3fa;color:#176b9f;font-size:12px;font-weight:900}
+#customerRequestSections button:hover{transform:translateY(-2px);border-color:#80b9d9;box-shadow:0 8px 18px rgba(30,91,132,.12)}
+#customerRequestSections button.active{border:1px solid #168ac8;background:linear-gradient(145deg,#0879b9,#16a6d1);color:#fff;box-shadow:0 8px 18px rgba(13,126,183,.24)}
+#customerRequestSections button.active:before{background:#fff}
+#customerRequestSections button.active span{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.2);color:#fff}
+#myServiceRequestsPanel #requestHistory{padding:12px;border-radius:18px;background:linear-gradient(135deg,#dce7f0,#edf3f7 50%,#d7e3ec)}
+#myServiceRequestsPanel #requestHistory .request-tracker-card{margin:15px 0!important;padding:18px!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:18px!important;background:rgba(255,255,255,.9)!important;box-shadow:0 9px 24px rgba(30,54,80,.11)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.9fr)!important;gap:15px!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-timeline{padding:13px!important;border-radius:14px;background:#f4f8fb!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-step{min-height:65px!important;border-radius:12px!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.current{background:linear-gradient(105deg,#0784c9,#18a8dc)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail{padding:21px!important;border-radius:14px!important;box-shadow:0 7px 18px rgba(32,56,82,.1)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-bar span{background:linear-gradient(90deg,#087fc8,#19b1dc)!important}
+@media(max-width:720px){#customerRequestSections{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}#customerRequestSections button{min-height:78px;font-size:12px}#myServiceRequestsPanel #requestHistory{padding:8px}#myServiceRequestsPanel #requestHistory .request-tracker-layout{grid-template-columns:1fr!important}}
+</style>
 </head>
 
 <body>
@@ -924,7 +944,7 @@ Already have an account?
 <span class="requests-accordion-copy"><strong>MY SERVICE REQUESTS</strong><small>VIEW MY REQUESTS &amp; STATUS</small></span>
 <span class="requests-accordion-arrow" aria-hidden="true">⌄</span>
 </button>
-<div id="customerRequestSections" class="customer-request-sections" hidden aria-label="Application sections">
+<div id="customerRequestSections" class="customer-request-sections" aria-label="Application sections">
   <button type="button" data-request-section="submitted">Submitted <span data-section-count="submitted">0</span></button>
   <button type="button" data-request-section="payment">Payment Verify <span data-section-count="payment">0</span></button>
   <button type="button" data-request-section="decision">Accept / Reject <span data-section-count="decision">0</span></button>
@@ -2037,52 +2057,9 @@ function openPaymentAcknowledgement(request){
  #myServiceRequestsPanel #requestHistory .request-section{padding:4px!important}
 }
 </style>
-<style id="one-services-application-tracker-modern">
-#myServiceRequestsPanel #requestHistory .request-tracker-card{margin:15px 0!important;padding:18px!important;border:1px solid #e1e8f2!important;border-radius:18px!important;background:linear-gradient(135deg,#f5f8fc 0%,#edf3fa 100%)!important;box-shadow:0 8px 24px rgba(31,55,91,.08)!important}
-#myServiceRequestsPanel #requestHistory .request-tracker-card>.request-section-heading{margin:0 0 14px!important;color:#172b49!important;font-size:15px!important;letter-spacing:.8px!important}
-#myServiceRequestsPanel #requestHistory .request-tracker-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.95fr);gap:14px;align-items:stretch}
-#myServiceRequestsPanel #requestHistory .request-tracker-timeline{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:9px;padding:10px;border-radius:14px;background:rgba(255,255,255,.72)}
-#myServiceRequestsPanel #requestHistory .request-tracker-timeline:before{content:"";position:absolute;left:29px;top:35px;bottom:35px;width:3px;border-radius:4px;background:#d7e1ed}
-#myServiceRequestsPanel #requestHistory .request-tracker-step{position:relative;z-index:1;display:flex;align-items:center;gap:12px;min-height:57px;padding:8px 10px;border-radius:11px;color:#8491a3;background:#f0f2f5}
-#myServiceRequestsPanel #requestHistory .request-tracker-icon{display:flex;flex:0 0 38px;width:38px;height:38px;align-items:center;justify-content:center;border:2px solid #d3dce7;border-radius:50%;background:#fff;color:#8491a3;font-size:17px;font-weight:800}
-#myServiceRequestsPanel #requestHistory .request-tracker-copy{display:flex;flex-direction:column;gap:3px}
-#myServiceRequestsPanel #requestHistory .request-tracker-copy strong{font-size:14px;color:inherit}
-#myServiceRequestsPanel #requestHistory .request-tracker-copy small{font-size:11px;color:inherit}
-#myServiceRequestsPanel #requestHistory .request-tracker-step.done{background:#eaf6f0;color:#246c4b}
-#myServiceRequestsPanel #requestHistory .request-tracker-step.done .request-tracker-icon{background:#168a69;border-color:#168a69;color:white}
-#myServiceRequestsPanel #requestHistory .request-tracker-step.current{background:linear-gradient(105deg,#176fc4,#168ed3);color:#fff;box-shadow:0 5px 15px rgba(23,111,196,.2)}
-#myServiceRequestsPanel #requestHistory .request-tracker-step.current .request-tracker-icon{background:#fff;border-color:#c9e7ff;color:#1475bd}
-#myServiceRequestsPanel #requestHistory .request-tracker-step.current .request-tracker-copy small{color:#e4f3ff}
-#myServiceRequestsPanel #requestHistory .request-tracker-detail{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:20px;border:1px solid #e7edf4;border-radius:14px;background:#fff;box-shadow:0 5px 16px rgba(31,55,91,.06)}
-#myServiceRequestsPanel #requestHistory .request-tracker-detail h3{margin:0 0 17px;color:#172b49;font-size:21px}
-#myServiceRequestsPanel #requestHistory .request-tracker-detail>small{color:#728198;font-size:10px;font-weight:800;letter-spacing:1px}
-#myServiceRequestsPanel #requestHistory .request-tracker-status-value{margin:5px 0 10px;color:#1677bd;font-size:17px}
-#myServiceRequestsPanel #requestHistory .request-tracker-detail p{margin:0 0 18px;color:#43536b;font-size:13px;line-height:1.55}
-#myServiceRequestsPanel #requestHistory .request-tracker-percent-row{display:flex;justify-content:space-between;gap:10px;color:#34445d;font-size:12px}
-#myServiceRequestsPanel #requestHistory .request-tracker-bar{height:9px;margin-top:8px;overflow:hidden;border-radius:20px;background:#e8edf3}
-#myServiceRequestsPanel #requestHistory .request-tracker-bar span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#1677d2,#12a6d4);transition:width .3s ease}
-#myServiceRequestsPanel #requestHistory .request-tracker-updated{margin-top:17px;color:#748196;font-size:11px}
-#myServiceRequestsPanel #requestHistory .request-tracker-rejected{padding:14px;border-radius:10px;background:#fff0f0;color:#a52d2d;font-weight:700}
-@media(max-width:650px){#myServiceRequestsPanel #requestHistory .request-tracker-layout{grid-template-columns:1fr}#myServiceRequestsPanel #requestHistory .request-tracker-timeline{gap:7px}#myServiceRequestsPanel #requestHistory .request-tracker-detail{padding:16px}#myServiceRequestsPanel #requestHistory .request-tracker-detail h3{font-size:19px}}
-</style>
 
-<style id="one-services-customer-request-sections">
-#customerRequestSections{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:16px 0 13px;padding:12px;border:1px solid #dce5ef;border-radius:16px;background:rgba(255,255,255,.82);box-shadow:0 7px 22px rgba(35,56,86,.07)}
-#customerRequestSections[hidden]{display:none}
-#customerRequestSections button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:72px;padding:10px 7px;border:1px solid #dce5ef;border-radius:12px;background:#f7f9fc;color:#334a67;font-size:12px;font-weight:750;cursor:pointer;transition:all .18s ease}
-#customerRequestSections button span{display:flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 7px;border-radius:20px;background:#e6edf5;color:#435a77;font-size:11px}
-#customerRequestSections button.active{border-color:#168bd0;background:linear-gradient(140deg,#087ec5,#16a4d4);color:#fff;box-shadow:0 6px 16px rgba(15,133,198,.2)}
-#customerRequestSections button.active span{background:rgba(255,255,255,.22);color:#fff}
-#myServiceRequestsPanel #requestHistory{padding:12px;border-radius:17px;background:linear-gradient(135deg,#dce7f0 0%,#eaf0f5 48%,#d5e2ec 100%)}
-#myServiceRequestsPanel #requestHistory .request-tracker-card{padding:18px!important;border:1px solid rgba(255,255,255,.85)!important;border-radius:17px!important;background:rgba(255,255,255,.88)!important;box-shadow:0 8px 22px rgba(30,54,80,.1)!important}
-#myServiceRequestsPanel #requestHistory .request-tracker-layout{grid-template-columns:minmax(0,1fr) minmax(250px,.9fr)!important;gap:15px!important}
-#myServiceRequestsPanel #requestHistory .request-tracker-timeline{padding:13px!important;background:#f4f8fb!important}
-#myServiceRequestsPanel #requestHistory .request-tracker-step{min-height:65px!important;border-radius:12px!important}
-#myServiceRequestsPanel #requestHistory .request-tracker-step.current{background:linear-gradient(105deg,#0784c9,#18a8dc)!important}
-#myServiceRequestsPanel #requestHistory .request-tracker-detail{padding:21px!important;border-radius:14px!important;box-shadow:0 7px 18px rgba(32,56,82,.1)!important}
-#myServiceRequestsPanel #requestHistory .request-tracker-bar span{background:linear-gradient(90deg,#087fc8,#19b1dc)!important}
-@media(max-width:720px){#customerRequestSections{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px}#customerRequestSections button{min-height:62px}#myServiceRequestsPanel #requestHistory{padding:8px}#myServiceRequestsPanel #requestHistory .request-tracker-layout{grid-template-columns:1fr!important}}
-</style>
+
+
 </head><body><article class="sheet"><header class="top"><div class="brand-row"><img class="receipt-logo" src="${logoUrl}" alt="ONE SERVICES Logo"><div><div class="brand">ONE SERVICES</div><div class="tag">SLN MADHU H R · DIGITAL ASSISTANT PARTNER</div></div></div><div class="issued">Issued on: ${issuedAt} (IST)</div><div class="status">✓ PAYMENT VERIFIED</div></header><main><h1 class="heading">PAYMENT RECEIPT</h1><p class="sub">Receipt for payment received and recorded by ONE SERVICES.</p><section class="amount"><small>AMOUNT VERIFIED</small><strong>₹${amount}</strong></section><section class="grid">
     <div class="field"><small>Customer Name</small><strong>${customer}</strong></div><div class="field"><small>Request Reference</small><strong>${reference}</strong></div>
     <div class="field"><small>Service</small><strong>${service}</strong></div><div class="field"><small>Service Details</small><strong>${serviceType}</strong></div>
