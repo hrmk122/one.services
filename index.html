@@ -542,6 +542,72 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
 @media(max-width:650px){#myServiceRequestsPanel #requestHistory .request-item{padding:14px!important}#myServiceRequestsPanel #requestHistory .request-section{padding:13px!important}#myServiceRequestsPanel #requestHistory .request-field strong{font-size:14px!important}#myServiceRequestsPanel #requestHistory .request-amount-total strong{font-size:19px!important}#myServiceRequestsPanel #requestHistory .request-status{font-size:11px!important}}
 </style>
 
+<style id="one-services-each-application-reference-layout">
+#myServiceRequestsPanel #requestHistory{background:transparent!important;padding:0!important}
+#myServiceRequestsPanel #requestHistory .request-item{box-sizing:border-box!important;width:100%!important;margin:0 0 24px!important;padding:16px!important;border:1px solid #b8d1e6!important;border-radius:22px!important;background:linear-gradient(180deg,#fafdff 0%,#fff 65%,#f6fbff 100%)!important;box-shadow:0 8px 25px rgba(14,69,125,.10)!important;color:#09285f!important}
+#myServiceRequestsPanel #requestHistory .request-item:before{height:0!important}
+#myServiceRequestsPanel #requestHistory .request-head{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:12px!important;padding:7px 7px 15px!important;border:0!important}
+#myServiceRequestsPanel #requestHistory .request-service-title{font-size:23px!important;line-height:1.2!important;font-weight:900!important;color:#092c70!important;letter-spacing:-.5px!important}
+#myServiceRequestsPanel #requestHistory .request-app-reference{font-size:17px!important;line-height:1.25!important;font-weight:650!important;color:#12366f!important}
+#myServiceRequestsPanel #requestHistory .request-status{padding:7px 12px!important;border:1px solid #b9d9f5!important;border-radius:30px!important;background:#e9f4ff!important;color:#064d9c!important;font-size:13px!important;font-weight:900!important;white-space:normal!important}
+#myServiceRequestsPanel #requestHistory .request-section{box-sizing:border-box!important;margin:14px 0 0!important;padding:0!important;overflow:hidden!important;border:1.5px solid #b5d1e8!important;border-radius:17px!important;background:#fff!important;box-shadow:0 3px 9px rgba(8,69,128,.06)!important}
+#myServiceRequestsPanel #requestHistory .request-section-heading{display:flex!important;align-items:center!important;gap:10px!important;min-height:43px!important;margin:0!important;padding:9px 15px!important;border:0!important;border-radius:0!important;background:linear-gradient(105deg,#0752a5 0%,#087bd5 65%,#65b9f5 100%)!important;color:#fff!important;font-size:17px!important;line-height:1.2!important;font-weight:900!important;letter-spacing:.15px!important}
+#myServiceRequestsPanel #requestHistory .request-section-heading:before{display:inline-flex!important;flex:0 0 29px!important;width:29px!important;height:29px!important;align-items:center!important;justify-content:center!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:9px!important;background:rgba(255,255,255,.17)!important;color:#fff!important;font-size:18px!important;box-shadow:none!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-card{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-card>.request-section-heading{justify-content:center!important;min-height:51px!important;width:max-content!important;max-width:95%!important;margin:0 auto 13px!important;padding:9px 32px!important;border-radius:30px!important;background:linear-gradient(100deg,#03438f,#087fd4,#064b9e)!important;font-size:21px!important;letter-spacing:.5px!important;text-align:center!important;box-shadow:0 4px 12px rgba(5,77,150,.22)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-card>.request-section-heading:before{content:"⌖"!important;width:32px!important;height:32px!important;border-radius:50%!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-layout{display:grid!important;grid-template-columns:1.02fr .98fr!important;gap:12px!important;align-items:stretch!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-timeline{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:0!important;min-width:0!important;padding:0 0 10px!important;overflow:hidden!important;border:1.5px solid #b7d3e9!important;border-radius:16px!important;background:#fff!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-timeline:before{left:33px!important;top:96px!important;bottom:35px!important;width:4px!important;background:linear-gradient(#0a60b5,#9ac8e9)!important;box-shadow:none!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-panel-heading{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;min-height:55px!important;margin:0 0 7px!important;padding:10px 16px 10px 57px!important;background:linear-gradient(105deg,#0753a7,#087bd1 70%,#60b6f3)!important;color:#fff!important;font-size:19px!important;font-weight:900!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-step{position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;gap:13px!important;min-height:76px!important;margin:0 11px!important;padding:8px 12px!important;border:0!important;border-radius:13px!important;background:#fff!important;color:#092c70!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-icon{flex:0 0 42px!important;width:42px!important;height:42px!important;border:3px solid #0a5eb0!important;background:#fff!important;color:#0757a6!important;font-size:21px!important;font-weight:900!important;box-shadow:none!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.done{background:#fff!important;color:#092c70!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.done .request-tracker-icon{border-color:#08a943!important;background:#08b447!important;color:#fff!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.current{background:#e1efff!important;color:#0644a0!important;box-shadow:none!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-step.current .request-tracker-icon{border-color:#0754ca!important;background:#0754ca!important;color:#fff!important;box-shadow:0 0 0 4px #d6e8ff!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-copy{gap:3px!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-copy strong{font-size:19px!important;line-height:1.2!important;font-weight:900!important;color:inherit!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-copy small{font-size:14px!important;line-height:1.25!important;color:inherit!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;min-width:0!important;padding:0 0 17px!important;overflow:hidden!important;border:1.5px solid #b7d3e9!important;border-radius:16px!important;background:#fff!important;box-shadow:none!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail h3{margin:0 0 18px!important;padding:17px 14px!important;background:linear-gradient(105deg,#0753a7,#087bd1 70%,#60b6f3)!important;color:#fff!important;font-size:19px!important;font-weight:900!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail>small,#myServiceRequestsPanel #requestHistory .request-tracker-detail>.request-tracker-status-value,#myServiceRequestsPanel #requestHistory .request-tracker-detail>p,#myServiceRequestsPanel #requestHistory .request-tracker-detail>.request-tracker-percent-row,#myServiceRequestsPanel #requestHistory .request-tracker-detail>.request-tracker-bar,#myServiceRequestsPanel #requestHistory .request-tracker-detail>.request-tracker-updated{margin-left:17px!important;margin-right:17px!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail>small{color:#0a2e6e!important;font-size:12px!important;font-weight:900!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-status-value{margin-top:4px!important;margin-bottom:10px!important;color:#08a43e!important;font-size:30px!important;font-weight:950!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-detail p{color:#122e67!important;font-size:16px!important;line-height:1.4!important;text-align:center!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-percent-row{display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;padding:10px!important;border-radius:13px!important;background:#e0f5e8!important;color:#087b36!important;font-size:14px!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-percent-row strong:last-child{align-self:flex-start!important;font-size:34px!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-bar{height:13px!important;margin-top:-42px!important;margin-bottom:26px!important;margin-left:115px!important;background:#d5d5d5!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-bar span{background:linear-gradient(90deg,#05a53c,#13bf4d)!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-updated{margin-top:5px!important;padding-top:12px!important;border-top:0!important;color:#102f69!important;font-size:14px!important}
+#myServiceRequestsPanel #requestHistory .request-meta{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;padding:13px 16px!important}
+#myServiceRequestsPanel #requestHistory .request-field{min-width:0!important;padding:7px 12px!important;border:0!important;border-right:1px solid #1b6fb1!important;border-radius:0!important;background:transparent!important}
+#myServiceRequestsPanel #requestHistory .request-field:last-child{border-right:0!important}
+#myServiceRequestsPanel #requestHistory .request-field small{display:block!important;margin:0 0 5px!important;color:#15376f!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important}
+#myServiceRequestsPanel #requestHistory .request-field strong{display:block!important;color:#092e72!important;font-size:19px!important;font-weight:900!important;overflow-wrap:anywhere!important}
+#myServiceRequestsPanel #requestHistory .request-amount-total{border-radius:12px!important;background:#e3f0ff!important}
+#myServiceRequestsPanel #requestHistory .request-amount-total strong{font-size:25px!important;color:#073e91!important}
+#myServiceRequestsPanel #requestHistory .request-payment-status{margin:9px 15px!important;padding:9px 13px!important;border:1px solid #f1d27c!important;border-radius:22px!important;background:#ffe79a!important;color:#4c3100!important;font-size:15px!important;font-weight:900!important}
+#myServiceRequestsPanel #requestHistory .payment-box{align-items:flex-start!important;gap:11px!important;margin:0!important;padding:14px 17px 18px!important;border:0!important;border-radius:0!important;background:linear-gradient(125deg,#fff 0%,#fff 72%,#eaf4ff 100%)!important;text-align:left!important}
+#myServiceRequestsPanel #requestHistory .payment-box>strong{color:#082e7a!important;font-size:21px!important;font-weight:950!important}
+#myServiceRequestsPanel #requestHistory .payment-box img{width:120px!important;max-width:42vw!important;align-self:flex-start!important;padding:5px!important;border:1px solid #d7e6f3!important;border-radius:9px!important;box-shadow:none!important}
+#myServiceRequestsPanel #requestHistory .payment-box p{padding:10px 14px!important;border:0!important;border-radius:12px!important;background:#dceeff!important;color:#092e79!important;font-size:17px!important;font-weight:900!important}
+#myServiceRequestsPanel #requestHistory .payment-box small{color:#17376e!important;font-size:13px!important}
+#myServiceRequestsPanel #requestHistory .payment-box input{max-width:100%!important;min-height:45px!important;border:1.5px solid #7faedb!important;border-radius:11px!important;color:#092e72!important}
+#myServiceRequestsPanel #requestHistory .payment-box button{max-width:290px!important;min-height:48px!important;border-radius:25px!important;background:linear-gradient(105deg,#06458f,#087ed0)!important;color:#fff!important;font-size:16px!important;font-weight:900!important}
+@media(max-width:700px){
+#myServiceRequestsPanel #requestHistory .request-item{padding:10px!important}
+#myServiceRequestsPanel #requestHistory .request-head{align-items:flex-start!important;flex-direction:column!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-layout{grid-template-columns:1fr!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-copy strong{font-size:17px!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-copy small{font-size:13px!important}
+#myServiceRequestsPanel #requestHistory .request-meta{grid-template-columns:1fr!important}
+#myServiceRequestsPanel #requestHistory .request-field{border-right:0!important;border-bottom:1px solid #cbd9e8!important}
+#myServiceRequestsPanel #requestHistory .request-field:last-child{border-bottom:0!important}
+#myServiceRequestsPanel #requestHistory .request-tracker-bar{margin-left:105px!important}
+}
+</style>
+
 </head>
 
 <body>
@@ -2361,7 +2427,8 @@ async function loadRequests(options={}){
     const trackerTitle=document.createElement("h4");trackerTitle.className="request-section-heading";trackerTitle.textContent="TRACK YOUR APPLICATION";
     const trackerLayout=document.createElement("div");trackerLayout.className="request-tracker-layout";
     const progress=document.createElement("div");progress.className="request-tracker-timeline";
-    const stages=[{label:"Submitted",icon:"▤"},{label:"Verification",icon:"⌕"},{label:"Processing",icon:"⚙"},{label:"Ready for Delivery",icon:"⇢"}];
+    const timelineHeading=document.createElement("h3");timelineHeading.className="request-tracker-panel-heading";timelineHeading.textContent="Application Status";progress.appendChild(timelineHeading);
+    const stages=[{label:"Submitted",icon:"▤"},{label:"Verification",icon:"⌕"},{label:"Processing",icon:"◷"},{label:"Completed",icon:"✓"}];
     const stageIndex=({pending:0,accepted:1,processing:2,completed:3})[raw];
     const progressPercent=raw==="rejected"?0:stageIndex===undefined?10:[15,45,75,100][stageIndex];
     if(raw==="rejected"){
