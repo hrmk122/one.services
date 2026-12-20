@@ -2153,6 +2153,14 @@ async function renderCustomerDocuments(){
   }catch(e){host.innerHTML='<p class="muted">Could not load documents. Please refresh or contact Help Desk.</p>';}
 }
 
+function getHiddenCompletedRequestIds(){
+  try{return JSON.parse(localStorage.getItem("oneServicesHiddenCompleted_"+(currentUser?.id||"guest"))||"[]");}
+  catch(_){return [];}
+}
+function saveHiddenCompletedRequestIds(ids){
+  localStorage.setItem("oneServicesHiddenCompleted_"+(currentUser?.id||"guest"),JSON.stringify(ids));
+}
+
 async function loadRequests(options={}){
   if(!currentUser)return;
   const box=document.getElementById("requestHistory");
@@ -2163,8 +2171,10 @@ async function loadRequests(options={}){
   let requests=[];
   try{requests=await getRequests();syncCustomerNotifications(requests);}
   catch(err){console.error("Could not load service requests:",err);if(!options.silent)box.textContent="Could not load your service requests. Check Appwrite table permissions and refresh.";return;}
+  const hiddenCompletedIds=getHiddenCompletedRequestIds();
+  requests=requests.filter(request=>!(String(request.status||"").toLowerCase()==="completed"&&hiddenCompletedIds.includes(String(request.rowId||request.id))));
   box.innerHTML="";
-  if(!requests.length){box.textContent="No service requests submitted yet.";return;}
+  if(!requests.length){box.textContent="No visible service requests. Completed applications you clear are hidden from this dashboard only.";return;}
   requests.forEach(request=>{
     const item=document.createElement("article");item.className="request-item";
     const raw=String(request.status||"pending").toLowerCase();
@@ -2250,6 +2260,23 @@ async function loadRequests(options={}){
     const date=document.createElement("small");date.className="request-date";date.textContent="Request submitted: "+(request.date||"—");item.appendChild(date);
     // Remove any legacy WhatsApp help link from customer request/payment tracking cards.
     item.querySelectorAll("a").forEach(link=>{if(/wa\.me|whatsapp/i.test((link.href||"")+" "+(link.textContent||"")))link.remove();});
+    if(raw==="completed"){
+      const clearButton=document.createElement("button");
+      clearButton.type="button";
+      clearButton.className="btn secondary";
+      clearButton.textContent="Clear from my dashboard";
+      clearButton.style.cssText="margin-top:12px";
+      clearButton.addEventListener("click",()=>{
+        const key=String(request.rowId||request.id);
+        const ids=getHiddenCompletedRequestIds();
+        if(!ids.includes(key))ids.push(key);
+        saveHiddenCompletedRequestIds(ids);
+        item.remove();
+        if(!box.querySelector(".request-item"))box.textContent="No visible service requests. Completed applications you clear are hidden from this dashboard only.";
+        toast("Completed application hidden from your dashboard. Admin records are unchanged.");
+      });
+      item.appendChild(clearButton);
+    }
     box.appendChild(item);
   });
   if(options.silent)window.scrollTo({top:scrollY,behavior:"instant"});
