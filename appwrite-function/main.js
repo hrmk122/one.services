@@ -21,7 +21,8 @@ const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || '';
 const ALLOWED_ORIGINS = new Set([
   'https://one-servicessln.vercel.app',
   'https://oneservicessln.vercel.app',
-  'https://oneservicessln-git-backup-before-admin-dashboard-mk-245e.vercel.app'
+  'https://oneservicessln-git-backup-before-admin-dashboard-mk-245e.vercel.app',
+  'https://oneservices-1aix2beaf-mk-245e.vercel.app'
 ]);
 
 function corsHeaders(origin = '') {
