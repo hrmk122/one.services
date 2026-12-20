@@ -2114,8 +2114,8 @@ async function renderCustomerDocuments(){
     const requests=await getRequests();host.innerHTML="";
     let count=0;
     requests.forEach(request=>{
-      const files=String(request.details||"").split(/\\r?\\n/).map(line=>{
-        const match=line.match(/^\\s*\\d+\\.\\s*(.*?)\\s*—\\s*(.*?)\\s*\\|\\s*fileId:\\s*([A-Za-z0-9][A-Za-z0-9._-]*)/);
+      const files=String(request.details||"").split(/\r?\n/).map(line=>{
+        const match=line.match(/^\s*\d+\.\s*(.*?)\s*—\s*(.*?)\s*\|\s*fileId:\s*([A-Za-z0-9][A-Za-z0-9._-]*)/);
         return match?{label:match[1],name:match[2],fileId:match[3]}:null;
       }).filter(Boolean);
       files.forEach(file=>{
