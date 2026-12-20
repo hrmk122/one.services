@@ -902,6 +902,41 @@ html body #myServiceRequestsPanel #requestHistory .request-item .request-tracker
  margin:10px 16px 0!important;padding-top:8px!important;
 }
 </style>
+<style id="one-services-progress-marker-v2">
+/* Isolated progress UI: unique classes avoid all legacy tracker-bar rules. */
+#requestHistory .request-progress-wrap-v2{
+ position:relative!important;display:block!important;width:100%!important;
+ height:68px!important;min-height:68px!important;margin:12px 0 0!important;
+ padding:0 16px!important;box-sizing:border-box!important;overflow:visible!important;
+}
+#requestHistory .request-progress-wrap-v2 .request-progress-value-v2{
+ position:absolute!important;display:block!important;top:0!important;
+ left:0;transform:translateX(-50%)!important;margin:0!important;padding:0!important;
+ color:#079b32!important;font-family:Cambria,Georgia,serif!important;
+ font-size:28px!important;font-weight:900!important;line-height:1.2!important;
+ white-space:nowrap!important;z-index:2!important;
+}
+#requestHistory .request-progress-wrap-v2 .request-progress-track-v2{
+ position:absolute!important;display:block!important;left:16px!important;right:16px!important;
+ top:46px!important;bottom:auto!important;width:auto!important;height:14px!important;
+ min-height:14px!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:20px!important;overflow:hidden!important;
+ background:#d5d5d5!important;box-sizing:border-box!important;z-index:1!important;
+}
+#requestHistory .request-progress-wrap-v2 .request-progress-track-v2 .progress-fill{
+ display:block!important;position:static!important;height:100%!important;min-height:100%!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:20px!important;
+ background:linear-gradient(90deg,#05a53c,#13bf4d)!important;
+}
+#requestHistory .request-tracker-detail .request-tracker-updated{
+ display:block!important;position:static!important;clear:both!important;
+ margin:10px 16px 0!important;padding-top:8px!important;
+}
+@media(max-width:700px){
+ #requestHistory .request-progress-wrap-v2{height:64px!important;min-height:64px!important;padding:0 12px!important}
+ #requestHistory .request-progress-wrap-v2 .request-progress-track-v2{left:12px!important;right:12px!important;top:44px!important}
+}
+</style>
 </head>
 
 <body>
@@ -2747,10 +2782,10 @@ async function loadRequests(options={}){
     const percentRow=document.createElement("div");percentRow.className="request-tracker-percent-row progress-area";
     const percentLabel=document.createElement("strong");percentLabel.textContent="STATUS SUMMARY";
     percentRow.append(percentLabel);
-    const progressWrap=document.createElement("div");progressWrap.className="request-progress-marker-wrap";
-    const bar=document.createElement("div");bar.className="request-tracker-bar progress-bar";
+    const progressWrap=document.createElement("div");progressWrap.className="request-progress-wrap-v2";
+    const bar=document.createElement("div");bar.className="request-progress-track-v2";
     const fill=document.createElement("span");fill.className="progress-fill";fill.style.width=progressPercent+"%";bar.appendChild(fill);
-    const percentValue=document.createElement("strong");percentValue.className="progress-number request-progress-marker";percentValue.textContent=progressPercent+"%";percentValue.style.left=progressPercent+"%";percentValue.style.transform="translateX(-50%)";
+    const percentValue=document.createElement("strong");percentValue.className="request-progress-value-v2";percentValue.textContent=progressPercent+"%";percentValue.style.left=progressPercent+"%";percentValue.style.transform="translateX(-50%)";
     progressWrap.append(percentValue,bar);
     const updated=document.createElement("small");updated.className="request-tracker-updated submitted";updated.textContent="Submitted: "+(request.date||"—");
     detail.append(detailHeading,statusCaption,statusValue,detailText,percentRow,progressWrap,updated);
