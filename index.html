@@ -2260,7 +2260,7 @@ async function renderCustomerDocuments(){
         button.addEventListener("click",async()=>{button.disabled=true;try{const result=await customerPaymentApi("customer_download_final",request);if(!result.downloadUrl)throw new Error("Secure download link unavailable.");window.open(result.downloadUrl,"_blank","noopener");}catch(e){toast(e.message||"Download failed.");}finally{button.disabled=false;}});
         row.append(info,button);host.appendChild(row);
       }
-      if(String(request.paymentStatus).toLowerCase()==="verified"){
+      if(String(request.paymentStatus).toLowerCase()==="verified"&&["processing","completed"].includes(String(request.status||"").toLowerCase())){
         count++;const row=document.createElement("div");row.className="customer-document-item";
         const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
         name.textContent="Payment Receipt / Acknowledgement";meta.textContent=(request.service||"Service request")+" · "+(request.id||"");
@@ -2282,6 +2282,8 @@ function saveHiddenCompletedRequestIds(ids){
 
 async function loadRequests(options={}){
   if(!currentUser)return;
+  const refreshButton=document.getElementById("customerRequestRefreshBtn");
+  if(refreshButton&&!refreshButton.dataset.bound){refreshButton.dataset.bound="1";refreshButton.addEventListener("click",async()=>{if(refreshButton.disabled)return;const old=refreshButton.textContent;refreshButton.disabled=true;refreshButton.textContent="Refreshing…";try{await loadRequests();toast("Applications refreshed.");}catch(e){toast("Could not refresh applications.");}finally{refreshButton.disabled=false;refreshButton.textContent=old;}});}
   const box=document.getElementById("requestHistory");
   const focused=box.contains(document.activeElement);
   // Keep payment inputs intact while a customer is entering a UTR.
@@ -2324,8 +2326,7 @@ async function loadRequests(options={}){
   if(!window.oneServicesCustomerRequestSection)window.oneServicesCustomerRequestSection="submitted";
   const selectedSection=window.oneServicesCustomerRequestSection;
   box.hidden=false;
-  const refreshButton=document.getElementById("customerRequestRefreshBtn");
-  if(refreshButton&&!refreshButton.dataset.bound){refreshButton.dataset.bound="1";refreshButton.addEventListener("click",async()=>{if(refreshButton.disabled)return;const old=refreshButton.textContent;refreshButton.disabled=true;refreshButton.textContent="Refreshing…";try{await loadRequests();toast("Applications refreshed.");}catch(e){toast("Could not refresh applications.");}finally{refreshButton.disabled=false;refreshButton.textContent=old;}});}
+
   const visibleRequests=requests.filter(request=>sectionKey(request)===selectedSection);
   if(!visibleRequests.length){box.textContent="No applications in this section yet.";return;}
   visibleRequests.forEach(request=>{
@@ -2389,7 +2390,7 @@ async function loadRequests(options={}){
       });
       utrWrap.append(utr,submit);pay.append(heading,qr,upi,instruction,paidButton,utrWrap);paymentSection.appendChild(pay);
     }
-    if(pstatus==="verified"){
+    if(pstatus==="verified"&&(raw==="processing"||raw==="completed")){
       const documents=document.createElement("section");documents.className="request-section";
       const docTitle=document.createElement("h4");docTitle.className="request-section-heading";docTitle.textContent="⑤ DOWNLOAD CENTRE";
       const docIntro=document.createElement("p");docIntro.textContent="Your payment acknowledgement and available application documents.";
