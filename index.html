@@ -2616,6 +2616,61 @@ function openPaymentAcknowledgement(request){
  #dashboardPage #dashboardServices{grid-template-columns:1fr}
  #dashboardPage #customerProfilePanel{padding:14px}
 }
+
+
+/* FINAL FIX: show customer applications side-by-side in a full-width grid */
+#dashboardPage #myServiceRequestsPanel{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+}
+#dashboardPage #requestHistory{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:start!important;
+  justify-content:stretch!important;
+  gap:14px!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  padding:12px!important;
+  box-sizing:border-box!important;
+}
+#dashboardPage #requestHistory[hidden]{display:none!important}
+#dashboardPage #requestHistory > .request-item,
+#dashboardPage #requestHistory > .request-item.container{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:10px!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+#dashboardPage #requestHistory .request-heading strong{font-size:14px!important;line-height:1.3!important}
+#dashboardPage #requestHistory .request-heading p{font-size:12px!important;line-height:1.35!important}
+#dashboardPage #requestHistory .request-status{font-size:10px!important;padding:4px 7px!important}
+#dashboardPage #requestHistory .request-section-heading{font-size:11px!important}
+#dashboardPage #requestHistory .request-step{font-size:10px!important}
+#dashboardPage #requestHistory .request-field small{font-size:9px!important}
+#dashboardPage #requestHistory .request-field strong{font-size:11px!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+#dashboardPage #requestHistory .request-payment-status{font-size:11px!important}
+#dashboardPage #requestHistory .payment-box img{width:130px!important;max-width:100%!important}
+#dashboardPage #requestHistory .payment-box{min-width:0!important}
+#dashboardPage #requestHistory .request-progress{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media(max-width:900px){
+  #dashboardPage #requestHistory{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+  #dashboardPage #requestHistory{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;padding:8px!important}
+  #dashboardPage #requestHistory > .request-item,
+  #dashboardPage #requestHistory > .request-item.container{padding:10px!important}
+  #dashboardPage #requestHistory .request-heading strong{font-size:14px!important}
+  #dashboardPage #requestHistory .request-field strong{font-size:12px!important}
+}
+
 </style>
 
 </body></html>`);
