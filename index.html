@@ -922,6 +922,7 @@ Already have an account?
 <div class="my-applications-heading" id="requestHistoryToggle" aria-label="My applications and status">
   <div class="my-applications-title">MY APPLICATIONS</div>
   <div class="my-applications-subtitle">TRACK AND MANAGE YOUR SERVICE REQUESTS</div>
+  <button id="customerRequestRefreshBtn" class="btn secondary" type="button" style="margin-left:auto;white-space:nowrap">↻ Refresh</button>
 </div>
 <div id="customerRequestSections" class="customer-request-sections" aria-label="Application sections">
   <button type="button" data-request-section="submitted"><span class="application-tab-label">Submitted</span><span class="application-tab-count" data-section-count="submitted">0</span></button>
@@ -930,9 +931,6 @@ Already have an account?
   <button type="button" data-request-section="completed"><span class="application-tab-label">Completed</span><span class="application-tab-count" data-section-count="completed">0</span></button>
 </div>
 <div id="requestHistory" hidden style="margin-top:15px"></div>
-<div id="requestHistoryRefresh" hidden style="display:flex;justify-content:flex-end;margin-top:10px">
-<button class="btn secondary" type="button" onclick="loadRequests()">↻ Refresh</button>
-</div>
 </div>
 
 </section>
@@ -2326,7 +2324,8 @@ async function loadRequests(options={}){
   if(!window.oneServicesCustomerRequestSection)window.oneServicesCustomerRequestSection="submitted";
   const selectedSection=window.oneServicesCustomerRequestSection;
   box.hidden=false;
-  const refresh=document.getElementById("requestHistoryRefresh");if(refresh)refresh.hidden=false;
+  const refreshButton=document.getElementById("customerRequestRefreshBtn");
+  if(refreshButton&&!refreshButton.dataset.bound){refreshButton.dataset.bound="1";refreshButton.addEventListener("click",async()=>{if(refreshButton.disabled)return;const old=refreshButton.textContent;refreshButton.disabled=true;refreshButton.textContent="Refreshing…";try{await loadRequests();toast("Applications refreshed.");}catch(e){toast("Could not refresh applications.");}finally{refreshButton.disabled=false;refreshButton.textContent=old;}});}
   const visibleRequests=requests.filter(request=>sectionKey(request)===selectedSection);
   if(!visibleRequests.length){box.textContent="No applications in this section yet.";return;}
   visibleRequests.forEach(request=>{
@@ -2370,14 +2369,17 @@ async function loadRequests(options={}){
     const paymentSection=document.createElement("section");paymentSection.className="request-section";const payTitle=document.createElement("h4");payTitle.className="request-section-heading";payTitle.textContent="④ PAYMENT TRACKING";
     const payment=document.createElement("p");payment.className="request-payment-status payment-status "+(pstatus==="pending"?"pending":pstatus==="submitted"?"submitted":"");payment.textContent=(pstatus==="verified"?"✓ ":"")+(paymentLabels[pstatus]||pstatus);
     paymentSection.append(payTitle,payment);item.appendChild(paymentSection);
-    if(request.amount!==null&&request.amount!==undefined&&Number(request.amount)>0&&pstatus!=="verified"){
+    if(raw==="accepted"&&request.amount!==null&&request.amount!==undefined&&Number(request.amount)>0&&pstatus!=="verified"){
       const pay=document.createElement("div");pay.className="payment-box";
       const heading=document.createElement("strong");heading.className="payment-title";heading.textContent="Pay with PhonePe / any UPI app";
       const qr=document.createElement("img");qr.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYgAAAGIAQAAAABzOEqLAAAC5klEQVR4nO2bzXLkIAyEv97K+79y70E/hr3tYQiDmaTKHsddQahES42Q+c/Pn/8FXMRFXMRFXMSBiB8Axb2FZZABWfFd4H5j0ajei/gBYp4RVlxADk9gwHK9sWhU70WEPxAYFDOeoQEYOYND6bVN7TgSYRvh8ATCyI8jfmtU70VI2JawcAYINL/80qhehcj1KubdyntFnAisgUiWjeq9iPBHBoD8/ASLd2Q8IbKnHacgfmDih6B0Ec7B07q1bFQXEeRR90YgSwKFg1TZ1+52nICQkB0TnulVM4qTQtIdW9vx/Yisz5+KvPLcyLCEguYdVfuiUb0XEdoIzRDlGrpGrBdCS9nVjlMQMceZ0rZKNXtJ5Qpd/erTiNJLQiBxiFhFFVWl15K1bFQvR8il4crIOH77TyFjpUc2tuMUxFRjJLWHWwBLUa/ffHcZQjHbBpEZVcWLyi3FNTvbcQqiAkG24/oo7whZtHqysx2HIILLY8az4ugsV3r2DNeO6u2ImPfhzknmtx5chwg9caSM/Dh3BaMKcSxdq0b1ckSsV1Y2MnQulRpWvHL5fF2+W2V4P44MOH1iKR8uHdUrEYMQEt9h2jZXM4d89ZLPI7rXaph5Wj/R0wjkip897TgKYcodGsQrIVQM33XhznYcgJhWqoyVioyqCuclbU87TkFM3KB/Okb7OYPCu6cdpyCaIXr76Sn+xl0oXf5YyOdDA0mpihUn3VV916uFCAskITm6SqA30t3tDVdPXIQwqOIhNwppVZd01a3PFyByvzaUXQ97H7WQqdtItW5U70U8+S5F2pFNudNdiuhv/fF5xHQ+qk59NJW7gmZw2552nIWwbTMW5t3pA8knSllxZzu+HzGdj+pCXNVMraR14Oq7v4Poox9kt08nvDc+ViOiob1rdaiWuOdI4VfY8fUIV1NPZbnZlBjXbHS4/SWfR0znox5PpI6lTnSrB2tXO05BTPXHh/7HRVzERVzERZyH+AustHog3pnA2QAAAABJRU5ErkJggg==";qr.alt="ONE SERVICES UPI payment QR";qr.className="qr-code";
       const upi=document.createElement("p");upi.className="upi-box";upi.textContent="UPI ID: oneservicessln91@ibl";
       const instruction=document.createElement("small");instruction.className="instruction";instruction.textContent="Scan the QR and pay the exact total amount. Then enter your UTR / transaction ID below.";
+      const paidButton=document.createElement("button");paidButton.type="button";paidButton.className="submit-btn";paidButton.textContent="I have paid — Enter UTR";
+      const utrWrap=document.createElement("div");utrWrap.hidden=true;utrWrap.style.marginTop="12px";
       const utr=document.createElement("input");utr.type="text";utr.maxLength=40;utr.placeholder="Enter UTR / transaction ID";utr.autocomplete="off";utr.className="utr-input-modern";
       const submit=document.createElement("button");submit.type="button";submit.className="submit-btn utr-submit-modern";submit.textContent="Submit Payment UTR";
+      paidButton.addEventListener("click",()=>{utrWrap.hidden=false;utr.focus();paidButton.hidden=true;});
       submit.addEventListener("click",async()=>{
         const value=utr.value.trim();
         if(!/^[A-Za-z0-9-]{6,40}$/.test(value)){toast("Enter a valid UTR / transaction ID (6–40 letters or numbers).");return;}
@@ -2385,7 +2387,7 @@ async function loadRequests(options={}){
         try{await customerPaymentApi("customer_submit_payment",request,{utr:value});toast("UTR submitted. Admin verification is pending.");await loadRequests();}
         catch(err){toast(err.message||"Could not submit UTR.");submit.disabled=false;}
       });
-      pay.append(heading,qr,upi,instruction,utr,submit);paymentSection.appendChild(pay);
+      utrWrap.append(utr,submit);pay.append(heading,qr,upi,instruction,paidButton,utrWrap);paymentSection.appendChild(pay);
     }
     if(pstatus==="verified"){
       const documents=document.createElement("section");documents.className="request-section";
