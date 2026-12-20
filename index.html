@@ -1998,9 +1998,18 @@ async function restoreLogin(){
     updateDashboard();
     showPage("dashboard");
   }catch(err){
-    if(err.code!==401) console.error("Could not restore Appwrite session:",err);
     currentUser=null;
-    clearCustomerSessionMarker();
+    if(err && Number(err.code)===401){
+      // The Appwrite session is genuinely invalid or expired.
+      clearCustomerSessionMarker();
+      try{await account.deleteSession({sessionId:"current"});}catch(_){}
+      showPage("home");
+    }else{
+      // A temporary network/server error must NOT erase the tab session marker.
+      // Keep the customer signed-in state eligible for restoration on retry.
+      console.error("Temporary error restoring Appwrite session; keeping tab marker:",err);
+      toast("Connection issue while restoring your session. Please refresh once your connection is stable.");
+    }
   }
 }
 
