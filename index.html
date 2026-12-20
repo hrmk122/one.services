@@ -1733,6 +1733,33 @@ function updateDocumentUploadStatus(){
     : "No documents selected.";
 }
 
+// Add one optional supporting-document field without replacing the service checklist.
+function addDocumentUploadInput(){
+  const holder=document.getElementById("documentUploadInputs");
+  if(!holder)return;
+  const inputs=holder.querySelectorAll(".document-upload-input");
+  if(inputs.length>=8){
+    toast("A maximum of 8 documents can be uploaded.");
+    return;
+  }
+  const row=document.createElement("div");
+  row.className="document-upload-row";
+  row.style.cssText="margin:12px 0;padding:10px;border:1px solid var(--border-color, #ddd);border-radius:8px";
+  const label=document.createElement("label");
+  label.textContent="Additional supporting document";
+  label.style.cssText="display:block;font-weight:600;margin-bottom:6px";
+  const input=document.createElement("input");
+  input.type="file";
+  input.accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
+  input.className="document-upload-input";
+  input.dataset.documentLabel="Additional supporting document";
+  input.style.cssText="display:block;width:100%;min-width:0";
+  input.addEventListener("change",updateDocumentUploadStatus);
+  row.append(label,input);
+  holder.appendChild(row);
+  updateDocumentUploadStatus();
+}
+
 // SERVICE-SPECIFIC DOCUMENT CHECKLIST
 function updateDocumentHelp(){
   const service=selectedService?.name||"";
