@@ -609,68 +609,7 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
 </style>
 
 
-<style id="one-services-user-css-mapped">
-/* User-provided reference CSS mapped to the real ONE SERVICES application elements.
-   Scoped to request cards so the rest of the website is untouched. */
-#requestHistory .request-item{width:100%;max-width:1100px;margin:0 auto 15px;padding:20px;background:#fff;border:1px solid #b7d9ff;border-radius:25px;box-shadow:0 5px 20px rgba(0,80,180,.08);color:#09276e;font-family:Arial,Helvetica,sans-serif;box-sizing:border-box}
-#requestHistory .request-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:5px;padding:0 2px}
-#requestHistory .app-title{font-size:25px;font-weight:800;color:#09276e;margin-bottom:5px}
-#requestHistory .app-number{font-size:18px;color:#173c80}
-#requestHistory .request-status{padding:7px 11px;border:1px solid #b7d9ff;border-radius:7px;background:#eef6ff;color:#064b9b;font-weight:700}
-#requestHistory .track-title{max-width:520px;margin:20px auto;padding:14px;text-align:center;font-size:25px;font-weight:bold;color:#fff;border-radius:40px;background:linear-gradient(100deg,#003c91,#087ee8);box-shadow:0 4px 8px #a6caff}
-#requestHistory .main-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#requestHistory .card{width:100%;margin-bottom:15px;overflow:hidden;border:1px solid #9bcaff;border-radius:18px;background:#fff;box-shadow:0 3px 8px rgba(0,90,190,.10)}
-#requestHistory .card-heading{padding:14px 18px;color:#fff;font-size:20px;font-weight:bold;background:linear-gradient(100deg,#004ba5,#1685ed,#62b2ff)}
-#requestHistory .card-content{padding:20px;background:#fff}
-#requestHistory .timeline-item{display:flex;align-items:center;gap:18px;padding:12px 8px}
-#requestHistory .timeline-icon{width:45px;height:45px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:bold;color:#fff;background:#086bdc;border-radius:50%;box-shadow:0 3px 8px #b7d6ff}
-#requestHistory .timeline-icon.completed{background:linear-gradient(135deg,#00c94b,#078b32);color:#fff}
-#requestHistory .timeline-icon.processing{color:#075bb2;background:#fff;border:3px solid #075bb2}
-#requestHistory .timeline-text h3{font-size:20px;margin-bottom:4px;color:#09276e}
-#requestHistory .timeline-text p{font-size:16px;color:#09276e}
-#requestHistory .completed-text{color:#079b32!important}
-#requestHistory .status-box{padding:20px;text-align:center}
-#requestHistory .status-box h3{padding:0;margin:0 0 12px;color:#fff}
-#requestHistory .accepted{display:block;font-size:38px;font-weight:800;color:#079b32;margin:12px 0}
-#requestHistory .status-description{font-size:17px;line-height:1.5;color:#09276e}
-#requestHistory .progress-area{margin:20px 0 0;padding:15px;text-align:center;border-radius:18px;background:#e0f5e8;border:1px solid #b6edc9}
-#requestHistory .progress-area h3{color:green;margin-bottom:8px}
-#requestHistory .progress-row{display:flex;align-items:center;gap:15px}
-#requestHistory .progress-number{font-size:35px;color:green;font-weight:bold}
-#requestHistory .progress-bar{height:18px;flex:1;overflow:hidden;border-radius:20px;background:#c9ced4}
-#requestHistory .progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#00a52d,#08bd47)}
-#requestHistory .submitted{margin-top:15px;font-size:16px;color:#09276e}
-#requestHistory .info-row{display:flex;flex-wrap:wrap;gap:20px;padding:14px}
-#requestHistory .info-item{flex:1;min-width:180px;padding:5px}
-#requestHistory .info-item strong{display:block;font-size:20px;margin-top:5px}
-#requestHistory .fee-row{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:15px;padding:14px}
-#requestHistory .fee-item{padding:8px;border-right:2px solid #9bcaff}
-#requestHistory .fee-item:last-child{border:0;border-radius:15px;padding:12px;background:#e2f0ff}
-#requestHistory .fee-item strong{display:block;font-size:23px;margin-top:5px}
-#requestHistory .payment-status{display:inline-block;padding:10px 18px;margin:12px 15px 15px;color:#291900;font-weight:bold;border-radius:30px;background:#ffcf51}
-#requestHistory .payment-title{display:block;padding:0 15px;font-size:22px;margin-bottom:12px;color:#09276e}
-#requestHistory .payment-row{display:flex;align-items:center;flex-wrap:wrap;gap:15px}
-#requestHistory .qr-code{width:125px;height:125px;object-fit:contain;padding:5px;border:1px solid #b8d9ff;border-radius:12px}
-#requestHistory .upi-box{padding:17px;font-size:18px;font-weight:bold;border-radius:15px;background:#dcecff;overflow-wrap:anywhere;color:#09276e}
-#requestHistory .instruction{margin:15px 0;font-size:14px;line-height:1.5;color:#09276e}
-#requestHistory .payment-box input{width:100%;padding:14px;margin-bottom:12px;font-size:16px;color:#09276e;border:2px solid #a8ccff;border-radius:12px;outline:none}
-#requestHistory .payment-box input:focus{border-color:#0875dd}
-#requestHistory .submit-btn{padding:15px 28px;color:#fff;font-size:18px;font-weight:bold;border:0;border-radius:30px;cursor:pointer;background:linear-gradient(100deg,#087de5,#003b91);box-shadow:0 4px 8px #a9cfff}
-#requestHistory .footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:15px;padding:18px;font-size:16px;border-radius:20px;background:linear-gradient(100deg,#e4efff,#8fc5ff)}
-#requestHistory .footer strong{color:#002e91;font-style:italic}
-@media(max-width:700px){
- #requestHistory .request-item{padding:12px;border-radius:18px}
- #requestHistory .main-grid{grid-template-columns:1fr}
- #requestHistory .track-title{font-size:19px}
- #requestHistory .card-heading{font-size:17px}
- #requestHistory .timeline-text h3{font-size:17px}
- #requestHistory .accepted{font-size:30px}
- #requestHistory .fee-row{grid-template-columns:1fr}
- #requestHistory .fee-item{border-right:0;border-bottom:1px solid #b8d9ff}
- #requestHistory .upi-box{font-size:14px}
- #requestHistory .submit-btn{width:100%}
-}
-</style>
+
 <style id="one-services-progress-bar-overlap-fix">
 /* Keep the progress line below the percentage; prevent legacy negative margins overlapping it. */
 #requestHistory .request-item .request-tracker-detail .request-tracker-percent-row{
