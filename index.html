@@ -977,6 +977,22 @@ let registrationUserId = null;
 let otpLoginUserId = null;
 let lastRequestMessage = "";
 
+// Customer sessions are limited to this browser tab and expire after 8 hours.
+const CUSTOMER_TAB_SESSION_KEY = "oneServicesCustomerTabSession";
+const CUSTOMER_SESSION_EXPIRES_KEY = "oneServicesCustomerSessionExpires";
+function markCustomerSession(){
+  try{
+    sessionStorage.setItem(CUSTOMER_TAB_SESSION_KEY,"active");
+    sessionStorage.setItem(CUSTOMER_SESSION_EXPIRES_KEY,String(Date.now()+8*60*60*1000));
+  }catch(_){}
+}
+function clearCustomerSessionMarker(){
+  try{
+    sessionStorage.removeItem(CUSTOMER_TAB_SESSION_KEY);
+    sessionStorage.removeItem(CUSTOMER_SESSION_EXPIRES_KEY);
+  }catch(_){}
+}
+
 // Keep only the OTP user IDs and pending registration details for this browser tab.
 // Appwrite requires the exact userId returned when each OTP is created.
 try {
@@ -1003,6 +1019,7 @@ function rowPermissions(userId){
 // Ensure the browser has no active Appwrite session before creating another.
 // Appwrite rejects creating a second session while one is already active.
 async function clearCurrentAppwriteSession(){
+  clearCustomerSessionMarker();
   try{
     await account.get();
     await account.deleteSession({sessionId:"current"});
@@ -1198,6 +1215,7 @@ document.getElementById("registerForm").addEventListener("submit",async function
     await account.create({userId:Appwrite.ID.unique(),email,password,name});
     await clearCurrentAppwriteSession();
     await account.createEmailPasswordSession({email,password});
+    markCustomerSession();
     const authUser=await account.get();
     const token=await account.createEmailVerificationOTP();
     if(!token || !token.userId){throw new Error("Appwrite did not return a verification user ID. Please try registration again.");}
@@ -1266,6 +1284,7 @@ document.getElementById("loginForm").addEventListener("submit",async function(e)
   try{
     await clearCurrentAppwriteSession();
     await account.createEmailPasswordSession({email,password});
+    markCustomerSession();
     currentUser=await ensureProfile(await account.get());
     updateDashboard();
     this.reset();
@@ -1299,6 +1318,7 @@ async function verifyLoginOtp(){
   try{
     await clearCurrentAppwriteSession();
     await account.createSession({userId:otpLoginUserId,secret});
+    markCustomerSession();
     currentUser=await ensureProfile(await account.get());
     otpLoginUserId=null;
     saveOtpState("oneServicesLoginOtpUserId",null);
@@ -1333,6 +1353,7 @@ if(window.oneServicesCustomerStatusPoll)clearInterval(window.oneServicesCustomer
 
 // LOGOUT
 async function logout(){
+  clearCustomerSessionMarker();
   try{await account.deleteSession({sessionId:"current"});}catch(err){console.error("Appwrite logout:",err);}
   currentUser=null;
   if(window.oneServicesCustomerStatusPoll){clearInterval(window.oneServicesCustomerStatusPoll);window.oneServicesCustomerStatusPoll=null;}
@@ -1964,6 +1985,14 @@ async function trackMyRequest(){
 // RESTORE EXISTING APPWRITE SESSION
 async function restoreLogin(){
   try{
+    const tabSession=sessionStorage.getItem(CUSTOMER_TAB_SESSION_KEY);
+    const expiresAt=Number(sessionStorage.getItem(CUSTOMER_SESSION_EXPIRES_KEY)||0);
+    if(tabSession!=="active" || !expiresAt || Date.now()>expiresAt){
+      clearCustomerSessionMarker();
+      try{await account.deleteSession({sessionId:"current"});}catch(_){}
+      currentUser=null;
+      return;
+    }
     const authUser=await account.get();
     currentUser=await ensureProfile(authUser);
     updateDashboard();
@@ -1971,6 +2000,7 @@ async function restoreLogin(){
   }catch(err){
     if(err.code!==401) console.error("Could not restore Appwrite session:",err);
     currentUser=null;
+    clearCustomerSessionMarker();
   }
 }
 
