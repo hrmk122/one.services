@@ -889,6 +889,34 @@ Already have an account?
  #myServiceRequestsPanel .requests-accordion-trigger{gap:10px!important}
  #myServiceRequestsPanel #requestHistory .request-item:hover{transform:none!important}
 }
+
+/* ONE SERVICES - official request status layout */
+#myServiceRequestsPanel{border:1px solid #d7e2ec!important;border-radius:12px!important;overflow:hidden!important;background:#fff!important;box-shadow:0 5px 18px rgba(24,55,85,.06)!important}
+#myServiceRequestsPanel .requests-accordion-trigger{background:linear-gradient(110deg,#eef5fb,#f8faff)!important;color:#173b59!important;padding:16px 19px!important}
+#myServiceRequestsPanel .requests-accordion-icon{background:#e3edf7!important;color:#245b83!important;border-radius:8px!important}
+#myServiceRequestsPanel .requests-accordion-arrow{color:#245b83!important}
+#myServiceRequestsPanel #requestHistory{padding:16px!important;background:#f7f9fc!important}
+#myServiceRequestsPanel #requestHistory .request-item{margin:0 0 14px!important;padding:16px!important;border:1px solid #dce5ed!important;border-radius:9px!important;background:#fff!important;box-shadow:0 2px 7px rgba(22,48,72,.045)!important}
+#myServiceRequestsPanel #requestHistory .request-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;padding:0 0 12px!important;border-bottom:1px solid #e7edf3!important}
+#myServiceRequestsPanel #requestHistory .request-heading strong{color:#173b59!important;font-size:15px!important;font-weight:800!important}
+#myServiceRequestsPanel #requestHistory .request-heading p{color:#718398!important;font-size:12px!important}
+#myServiceRequestsPanel #requestHistory .request-status{display:inline-block!important;padding:6px 10px!important;border-radius:5px!important;background:#eaf2fa!important;color:#245b83!important;font-size:11px!important;font-weight:800!important;white-space:normal!important}
+#myServiceRequestsPanel #requestHistory .request-section{margin:12px 0 0!important;padding:10px 0!important;border-bottom:1px solid #e8edf2!important}
+#myServiceRequestsPanel #requestHistory .request-section:last-child{border-bottom:0!important}
+#myServiceRequestsPanel #requestHistory .request-section-heading{color:#315b78!important;font-size:11px!important;letter-spacing:.45px!important}
+#myServiceRequestsPanel #requestHistory .request-meta{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px 14px!important}
+#myServiceRequestsPanel #requestHistory .request-field{min-width:0!important;padding:7px 9px!important;border:1px solid #edf1f5!important;border-radius:5px!important;background:#fafbfd!important}
+#myServiceRequestsPanel #requestHistory .request-field small{color:#718398!important;font-size:9px!important}
+#myServiceRequestsPanel #requestHistory .request-field strong{color:#1e3e58!important;font-size:12px!important}
+#myServiceRequestsPanel #requestHistory .request-payment-status{padding:6px 10px!important;border-radius:5px!important;font-size:12px!important}
+#myServiceRequestsPanel #requestHistory .payment-box{border:1px solid #dce5ed!important;border-radius:8px!important;background:#f8fafc!important}
+@media(max-width:700px){
+ #myServiceRequestsPanel #requestHistory{padding:10px!important}
+ #myServiceRequestsPanel #requestHistory .request-item{padding:12px!important}
+ #myServiceRequestsPanel #requestHistory .request-head{flex-direction:column!important}
+ #myServiceRequestsPanel #requestHistory .request-meta{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:390px){#myServiceRequestsPanel #requestHistory .request-meta{grid-template-columns:1fr!important}}
 </style>
 <div class="panel section" id="myServiceRequestsPanel">
 <button class="requests-accordion-trigger" id="requestHistoryToggle" type="button" aria-expanded="false" onclick="toggleMyServiceRequests()">
