@@ -700,6 +700,95 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
  #requestHistory .request-item .request-tracker-detail .request-tracker-updated{margin:10px 12px 0!important}
 }
 </style>
+<style id="one-services-cambria-and-progress-clarity">
+/* Use Cambria for readable site-wide typography while retaining icon fonts. */
+body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.material-icons):not(.material-symbols-outlined) {
+  font-family: Cambria, Georgia, serif !important;
+}
+/* Keep STATUS SUMMARY and its percentage clear; the progress line sits below the number. */
+#requestHistory .request-item .request-tracker-detail .request-tracker-percent-row {
+  display:flex !important;
+  position:relative !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:7px !important;
+  width:calc(100% - 32px) !important;
+  margin:12px 16px 0 !important;
+  padding:12px 10px 9px !important;
+  box-sizing:border-box !important;
+  overflow:visible !important;
+}
+#requestHistory .request-item .request-tracker-detail .request-tracker-percent-row > strong:first-child {
+  display:block !important;
+  position:static !important;
+  margin:0 !important;
+  color:#087b36 !important;
+  font-size:15px !important;
+  line-height:1.25 !important;
+  text-align:center !important;
+}
+#requestHistory .request-item .request-tracker-detail .request-tracker-percent-row .progress-number {
+  display:block !important;
+  position:static !important;
+  z-index:auto !important;
+  margin:0 !important;
+  padding:0 !important;
+  color:#079b32 !important;
+  font-size:38px !important;
+  font-weight:900 !important;
+  line-height:1.15 !important;
+  text-align:center !important;
+  white-space:nowrap !important;
+}
+#requestHistory .request-item .request-tracker-detail .request-tracker-bar {
+  display:block !important;
+  position:relative !important;
+  inset:auto !important;
+  float:none !important;
+  clear:both !important;
+  transform:none !important;
+  width:calc(100% - 32px) !important;
+  height:16px !important;
+  min-height:16px !important;
+  margin:10px 16px 0 !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  border-radius:20px !important;
+  background:#c9ced4 !important;
+  z-index:1 !important;
+}
+#requestHistory .request-item .request-tracker-detail .request-tracker-bar .progress-fill {
+  display:block !important;
+  position:static !important;
+  height:100% !important;
+  min-height:100% !important;
+  margin:0 !important;
+  padding:0 !important;
+  border-radius:20px !important;
+  background:linear-gradient(90deg,#00a52d,#08bd47) !important;
+}
+#requestHistory .request-item .request-tracker-detail .request-tracker-updated {
+  display:block !important;
+  position:static !important;
+  clear:both !important;
+  margin:12px 16px 0 !important;
+  padding-top:10px !important;
+}
+@media(max-width:700px) {
+  #requestHistory .request-item .request-tracker-detail .request-tracker-percent-row {
+    width:calc(100% - 24px) !important;
+    margin:10px 12px 0 !important;
+  }
+  #requestHistory .request-item .request-tracker-detail .request-tracker-bar {
+    width:calc(100% - 24px) !important;
+    margin:9px 12px 0 !important;
+  }
+  #requestHistory .request-item .request-tracker-detail .request-tracker-updated {
+    margin:10px 12px 0 !important;
+  }
+}
+</style>
 </head>
 
 <body>
