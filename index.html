@@ -949,6 +949,42 @@ html body #myServiceRequestsPanel #requestHistory .request-item .request-tracker
  top:8px!important;
 }
 </style>
+<style id="one-services-customer-applications-three-column">
+/* Customer application list: show at least three application cards side by side on desktop. */
+#myServiceRequestsPanel #requestHistory{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ align-items:start!important;
+ gap:12px!important;
+ width:100%!important;
+}
+#myServiceRequestsPanel #requestHistory .request-item{
+ width:100%!important;max-width:none!important;min-width:0!important;
+ margin:0!important;padding:10px!important;box-sizing:border-box!important;
+}
+#myServiceRequestsPanel #requestHistory .request-head{gap:7px!important;padding-bottom:7px!important}
+#myServiceRequestsPanel #requestHistory .request-heading strong,
+#myServiceRequestsPanel #requestHistory .request-item .app-title{font-size:15px!important;line-height:1.3!important}
+#myServiceRequestsPanel #requestHistory .request-heading p,
+#myServiceRequestsPanel #requestHistory .request-item .app-number{font-size:12px!important;line-height:1.3!important}
+#myServiceRequestsPanel #requestHistory .request-status{font-size:11px!important;padding:4px 7px!important}
+#myServiceRequestsPanel #requestHistory .request-section-heading,
+#myServiceRequestsPanel #requestHistory .card-heading{font-size:12px!important}
+#myServiceRequestsPanel #requestHistory .request-field small{font-size:9px!important}
+#myServiceRequestsPanel #requestHistory .request-field strong{font-size:12px!important;line-height:1.3!important}
+#myServiceRequestsPanel #requestHistory .timeline-text h3{font-size:13px!important}
+#myServiceRequestsPanel #requestHistory .timeline-text p,
+#myServiceRequestsPanel #requestHistory .instruction{font-size:11px!important}
+#myServiceRequestsPanel #requestHistory .accepted{font-size:25px!important}
+#myServiceRequestsPanel #requestHistory .upi-box{font-size:13px!important;padding:10px!important}
+#myServiceRequestsPanel #requestHistory .submit-btn{font-size:13px!important;padding:10px 14px!important}
+@media(max-width:1050px){
+ #myServiceRequestsPanel #requestHistory{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:640px){
+ #myServiceRequestsPanel #requestHistory{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+}
+</style>
 </head>
 
 <body>
