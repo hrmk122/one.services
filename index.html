@@ -2256,6 +2256,83 @@ function openPaymentAcknowledgement(request){
 }
 </style>
 
+
+<style id="one-services-my-applications-premium-tabs">
+/* Premium modern status tiles — ONLY the four My Applications tabs */
+#dashboardPage #myServiceRequestsPanel #customerRequestSections{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:14px!important;padding:20px 22px 22px!important;
+}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:space-between!important;gap:15px!important;
+  min-height:116px!important;padding:17px 17px 15px!important;
+  border:1px solid transparent!important;border-radius:15px!important;
+  text-align:left!important;font-family:inherit!important;font-size:13px!important;
+  font-weight:700!important;line-height:1.25!important;
+  box-shadow:0 5px 15px rgba(31,54,80,.055)!important;
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease!important;
+}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:before{
+  content:""!important;position:absolute!important;z-index:-1!important;
+  width:86px!important;height:86px!important;right:-22px!important;top:-25px!important;
+  border-radius:50%!important;background:rgba(255,255,255,.42)!important;
+}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:after{
+  position:absolute!important;right:15px!important;top:14px!important;
+  font-size:22px!important;line-height:1!important;opacity:.78!important;
+}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:nth-child(1){background:linear-gradient(135deg,#eaf3ff,#f6f9ff)!important;border-color:#d8e7fb!important;color:#24558a!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:nth-child(1):after{content:"◷"!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:nth-child(2){background:linear-gradient(135deg,#f1edff,#faf8ff)!important;border-color:#e2dafb!important;color:#5b48a4!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:nth-child(2):after{content:"₹"!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:nth-child(3){background:linear-gradient(135deg,#fff3e7,#fffaf5)!important;border-color:#f6e1ca!important;color:#a45c20!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:nth-child(3):after{content:"↗"!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:nth-child(4){background:linear-gradient(135deg,#e8f7ef,#f5fcf8)!important;border-color:#d1ecdc!important;color:#26734b!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:nth-child(4):after{content:"✓"!important}
+#dashboardPage #myServiceRequestsPanel .application-tab-label{
+  display:block!important;max-width:calc(100% - 25px)!important;
+  font-size:13px!important;font-weight:750!important;letter-spacing:.15px!important;
+}
+#dashboardPage #myServiceRequestsPanel .application-tab-count{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;width:auto!important;min-width:34px!important;height:31px!important;
+  padding:0 10px!important;border-radius:9px!important;
+  background:rgba(255,255,255,.78)!important;color:inherit!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  font-size:15px!important;font-weight:850!important;
+  box-shadow:0 2px 6px rgba(30,50,70,.06)!important;
+}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:hover{
+  transform:translateY(-3px)!important;filter:saturate(1.06)!important;
+  box-shadow:0 10px 22px rgba(31,54,80,.12)!important;
+}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button.active{
+  outline:2px solid currentColor!important;outline-offset:2px!important;
+  box-shadow:0 9px 22px rgba(31,54,80,.13)!important;
+  transform:translateY(-2px)!important;
+}
+#dashboardPage #myServiceRequestsPanel .my-applications-heading{
+  padding:23px 25px 19px!important;
+  background:linear-gradient(115deg,#f1f5ff 0%,#f7f8ff 48%,#eef9f5 100%)!important;
+}
+#dashboardPage #myServiceRequestsPanel .my-applications-title{
+  font-size:21px!important;letter-spacing:1.15px!important;
+}
+#dashboardPage #myServiceRequestsPanel .my-applications-subtitle{
+  font-size:10px!important;letter-spacing:1.15px!important;
+}
+@media(max-width:760px){
+  #dashboardPage #myServiceRequestsPanel #customerRequestSections{gap:10px!important;padding:14px!important}
+  #dashboardPage #myServiceRequestsPanel #customerRequestSections button{min-height:102px!important;padding:14px!important}
+}
+@media(max-width:420px){
+  #dashboardPage #myServiceRequestsPanel #customerRequestSections{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #dashboardPage #myServiceRequestsPanel #customerRequestSections button{min-height:96px!important}
+}
+</style>
+
 </body></html>`);
   printWindow.document.close();
 }
