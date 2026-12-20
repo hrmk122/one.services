@@ -671,6 +671,35 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
  #requestHistory .submit-btn{width:100%}
 }
 </style>
+<style id="one-services-progress-bar-overlap-fix">
+/* Keep the progress line below the percentage; prevent legacy negative margins overlapping it. */
+#requestHistory .request-item .request-tracker-detail .request-tracker-percent-row{
+ display:flex!important;position:relative!important;flex-direction:column!important;align-items:center!important;
+ gap:7px!important;margin:12px 16px 0!important;padding:12px!important;
+}
+#requestHistory .request-item .request-tracker-detail .request-tracker-percent-row .progress-number{
+ display:block!important;position:relative!important;z-index:1!important;margin:0!important;
+ font-size:35px!important;line-height:1.15!important;text-align:center!important;
+}
+#requestHistory .request-item .request-tracker-detail .request-tracker-bar{
+ display:block!important;position:relative!important;z-index:0!important;
+ width:auto!important;height:18px!important;min-height:18px!important;
+ margin:10px 16px 0!important;clear:both!important;flex:none!important;
+ border-radius:20px!important;overflow:hidden!important;background:#c9ced4!important;
+}
+#requestHistory .request-item .request-tracker-detail .request-tracker-bar span{
+ display:block!important;height:100%!important;border-radius:20px!important;
+}
+#requestHistory .request-item .request-tracker-detail .request-tracker-updated{
+ display:block!important;position:relative!important;margin:12px 16px 0!important;padding-top:10px!important;
+ clear:both!important;border-top:1px solid #dce8f3!important;
+}
+@media(max-width:700px){
+ #requestHistory .request-item .request-tracker-detail .request-tracker-percent-row{margin:10px 12px 0!important}
+ #requestHistory .request-item .request-tracker-detail .request-tracker-bar{margin:9px 12px 0!important}
+ #requestHistory .request-item .request-tracker-detail .request-tracker-updated{margin:10px 12px 0!important}
+}
+</style>
 </head>
 
 <body>
