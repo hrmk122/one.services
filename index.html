@@ -1335,6 +1335,19 @@ async function ensureProfile(authUser,extra={}){
   return {id:userId,name:profileData.full_name,mobile:profileData.mobile,email:profileData.email,role:profileData.role};
 }
 
+// A deleted customer must never enter the dashboard, even if an old Appwrite
+// Function deployment failed to disable the Auth account.
+async function ensureActiveCustomerProfile(authUser){
+  const profile=await ensureProfile(authUser);
+  if(String(profile.role||"").toLowerCase()==="deleted_customer"){
+    clearCustomerSessionMarker();
+    try{await account.deleteSession({sessionId:"current"});}catch(_){}
+    currentUser=null;
+    throw new Error("This account has been permanently deleted and cannot be used to log in. Contact ONE SERVICES Admin if you believe this is a mistake.");
+  }
+  return profile;
+}
+
 async function getRequests(){
   if(!currentUser) return [];
   const response=await tablesDB.listRows({
@@ -1553,7 +1566,7 @@ document.getElementById("loginForm").addEventListener("submit",async function(e)
     await clearCurrentAppwriteSession();
     await account.createEmailPasswordSession({email,password});
     markCustomerSession();
-    currentUser=await ensureProfile(await account.get());
+    currentUser=await ensureActiveCustomerProfile(await account.get());
     updateDashboard();
     this.reset();
     toast("Login successful!");
@@ -2504,7 +2517,7 @@ async function restoreLogin(){
       return;
     }
     const authUser=await account.get();
-    currentUser=await ensureProfile(authUser);
+    currentUser=await ensureActiveCustomerProfile(authUser);
     updateDashboard();
     showPage("dashboard");
   }catch(err){
