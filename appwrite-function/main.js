@@ -208,7 +208,7 @@ export default async ({ req, res, log, error }) => {
     }
 
     // Customer payment submission and final-document access are authenticated with an Appwrite user JWT.
-    if (action === 'customer_submit_payment' || action === 'customer_download_final') {
+    if (action === 'customer_submit_payment' || action === 'customer_download_final' || action === 'customer_delete_uploaded_document') {
       const userJwt = req.headers?.['x-appwrite-user-jwt'] || req.headers?.['X-Appwrite-User-JWT'] || String(body.userJwt || '').trim();
       if (!userJwt) return json(res, 401, { ok: false, message: 'Customer login required.' }, headers);
       const userClient = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setJWT(userJwt);
@@ -221,6 +221,22 @@ export default async ({ req, res, log, error }) => {
       if (!rowId) return json(res, 400, { ok: false, message: 'Request ID is required.' }, headers);
       const row = await userDb.getRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId });
       if (String(row.customer_id || '') !== String(authUser.$id)) return json(res, 403, { ok: false, message: 'This request does not belong to your account.' }, headers);
+      if (action === 'customer_delete_uploaded_document') {
+        const fileId = String(body.fileId || '').trim();
+        if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(fileId)) return json(res, 400, { ok: false, message: 'Invalid uploaded document ID.' }, headers);
+        // Only allow deletion while Pending; Admin review/work locks source documents.
+        if (String(row.status || 'pending').toLowerCase() !== 'pending') return json(res, 403, { ok: false, message: 'Document deletion is locked because Admin has already reviewed this application or work has started. Contact ONE SERVICES Help Desk for assistance.' }, headers);
+        const oldDetails = String(row.details || '');
+        const privatePart = oldDetails.split(/Uploaded Documents \\(private\\):/i)[1] || '';
+        const ownedFile = privatePart.split(/\\r?\\n/).some(line => { const match = line.match(/fileId:\\s*([A-Za-z0-9][A-Za-z0-9._-]*)/); return match && match[1] === fileId; });
+        if (!ownedFile) return json(res, 404, { ok: false, message: 'This document is not attached to your application.' }, headers);
+        const lines = oldDetails.split(/\\r?\\n/).filter(line => { const match = line.match(/^\\s*\\d+\\.\\s*.*\\|\\s*fileId:\\s*([A-Za-z0-9][A-Za-z0-9._-]*)/); return !(match && match[1] === fileId); });
+        const updatedDetails = lines.join('\\n').replace(/Uploaded Documents \\(private\\):\\s*(?=\\n|$)/i, '').replace(/\\n{3,}/g, '\\n\\n').trim();
+        const deleteStorage = new Storage(new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY));
+        try { await deleteStorage.deleteFile({ bucketId: DOCUMENTS_BUCKET_ID, fileId }); } catch (e) { if (Number(e?.code) !== 404) throw e; }
+        if (updatedDetails !== oldDetails) await userDb.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId, data: { details: updatedDetails } });
+        return json(res, 200, { ok: true, permanentlyDeleted: true, applicationHistoryRetained: true }, headers);
+      }
       if (action === 'customer_submit_payment') {
         const utr = String(body.utr || '').trim();
         if (String(row.status || '').toLowerCase() !== 'accepted') return json(res, 403, { ok: false, message: 'Payment is available only after the admin accepts the application and submits the amount.' }, headers);
