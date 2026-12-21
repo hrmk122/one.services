@@ -1,4 +1,4 @@
-import { Client, TablesDB, Query, Storage, Tokens, Account } from 'node-appwrite';
+import { Client, TablesDB, Query, Storage, Tokens, Account, Users } from 'node-appwrite';
 import { InputFile } from 'node-appwrite/file';
 import crypto from 'node:crypto';
 import nodemailer from 'nodemailer';
@@ -148,6 +148,40 @@ export default async ({ req, res, log, error }) => {
 
 
     if(action==='customer_send_helpdesk'||action==='customer_list_helpdesk'){const userJwt=String(body.user_jwt||req.headers?.['x-appwrite-user-jwt']||req.headers?.['X-Appwrite-User-JWT']||'');if(!userJwt)return json(res,401,{ok:false,message:'Customer login required.'},headers);const userClient=new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setJWT(userJwt);const authUser=await new Account(userClient).get();if(!API_KEY)return json(res,500,{ok:false,message:'Server configuration missing: APPWRITE_API_KEY.'},headers);const hdb=new TablesDB(new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY));if(action==='customer_send_helpdesk'){const subject=String(body.subject||'').trim().slice(0,200),message=String(body.message||'').trim().slice(0,5000),requestId=String(body.request_id||'').trim().slice(0,100);if(!subject||!message)return json(res,400,{ok:false,message:'Subject and message are required.'},headers);let profile={};try{profile=await hdb.getRow({databaseId:DATABASE_ID,tableId:PROFILES_TABLE_ID,rowId:authUser.$id});}catch{}const row=await hdb.createRow({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,rowId:ID.unique(),data:{customer_id:authUser.$id,customer_name:String(profile.full_name||authUser.name||'Customer').slice(0,150),customer_email:String(authUser.email||profile.email||'').slice(0,254),request_id:requestId,subject,message,sender_type:'customer',status:'open',admin_seen:false}});let emailNotified=false;if(RESEND_API_KEY&&EMAIL_FROM){try{const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:EMAIL_FROM,to:[NOTIFICATION_EMAIL],subject:'ONE SERVICES Help Desk: '+subject,text:'New Help Desk message\nCustomer: '+(profile.full_name||authUser.name||'Customer')+'\nEmail: '+(authUser.email||'')+'\nRequest ID: '+requestId+'\n\n'+message})});emailNotified=mail.ok;}catch(e){log?.('Help Desk email error: '+(e?.message||String(e)));}}return json(res,201,{ok:true,row,emailNotified},headers);}const result=await hdb.listRows({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,queries:[Query.equal('customer_id',authUser.$id),Query.orderDesc('$createdAt'),Query.limit(100)]});const cutoff=Date.now()-24*60*60*1000;const fresh=[];for(const row of (result.rows||[])){if(Date.parse(row.$createdAt||0)<cutoff){try{await hdb.deleteRow({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,rowId:row.$id});}catch(e){log?.('Help Desk expiry cleanup: '+(e?.message||String(e)));}}else fresh.push(row);}return json(res,200,{ok:true,rows:fresh},headers);}
+    // Delete customer source uploads, retain application/payment history, disable Auth login.
+    if (action === 'customer_delete_account') {
+      const userJwt = req.headers?.['x-appwrite-user-jwt'] || req.headers?.['X-Appwrite-User-JWT'] || String(body.userJwt || '').trim();
+      if (!userJwt) return json(res, 401, { ok: false, message: 'Customer login required.' }, headers);
+      if (!API_KEY) return json(res, 500, { ok: false, message: 'Server configuration missing: APPWRITE_API_KEY.' }, headers);
+      const authClient = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setJWT(userJwt);
+      const authUser = await new Account(authClient).get();
+      const adminClient = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY);
+      const deleteDb = new TablesDB(adminClient), deleteStorage = new Storage(adminClient), users = new Users(adminClient);
+      const profile = await deleteDb.getRow({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, rowId: authUser.$id });
+      if (String(profile.role || '').toLowerCase() === 'deleted_customer') return json(res, 200, { ok: true, alreadyDeleted: true }, headers);
+      const requestResult = await deleteDb.listRows({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, queries: [Query.equal('customer_id', authUser.$id), Query.limit(500)] });
+      const ownedRows = requestResult.rows || [], fileIds = new Set();
+      for (const row of ownedRows) {
+        const section = String(row.details || '').split(/Uploaded Documents \(private\):/i)[1] || '';
+        for (const match of section.matchAll(/fileId:\s*([A-Za-z0-9][A-Za-z0-9._-]*)/g)) fileIds.add(match[1]);
+      }
+      const failed = [];
+      for (const fileId of fileIds) {
+        try { await deleteStorage.deleteFile({ bucketId: DOCUMENTS_BUCKET_ID, fileId }); }
+        catch (e) { if (Number(e?.code) !== 404) failed.push(fileId); }
+      }
+      if (failed.length) return json(res, 500, { ok: false, message: 'Some uploaded documents could not be deleted. Account was not disabled; please contact support.', failedFiles: failed.length }, headers);
+      for (const row of ownedRows) {
+        const oldDetails = String(row.details || '');
+        const details = oldDetails.replace(/\n*Uploaded Documents \(private\):[\s\S]*$/i, '').trim();
+        if (details !== oldDetails) await deleteDb.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId: row.$id, data: { details } });
+      }
+      await deleteDb.updateRow({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, rowId: authUser.$id, data: { role: 'deleted_customer' } });
+      await users.updateStatus({ userId: authUser.$id, status: false });
+      try { await users.deleteSessions({ userId: authUser.$id }); } catch (e) { log?.('Session cleanup: ' + (e?.message || String(e))); }
+      return json(res, 200, { ok: true, deletedDocuments: fileIds.size, retainedApplications: ownedRows.length }, headers);
+    }
+
     // Customer payment submission and final-document access are authenticated with an Appwrite user JWT.
     if (action === 'customer_submit_payment' || action === 'customer_download_final') {
       const userJwt = req.headers?.['x-appwrite-user-jwt'] || req.headers?.['X-Appwrite-User-JWT'] || String(body.userJwt || '').trim();
@@ -200,6 +234,16 @@ export default async ({ req, res, log, error }) => {
     const tokens = new Tokens(client);
 
     if(action==='admin_mark_helpdesk_seen'){const result=await db.listRows({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,queries:[Query.equal('sender_type','customer'),Query.limit(200)]});let marked=0;for(const row of (result.rows||[])){if(row.admin_seen!==true){await db.updateRow({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,rowId:row.$id,data:{admin_seen:true}});marked++;}}return json(res,200,{ok:true,marked},headers);}if(action==='admin_list_helpdesk'){const result=await db.listRows({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,queries:[Query.orderDesc('$createdAt'),Query.limit(200)]});const cutoff=Date.now()-24*60*60*1000;const fresh=[];for(const row of (result.rows||[])){if(Date.parse(row.$createdAt||0)<cutoff){try{await db.deleteRow({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,rowId:row.$id});}catch(e){log?.('Help Desk expiry cleanup: '+(e?.message||String(e)));}}else fresh.push(row);}return json(res,200,{ok:true,rows:fresh},headers);}if(action==='admin_reply_helpdesk'){const rowId=String(body.rowId||'').trim(),reply=String(body.reply||'').trim().slice(0,5000);if(!rowId||!reply)return json(res,400,{ok:false,message:'Message ID and reply are required.'},headers);const row=await db.updateRow({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,rowId,data:{admin_reply:reply,status:'replied',replied_at:new Date().toISOString()}});return json(res,200,{ok:true,row},headers);}
+    if (action === 'admin_restore_customer') {
+      const userId = String(body.userId || '').trim();
+      if (!userId) return json(res, 400, { ok: false, message: 'Customer ID is required.' }, headers);
+      const profile = await db.getRow({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, rowId: userId });
+      if (String(profile.role || '').toLowerCase() !== 'deleted_customer') return json(res, 409, { ok: false, message: 'Customer account is not marked deleted.' }, headers);
+      await new Users(client).updateStatus({ userId, status: true });
+      await db.updateRow({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, rowId: userId, data: { role: 'customer' } });
+      return json(res, 200, { ok: true, message: 'Customer account restored.' }, headers);
+    }
+
     if (action === 'list_requests') {
       const result = await db.listRows({
         databaseId: DATABASE_ID,
@@ -223,7 +267,8 @@ export default async ({ req, res, log, error }) => {
           ...row,
           customer_name: profile?.full_name || row.customer_name || '',
           customer_mobile: profile?.mobile || row.customer_mobile || '',
-          customer_email: profile?.email || row.customer_email || ''
+          customer_email: profile?.email || row.customer_email || '',
+          account_deleted: String(profile?.role || '').toLowerCase() === 'deleted_customer'
         };
       });
       return json(res, 200, { ok: true, rows }, headers);
