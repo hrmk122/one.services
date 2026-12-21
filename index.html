@@ -2105,6 +2105,53 @@ function openPaymentAcknowledgement(request){
     
   </section><div class="notice"><strong>Verification:</strong> Payment status is marked as verified in the ONE SERVICES system.<br>ONE SERVICES is an independent digital service centre. This is a service-centre payment receipt, not a government receipt or a GST tax invoice.</div></main><footer>ONE SERVICES · SLN Madhu H R Digital Assistant Partner<br>Thank you for choosing ONE SERVICES. Please retain this receipt for your records.</footer></article><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script>
 
+
+<script id="one-services-dashboard-requested-adjustments">
+(function(){
+  function applyCustomerDashboardAdjustments(){
+    const stats=document.getElementById("customerApplicationStats");
+    const panel=document.getElementById("myServiceRequestsPanel");
+    if(stats&&panel&&stats.parentElement!==panel.parentElement) panel.insertAdjacentElement("afterend",stats);
+    const refresh=document.getElementById("customerDashboardRefreshBtn");
+    if(refresh&&!refresh.dataset.applicationRefreshBound){
+      refresh.dataset.applicationRefreshBound="1";
+      refresh.textContent="↻ Refresh Applications";
+      refresh.removeAttribute("onclick");
+      refresh.addEventListener("click",async()=>{
+        if(refresh.disabled)return;
+        refresh.disabled=true;refresh.textContent="Refreshing…";
+        try{await loadRequests();toast("Applications refreshed.");}
+        catch(e){toast("Could not refresh applications.");}
+        finally{refresh.disabled=false;refresh.textContent="↻ Refresh Applications";}
+      });
+    }
+    const newButton=document.getElementById("customerNewApplicationsBtn");
+    if(newButton&&!newButton.dataset.toggleBound){
+      newButton.dataset.toggleBound="1";
+      newButton.addEventListener("click",()=>{
+        const section=document.getElementById("dashboardServicesSection");
+        const services=document.getElementById("dashboardServices");
+        const show=!!section&&section.classList.contains("hidden");
+        section?.classList.toggle("hidden",!show);
+        services?.classList.toggle("hidden",!show);
+        if(show)section?.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+    }
+    const form=document.getElementById("serviceForm");
+    if(form&&!form.dataset.hideServicesBound){
+      form.dataset.hideServicesBound="1";
+      form.addEventListener("submit",()=>{
+        document.getElementById("dashboardServicesSection")?.classList.add("hidden");
+        document.getElementById("dashboardServices")?.classList.add("hidden");
+      },true);
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",applyCustomerDashboardAdjustments);
+  else applyCustomerDashboardAdjustments();
+  setTimeout(applyCustomerDashboardAdjustments,700);
+})();
+</script>
+
 </body></html>`);
   printWindow.document.close();
 }
