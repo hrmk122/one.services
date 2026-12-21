@@ -165,6 +165,7 @@ export default async ({ req, res, log, error }) => {
       // takes precedence over the archived deleted profile with the same email.
       const hasActiveProfile = matchedProfiles.some(row => String(row.role || '').toLowerCase() !== 'deleted_customer');
       const hasOnlyArchivedProfile = matchedProfiles.length > 0 && !hasActiveProfile;
+      if (matchedProfiles.length === 0) return json(res, 404, { ok: false, accountNotFound: true, message: 'This email is not verified.' }, headers);
       if (hasOnlyArchivedProfile) return json(res, 403, { ok: false, deletedAccount: true, message: 'This account was permanently deleted. Please register a new account to use ONE SERVICES.' }, headers);
       return json(res, 200, { ok: true, deletedAccount: false }, headers);
     }
