@@ -161,9 +161,14 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
     }));
     host.querySelectorAll('button[data-stage]').forEach(btn=>btn.addEventListener('click',async()=>{
       const rowId=btn.dataset.id,status=btn.dataset.stage;
+      let rejection_reason='';
+      if(status==='rejected'){
+        rejection_reason=String(prompt('Enter the reason for rejecting this application. This reason will be shown to the customer and sent by email:')||'').trim();
+        if(!rejection_reason){message('Rejection reason is required. Application was not rejected.','error');return;}
+      }
       if(!confirm('Update application status to '+status.toUpperCase()+'?'))return;
       btn.disabled=true;
-      try{await callAdmin({action:'update_request',rowId,status});message('Application status updated.','success');await loadRequests();}
+      try{await callAdmin({action:'update_request',rowId,status,...(status==='rejected'?{rejection_reason}:{})});message('Application status updated.','success');await loadRequests();}
       catch(e){message(e.message,'error');btn.disabled=false;}
     }));
     host.querySelectorAll('button[data-upload-final]').forEach(btn=>btn.addEventListener('click',async()=>{
