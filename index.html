@@ -2254,9 +2254,26 @@ async function renderCustomerDocuments(){
         count++;const row=document.createElement("div");row.className="customer-document-item";
         const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
         name.textContent=file.label+" · "+file.name;meta.textContent=(request.service||"Service request")+" · Customer uploaded";
-        info.append(name,meta);const button=document.createElement("button");button.type="button";button.textContent="Download";
-        button.addEventListener("click",async()=>{button.disabled=true;try{const url=storage.getFileDownload({bucketId:DOCUMENTS_BUCKET_ID,fileId:file.fileId});window.open(String(url)," _blank".trim(),"noopener");}catch(e){toast("Could not download this document. Please contact Help Desk.");}finally{button.disabled=false;}});
-        row.append(info,button);host.appendChild(row);
+        info.append(name,meta);const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+        const button=document.createElement("button");button.type="button";button.textContent="Download";
+        button.addEventListener("click",async()=>{button.disabled=true;try{const url=storage.getFileDownload({bucketId:DOCUMENTS_BUCKET_ID,fileId:file.fileId});window.open(String(url),"_blank","noopener");}catch(e){toast("Could not download this document. Please contact Help Desk.");}finally{button.disabled=false;}});
+        actions.appendChild(button);
+        if(String(request.status||"pending").toLowerCase()==="pending"){
+          const remove=document.createElement("button");remove.type="button";remove.textContent="Delete permanently";remove.className="danger";
+          remove.addEventListener("click",async()=>{
+            if(!confirm("Permanently delete this uploaded document? Admin will no longer be able to view it. Your account, application history, work progress and payment records will remain."))return;
+            remove.disabled=true;button.disabled=true;
+            try{
+              await customerPaymentApi("customer_delete_uploaded_document",request,{fileId:file.fileId});
+              toast("Uploaded document permanently deleted.");
+              await renderCustomerDocuments();await loadRequests({silent:true});
+            }catch(e){toast(e.message||"Could not delete this document.");remove.disabled=false;button.disabled=false;}
+          });
+          actions.appendChild(remove);
+        }else{
+          meta.textContent+=" · Deletion locked after Admin review/work starts";
+        }
+        row.append(info,actions);host.appendChild(row);
       });
       if(request.pdfUrl&&String(request.paymentStatus).toLowerCase()==="verified"){
         count++;const row=document.createElement("div");row.className="customer-document-item";
