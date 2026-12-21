@@ -2432,15 +2432,27 @@ async function loadRequests(options={}){
   if(!window.oneServicesCustomerRequestSection)window.oneServicesCustomerRequestSection="pending";
   const selectedSection=window.oneServicesCustomerRequestSection;
   box.hidden=false;
-  const query=(searchInput?.value||"").trim().toLowerCase();
+  const normalizeSearch=value=>String(value??"").normalize("NFKC").toLocaleLowerCase().replace(/\\s+/g," ").trim();
+  const query=normalizeSearch(searchInput?.value||"");
   const searchField=searchBy?.value||"id";
+  const statusLabels={pending:"pending",accepted:"approved",processing:"processing",completed:"completed",rejected:"rejected"};
+  const paymentLabelsForSearch={not_set:"not assigned",pending:"awaiting payment",submitted:"utr submitted verification pending",verified:"payment verified"};
   const visibleRequests=requests.filter(request=>{
     if(sectionKey(request)!==selectedSection)return false;
     if(!query)return true;
-    const value=searchField==="service"?(request.service||""):searchField==="status"?(request.status||""):(request.id||request.rowId||"");
-    return String(value).toLowerCase().includes(query);
+    let searchable="";
+    if(searchField==="service"){
+      searchable=[request.service,request.type,request.details].filter(Boolean).join(" ");
+    }else if(searchField==="status"){
+      const rawStatus=normalizeSearch(request.status||"pending");
+      const sectionStatus=sectionKey(request);
+      searchable=[rawStatus,statusLabels[rawStatus],sectionStatus,paymentLabelsForSearch[normalizeSearch(request.paymentStatus||"not_set")]].filter(Boolean).join(" ");
+    }else{
+      searchable=[request.id,request.rowId].filter(Boolean).join(" ");
+    }
+    return normalizeSearch(searchable).includes(query);
   });
-  if(!visibleRequests.length){box.textContent="No applications in this section yet.";return;}
+  if(!visibleRequests.length){box.textContent=query?"No matching applications found in this status tab.":"No applications in this section yet.";return;}
   visibleRequests.forEach(request=>{
     const item=document.createElement("article");item.className="request-item container";
     const raw=String(request.status||"pending").toLowerCase();
