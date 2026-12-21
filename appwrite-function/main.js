@@ -200,7 +200,11 @@ export default async ({ req, res, log, error }) => {
         throw new Error('Customer login is still active in Appwrite. Account deletion was not completed.');
       }
       await deleteDb.updateRow({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, rowId: authUser.$id, data: { role: 'deleted_customer' } });
-      return json(res, 200, { ok: true, loginDisabled: true, deletedDocuments: fileIds.size, retainedApplications: ownedRows.length }, headers);
+      // Permanently remove only the old Auth identity so the same email can be
+      // registered again with a fresh Auth user ID. The profile archive and all
+      // application/payment rows are intentionally retained for Admin history.
+      await users.delete({ userId: authUser.$id });
+      return json(res, 200, { ok: true, loginDisabled: true, authIdentityRemoved: true, deletedDocuments: fileIds.size, retainedApplications: ownedRows.length }, headers);
     }
 
     // Customer payment submission and final-document access are authenticated with an Appwrite user JWT.
@@ -260,10 +264,9 @@ export default async ({ req, res, log, error }) => {
       if (!userId) return json(res, 400, { ok: false, message: 'Customer ID is required.' }, headers);
       const profile = await db.getRow({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, rowId: userId });
       if (String(profile.role || '').toLowerCase() !== 'deleted_customer') return json(res, 409, { ok: false, message: 'Customer account is not marked deleted.' }, headers);
-      const restoredUser = await new Users(client).updateStatus({ userId, status: true });
-      if (restoredUser?.status !== true) throw new Error('Appwrite did not confirm that customer login was re-enabled.');
-      await db.updateRow({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, rowId: userId, data: { role: 'customer' } });
-      return json(res, 200, { ok: true, message: 'Customer account restored.' }, headers);
+      // Deleted Auth identities are intentionally not recreated by this action.
+      // Historical profile and applications remain available to Admin.
+      return json(res, 409, { ok: false, message: 'This customer Auth account was permanently removed after deletion. The customer must register again with the same email; historical applications remain available to Admin.' }, headers);
     }
 
     if (action === 'list_requests') {
