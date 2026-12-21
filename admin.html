@@ -126,13 +126,26 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
     host.querySelectorAll('button[data-export-record]').forEach(btn=>btn.addEventListener('click',()=>{
       const row=allRows.find(item=>String(item.$id||item.id||'')===btn.dataset.exportRecord);
       if(!row){message('Application record not found. Refresh and try again.','error');return;}
-      const excluded=new Set(['$permissions','$collectionId','$databaseId','$tableId']);
-      const entries=Object.entries(row).filter(([key])=>!excluded.has(key));
-      const rowsHtml=entries.map(([key,value])=>'<tr><th>'+escapeHtml(key)+'</th><td>'+escapeHtml(value===null?'—':typeof value==='object'?JSON.stringify(value):String(value))+'</td></tr>').join('');
-      const docText=String(row.details||'').split(/\\r?\\n/).filter(line=>/fileId:\\s*[A-Za-z0-9][A-Za-z0-9._-]*/.test(line)).join('\\n')||'No uploaded document details recorded.';
+      const customerName=row.full_name||row.customer_name||row.name||row.customerName||'Customer';
+      const mobile=row.mobile||row.customer_mobile||row.phone||'';
+      const email=row.email||row.customer_email||'';
+      const address=row.address||row.customer_address||'';
+      const service=row.service_name||row.service||row.serviceName||row.application_name||'';
+      const application=row.required_service||row.application_type||row.service_type||'';
+      const amount=Number(row.total_amount??row.admin_amount??((Number(row.service_charge)||0)+(Number(row.application_fee)||0))||0);
+      const created=row.$createdAt||row.created_at||row.date||'';
+      const dateTime=created?new Date(created).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Not available';
+      const details=String(row.details||'');
+      const uploaded=details.split(/\\r?\\n/).map(line=>{
+        const m=line.match(/^\\s*\\d+\\.\\s*(.*?)\\s*—\\s*(.*?)\\s*\\|\\s*fileId:/);
+        return m?m[2].trim():'';
+      }).filter(Boolean);
+      const esc=escapeHtml;
+      const logo='/assets/one-services-logo-transparent.png';
       const win=window.open('','_blank','width=900,height=700');
       if(!win){message('Allow pop-ups to create the PDF record.','error');return;}
-      win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>ONE SERVICES Application Record</title><style>body{font:13px Arial,sans-serif;color:#172033;margin:28px}h1{color:#174c7e}p{color:#526176}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #d8e0ea;padding:9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{width:28%;background:#f1f5f9}.note{background:#eef6ff;padding:12px;margin-top:18px}@media print{button{display:none}@page{size:A4;margin:14mm}}</style></head><body><h1>ONE SERVICES</h1><h2>Complete Application Record</h2><p>Generated for internal records and safety. This report contains the application data currently stored in ONE SERVICES.</p><table>'+rowsHtml+'</table><h3>Uploaded document details</h3><pre style="white-space:pre-wrap;font:12px Arial">'+escapeHtml(docText)+'</pre><div class="note">Keep this report securely. It may contain customer personal information. Generated: '+escapeHtml(new Date().toLocaleString('en-IN'))+'</div><p><button onclick="window.print()">Print / Save as PDF</button></p><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');
+      const docNames=uploaded.length?uploaded.map(name=>'<li>'+esc(name)+'</li>').join(''):'<li>None</li>';
+      win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Completed Application - '+esc(row.$id||row.id||'')+'</title><style>body{font:14px Arial,sans-serif;color:#172033;margin:30px}header{display:flex;align-items:center;gap:18px;border-bottom:2px solid #1d4770;padding-bottom:16px}header img{width:90px;height:90px;object-fit:contain}h1{font-size:22px;color:#174c7e;margin:0}h2{font-size:18px;margin:24px 0 10px;color:#174c7e}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.field{padding:10px 0;border-bottom:1px solid #e1e7ef}.field small{display:block;color:#64748b;font-size:11px;margin-bottom:4px}.field strong{overflow-wrap:anywhere}.amount{font-size:20px;color:#174c7e;font-weight:700;margin:18px 0}.docs{line-height:1.8}button{margin-top:22px;padding:11px 18px;background:#174c7e;color:white;border:0;border-radius:7px}@media print{button{display:none}@page{size:A4;margin:15mm}}</style></head><body><header><img src="'+logo+'" alt="ONE SERVICES"><div><h1>ONE SERVICES</h1><p>Completed Application Record</p></div></header><h2>Customer Details</h2><div class="grid"><div class="field"><small>Customer Name</small><strong>'+esc(customerName)+'</strong></div><div class="field"><small>Mobile</small><strong>'+esc(mobile)+'</strong></div><div class="field"><small>Email</small><strong>'+esc(email)+'</strong></div>'+(address?'<div class="field"><small>Address</small><strong>'+esc(address)+'</strong></div>':'')+'</div><h2>Application Details</h2><div class="grid"><div class="field"><small>Application / Service</small><strong>'+esc(service)+'</strong></div><div class="field"><small>Selected Application</small><strong>'+esc(application)+'</strong></div><div class="field"><small>Date &amp; Time</small><strong>'+esc(dateTime)+'</strong></div><div class="field"><small>Application ID</small><strong>'+esc(row.$id||row.id||'')+'</strong></div></div><div class="amount">Amount: ₹'+amount.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div><h2>Uploaded Document Names</h2><ul class="docs">'+docNames+'</ul><button onclick="window.print()">Print / Save as PDF</button><script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></body></html>');
       win.document.close();
     }));
     host.querySelectorAll('button[data-doc-action][data-file-id]').forEach(btn=>btn.addEventListener('click',async()=>{
