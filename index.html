@@ -2259,6 +2259,34 @@ function openPaymentAcknowledgement(request){
 #homePage #homeServices .service-options-list li{display:list-item!important;margin:2px 0;white-space:normal}
 #homePage #homeServices .service-card button{margin-top:auto;align-self:flex-start}
 </style>
+<script id="home-services-render-fallback">
+/* Ensure the public Home page always shows its service details. */
+(function(){
+  const target=document.getElementById("homeServices");
+  if(!target || target.children.length) return;
+  const services=[
+    ["🪪","PAN Card Services","Assistance with new PAN applications, corrections to existing PAN details, and PAN card reprints.",["New PAN Application","PAN Correction","PAN Reprint"]],
+    ["🗳️","Voter ID Services","Assistance with new voter registration, voter ID corrections, address updates, and application status.",["New Voter Registration","Voter ID Correction","Address Change","Voter Status Assistance"]],
+    ["📜","Caste & Income Certificates","Assistance with caste certificates, income certificates, combined certificates, and renewals where available.",["Caste Certificate","Income Certificate","Caste and Income Certificate","Certificate Renewal"]],
+    ["🏛️","Government Applications","Assistance with online applications for government jobs, police recruitment, competitive examinations, and related forms.",["Government Job Application","Police Recruitment Application","Competitive Exam Application","Other Government Application"]],
+    ["🍚","Ration Card Services","Assistance with new ration card applications, adding family members, correcting details, and checking application status.",["New Ration Card Assistance","Add Family Member","Ration Card Correction","Ration Card Status"]],
+    ["🎓","Other Application Services","Assistance with scholarship forms, student bus pass applications, and college or university applications.",["Scholarship Application","Student Bus Pass","College Application","University Application","Other Online Application"]],
+    ["🎨","Order Premium Logo","Order a custom logo, a logo with a matching letter pad, or a professional letter pad design.",["Logo","Logo With Letter Pad","Only Letter Pad"]]
+  ];
+  services.forEach(([icon,name,description,options])=>{
+    const card=document.createElement("article"); card.className="service-card";
+    const symbol=document.createElement("div"); symbol.className="service-icon"; symbol.textContent=icon;
+    const title=document.createElement("h3"); title.textContent=name;
+    const text=document.createElement("p"); text.textContent=description;
+    const heading=document.createElement("h4"); heading.className="service-details-heading"; heading.textContent="Services included:";
+    const list=document.createElement("ul"); list.className="service-options-list";
+    options.forEach(option=>{const li=document.createElement("li");li.textContent=option;list.appendChild(li);});
+    const button=document.createElement("button"); button.type="button"; button.textContent="Login to Apply";
+    button.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("login");});
+    card.append(symbol,title,text,heading,list,button); target.appendChild(card);
+  });
+})();
+</script>
 </body></html>`);
   printWindow.document.close();
 }
