@@ -930,13 +930,7 @@ Already have an account?
 }
 @media(max-width:390px){#myServiceRequestsPanel #requestHistory .request-meta{grid-template-columns:1fr!important}}
 </style>
-<section id="customerApplicationStats" class="customer-application-stats" aria-label="Application statistics">
-  <div class="customer-stat-card total"><span class="customer-stat-label">Total Applications</span><strong id="customerStatTotal">0</strong></div>
-  <div class="customer-stat-card pending"><span class="customer-stat-label">Pending</span><strong id="customerStatPending">0</strong></div>
-  <div class="customer-stat-card processing"><span class="customer-stat-label">Processing</span><strong id="customerStatProcessing">0</strong></div>
-  <div class="customer-stat-card completed"><span class="customer-stat-label">Completed</span><strong id="customerStatCompleted">0</strong></div>
-  <div class="customer-stat-card rejected"><span class="customer-stat-label">Rejected</span><strong id="customerStatRejected">0</strong></div>
-</section>
+
 
 <style id="customer-application-counts-compact">#dashboardPage #customerRequestSections .application-tab-count{display:none!important}</style>
 <style id="customer-application-stats-style">
@@ -957,7 +951,7 @@ Already have an account?
   <div class="your-applications-breadcrumb">Home / My Application</div>
   <div class="your-applications-heading-row">
     <div><div class="my-applications-title">My Application</div><div class="my-applications-subtitle">Check application status and view your submitted service details.</div></div>
-    <div class="my-application-actions"><button id="customerNewApplicationsBtn" class="btn primary" type="button">＋ New Applications</button><button id="customerDashboardRefreshBtn" class="btn secondary" type="button" onclick="window.location.reload()">↻ Refresh Page</button></div>
+    <div class="my-application-actions"><button id="customerNewApplicationsBtn" class="btn primary" type="button">＋ New Applications</button><button id="customerDashboardRefreshBtn" class="btn secondary" type="button" onclick="refreshCustomerApplications()">↻ Refresh Applications</button></div>
   </div>
 </div>
 <div class="your-applications-toolbar">
@@ -972,6 +966,14 @@ Already have an account?
 </div>
 <div id="customerRequestSectionTitle" class="customer-request-section-title">Pending Applications</div><div id="requestHistory" hidden style="margin-top:15px"></div>
 </div>
+<section id="customerApplicationStats" class="customer-application-stats" aria-label="Application statistics">
+  <div class="customer-stat-card total"><span class="customer-stat-label">Total Applications</span><strong id="customerStatTotal">0</strong></div>
+  <div class="customer-stat-card pending"><span class="customer-stat-label">Pending</span><strong id="customerStatPending">0</strong></div>
+  <div class="customer-stat-card processing"><span class="customer-stat-label">Processing</span><strong id="customerStatProcessing">0</strong></div>
+  <div class="customer-stat-card completed"><span class="customer-stat-label">Completed</span><strong id="customerStatCompleted">0</strong></div>
+  <div class="customer-stat-card rejected"><span class="customer-stat-label">Rejected</span><strong id="customerStatRejected">0</strong></div>
+</section>
+
 
 </section>
 
@@ -3057,6 +3059,24 @@ showPage("home");
         card.append(symbol,title,text); target.appendChild(card);
   });
 })();
+</script>
+
+<script id="one-services-customer-refresh-applications">
+async function refreshCustomerApplications(){
+  const button=document.getElementById("customerDashboardRefreshBtn");
+  if(!currentUser){toast("Please login to refresh applications.");return;}
+  if(button&&button.disabled)return;
+  if(button){button.disabled=true;button.textContent="Refreshing…";}
+  try{
+    await loadRequests();
+    toast("Applications refreshed successfully.");
+  }catch(error){
+    console.error("Application refresh failed:",error);
+    toast("Could not refresh applications. Please try again.");
+  }finally{
+    if(button){button.disabled=false;button.textContent="↻ Refresh Applications";}
+  }
+}
 </script>
 </body>
 </html>
