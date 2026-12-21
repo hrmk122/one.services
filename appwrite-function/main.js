@@ -1,6 +1,7 @@
 import { Client, TablesDB, Query, Storage, Tokens, Account } from 'node-appwrite';
 import { InputFile } from 'node-appwrite/file';
 import crypto from 'node:crypto';
+import nodemailer from 'nodemailer';
 import { ID } from 'node-appwrite';
 
 const ENDPOINT = process.env.APPWRITE_FUNCTION_API_ENDPOINT || 'https://fra.cloud.appwrite.io/v1';
@@ -10,8 +11,8 @@ const REQUESTS_TABLE_ID = process.env.APPWRITE_REQUESTS_TABLE_ID || 'service_req
 const PROFILES_TABLE_ID = process.env.APPWRITE_PROFILES_TABLE_ID || 'profiles';
 const HELPDESK_TABLE_ID = process.env.APPWRITE_HELPDESK_TABLE_ID || '6b26dfdd000e0b2763cd';
 const NOTIFICATION_EMAIL = process.env.HELPDESK_NOTIFICATION_EMAIL || 'oneservicessln@gmail.com';
-const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
-const EMAIL_FROM = process.env.HELPDESK_EMAIL_FROM || '';
+const GMAIL_USER = process.env.GMAIL_USER || 'oneservicessln@gmail.com';
+const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD || '';
 const DOCUMENTS_BUCKET_ID = process.env.APPWRITE_DOCUMENTS_BUCKET_ID || '6b265802001c77c6b8d9';
 const API_KEY = process.env.APPWRITE_API_KEY || '';
 const ADMIN_ID = process.env.ADMIN_ID || '';
@@ -43,8 +44,8 @@ function json(res, status, body, headers) {
 }
 
 async function sendCustomerUpdateEmail(db, row, subject, lines, log) {
-  if (!RESEND_API_KEY || !EMAIL_FROM) {
-    log?.('Customer notification email not sent: RESEND_API_KEY or HELPDESK_EMAIL_FROM is not configured.');
+  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) {
+    log?.('Customer notification email not sent: GMAIL_USER or GMAIL_APP_PASSWORD is not configured.');
     return false;
   }
   let profile = {};
@@ -60,19 +61,19 @@ async function sendCustomerUpdateEmail(db, row, subject, lines, log) {
   }
   const customerName = String(profile.full_name || row.customer_name || 'Customer');
   const serviceName = String(row.service_name || row.service || 'Service Application');
-  const reference = String(row.reference_number || row.$id || row.id || '—');
+  const reference = String(row.reference_number || row.$id || row.id || 'Application');
   const bodyText = ['Hello ' + customerName, '', 'There is an update to your ONE SERVICES application.', 'Service: ' + serviceName, 'Reference Number: ' + reference, '', ...lines, '', 'Please sign in to your ONE SERVICES Customer Dashboard to view the latest application details.', 'ONE SERVICES'].join('\n');
   try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: EMAIL_FROM, to: [to], subject, text: bodyText })
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD }
     });
-    if (!response.ok) {
-      const detail = await response.text().catch(() => '');
-      log?.('Customer notification email failed: HTTP ' + response.status + ' ' + detail.slice(0, 500));
-      return false;
-    }
+    await transporter.sendMail({
+      from: { name: 'ONE SERVICES', address: GMAIL_USER },
+      to,
+      subject,
+      text: bodyText
+    });
     return true;
   } catch (e) {
     log?.('Customer notification email error: ' + (e?.message || String(e)));
