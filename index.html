@@ -795,6 +795,7 @@ Already have an account?
 <div class="profile-detail"><span>Name</span><strong id="profileName"></strong></div>
 <div class="profile-detail"><span>Email ID</span><strong id="profileEmail"></strong></div>
 <div class="profile-detail"><span>Mobile Number</span><strong id="profileMobile"></strong></div>
+<button class="btn danger" type="button" onclick="deleteMyAccount()">Delete My Account</button>
 <button class="btn danger profile-logout" type="button" onclick="logout()">Logout</button>
 </div>
 
@@ -1617,6 +1618,22 @@ document.getElementById("dashboardNav").classList.remove("hidden");
 loadCustomerHelpDesk();
 if(window.oneServicesCustomerStatusPoll)clearInterval(window.oneServicesCustomerStatusPoll);window.oneServicesCustomerStatusPoll=setInterval(()=>{if(currentUser&&!document.getElementById('dashboardPage').classList.contains('hidden'))loadRequests({silent:true});},5000);
 
+}
+
+// CUSTOMER ACCOUNT DELETION
+async function deleteMyAccount(){
+  if(!confirm("Delete your ONE SERVICES account? Login access will be disabled. Your application history, work progress and payment records will remain available to the administrator. Your uploaded source documents will be permanently deleted."))return;
+  if(!confirm("This action cannot be undone by you. Continue?"))return;
+  try{
+    const jwtResult=await account.createJWT();
+    const response=await fetch("https://starter-function-4h5f.fra.appwrite.run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"customer_delete_account",userJwt:jwtResult.jwt})});
+    let data={};try{data=await response.json();}catch{}
+    if(!response.ok||data.ok===false)throw new Error(data.message||"Account deletion failed.");
+    clearCustomerSessionMarker();try{await account.deleteSession({sessionId:"current"});}catch(_){}
+    currentUser=null;if(window.oneServicesCustomerStatusPoll){clearInterval(window.oneServicesCustomerStatusPoll);window.oneServicesCustomerStatusPoll=null;}
+    document.getElementById("loginNav").classList.remove("hidden");document.getElementById("dashboardNav").classList.add("hidden");
+    toast("Account deleted. Application and payment history is retained for administration.");showPage("home");
+  }catch(err){console.error("Account deletion error:",err);toast(err.message||"Could not delete account. Contact support.");}
 }
 
 // LOGOUT
