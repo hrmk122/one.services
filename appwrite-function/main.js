@@ -62,7 +62,7 @@ async function sendCustomerUpdateEmail(db, row, subject, lines, log) {
   const customerName = String(profile.full_name || row.customer_name || 'Customer');
   const serviceName = String(row.service_name || row.service || 'Service Application');
   const reference = String(row.reference_number || row.$id || row.id || 'Application');
-  const bodyText = ['Hello ' + customerName, '', 'There is an update to your ONE SERVICES application.', 'Service: ' + serviceName, 'Reference Number: ' + reference, '', ...lines, '', 'Please sign in to your ONE SERVICES Customer Dashboard to view the latest application details.', 'ONE SERVICES'].join('\n');
+  const bodyText = ['Hello ' + customerName, '', 'There is an update to your ONE SERVICES application.', 'Service: ' + serviceName, 'Reference Number: ' + reference, '', ...lines, '', 'Please sign in to your ONE SERVICES Customer Dashboard to view the latest application details.', '', 'This is an automated notification from ONE SERVICES. Please do not reply to this email. For assistance, contact oneservicessln@gmail.com.', '', 'ONE SERVICES'].join('\n');
   try {
     const transporter = nodemailer.createTransport({
       service: 'gmail',
