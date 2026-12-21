@@ -132,7 +132,7 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
       const address=row.address||row.customer_address||'';
       const service=row.service_name||row.service||row.serviceName||row.application_name||'';
       const application=row.required_service||row.application_type||row.service_type||'';
-      const amount=Number(row.total_amount??row.admin_amount??((Number(row.service_charge)||0)+(Number(row.application_fee)||0))||0);
+      const amount=Number(row.total_amount ?? row.admin_amount ?? ((Number(row.service_charge)||0)+(Number(row.application_fee)||0)));
       const created=row.$createdAt||row.created_at||row.date||'';
       const dateTime=created?new Date(created).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Not available';
       const details=String(row.details||'');
