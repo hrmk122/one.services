@@ -919,16 +919,27 @@ Already have an account?
 @media(max-width:390px){#myServiceRequestsPanel #requestHistory .request-meta{grid-template-columns:1fr!important}}
 </style>
 <div class="panel section" id="myServiceRequestsPanel">
-<div class="my-applications-heading" id="requestHistoryToggle" aria-label="My applications and status">
-  <div class="my-applications-title">MY APPLICATIONS</div>
-  <div class="my-applications-subtitle">TRACK AND MANAGE YOUR SERVICE REQUESTS</div>
-  <button id="customerRequestRefreshBtn" class="btn secondary" type="button" style="margin-left:auto;white-space:nowrap">↻ Refresh</button>
+<div class="my-applications-heading" id="requestHistoryToggle" aria-label="Your application and status">
+  <div class="your-applications-breadcrumb">Home / Your Application</div>
+  <div class="your-applications-heading-row">
+    <div><div class="my-applications-title">Your Application</div><div class="my-applications-subtitle">Check application status and view your submitted service details.</div></div>
+    <button id="customerRequestRefreshBtn" class="btn secondary" type="button">↻ Refresh</button>
+  </div>
 </div>
-<div id="customerRequestSections" class="customer-request-sections" aria-label="Application sections">
-  <button type="button" data-request-section="submitted"><span class="application-tab-label">Submitted</span><span class="application-tab-count" data-section-count="submitted">0</span></button>
-  <button type="button" data-request-section="payment"><span class="application-tab-label">Payment Verify</span><span class="application-tab-count" data-section-count="payment">0</span></button>
-  <button type="button" data-request-section="processing"><span class="application-tab-label">Processing</span><span class="application-tab-count" data-section-count="processing">0</span></button>
-  <button type="button" data-request-section="completed"><span class="application-tab-label">Completed</span><span class="application-tab-count" data-section-count="completed">0</span></button>
+<div class="your-applications-toolbar">
+  <div id="customerRequestSections" class="customer-request-sections" aria-label="Application status filters">
+    <button type="button" data-request-section="pending"><span class="application-tab-dot"></span><span class="application-tab-label">Pending</span><span class="application-tab-count" data-section-count="pending">0</span></button>
+    <button type="button" data-request-section="verification"><span class="application-tab-dot"></span><span class="application-tab-label">Verification</span><span class="application-tab-count" data-section-count="verification">0</span></button>
+    <button type="button" data-request-section="approved"><span class="application-tab-dot"></span><span class="application-tab-label">Approved</span><span class="application-tab-count" data-section-count="approved">0</span></button>
+    <button type="button" data-request-section="processing"><span class="application-tab-dot"></span><span class="application-tab-label">Processing</span><span class="application-tab-count" data-section-count="processing">0</span></button>
+    <button type="button" data-request-section="completed"><span class="application-tab-dot"></span><span class="application-tab-label">Completed</span><span class="application-tab-count" data-section-count="completed">0</span></button>
+    <button type="button" data-request-section="rejected"><span class="application-tab-dot"></span><span class="application-tab-label">Rejected</span><span class="application-tab-count" data-section-count="rejected">0</span></button>
+  </div>
+  <div class="your-applications-search">
+    <select id="customerApplicationSearchBy" aria-label="Search by"><option value="id">Application ID</option><option value="service">Service</option><option value="status">Status</option></select>
+    <input id="customerApplicationSearch" type="search" placeholder="Search..." aria-label="Search applications">
+    <span aria-hidden="true">⌕</span>
+  </div>
 </div>
 <div id="requestHistory" hidden style="margin-top:15px"></div>
 </div>
@@ -2161,6 +2172,37 @@ function openPaymentAcknowledgement(request){
 
 
 
+
+<style id="one-services-your-application-reference">
+/* Reference-inspired application status page; scoped only to Your Application */
+#dashboardPage #myServiceRequestsPanel{padding:0!important;overflow:hidden!important;border:1px solid #dce4ec!important;border-radius:13px!important;background:#fff!important;box-shadow:0 4px 16px rgba(24,48,72,.05)!important}
+#dashboardPage #myServiceRequestsPanel .my-applications-heading{padding:18px 22px 12px!important;background:#f4f7fa!important;border-bottom:1px solid #e5ebf0!important}
+#dashboardPage #myServiceRequestsPanel .your-applications-breadcrumb{font-size:13px;color:#77818c;margin-bottom:5px}
+#dashboardPage #myServiceRequestsPanel .your-applications-heading-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#dashboardPage #myServiceRequestsPanel .my-applications-title{font-size:27px!important;letter-spacing:-.45px!important;color:#202b38!important;text-transform:none!important}
+#dashboardPage #myServiceRequestsPanel .my-applications-subtitle{font-size:13px!important;letter-spacing:0!important;color:#707b87!important;font-weight:400!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestRefreshBtn{margin:0!important;white-space:nowrap;border:1px solid #d8e0e8!important;background:#fff!important;color:#273746!important}
+#dashboardPage #myServiceRequestsPanel .your-applications-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 18px;background:#fff;border-bottom:1px solid #e4e9ee}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections{display:flex!important;flex:1 1 auto!important;flex-wrap:nowrap!important;gap:3px!important;padding:0!important;margin:0!important;overflow-x:auto!important;background:#f0f3f6!important;border-radius:10px!important;scrollbar-width:thin}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button{display:inline-flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:45px!important;padding:9px 13px!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;color:#65717d!important;font:600 13px Arial, sans-serif!important;box-shadow:none!important;transform:none!important;white-space:nowrap!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:before,#dashboardPage #myServiceRequestsPanel #customerRequestSections button:after{display:none!important;content:none!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button.active{background:#fff!important;border-color:#e3e8ed!important;color:#263442!important;box-shadow:0 2px 7px rgba(25,45,65,.08)!important}
+#dashboardPage #myServiceRequestsPanel .application-tab-dot{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#d38a27}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="verification"] .application-tab-dot{background:#1596a8}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="approved"] .application-tab-dot{background:#209b58}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="processing"] .application-tab-dot{background:#e88b27}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="completed"] .application-tab-dot{background:#26945a}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="rejected"] .application-tab-dot{background:#d9363e}
+#dashboardPage #myServiceRequestsPanel .application-tab-count{min-width:19px!important;width:auto!important;height:19px!important;padding:0 5px!important;border:0!important;border-radius:10px!important;background:#e9edf1!important;color:#44515e!important;font-size:11px!important;font-weight:800!important;box-shadow:none!important}
+#dashboardPage #myServiceRequestsPanel .your-applications-search{display:flex;align-items:center;gap:7px;flex:0 0 360px;max-width:42%}
+#dashboardPage #myServiceRequestsPanel .your-applications-search select{width:112px;min-width:112px;padding:10px 8px;border:1px solid #d6dee6;border-radius:8px;color:#34404c;font-size:13px}
+#dashboardPage #myServiceRequestsPanel .your-applications-search input{min-width:0;padding:10px 12px;border:1px solid #d6dee6;border-radius:8px;font-size:13px}
+#dashboardPage #myServiceRequestsPanel .your-applications-search>span{display:none}
+#dashboardPage #myServiceRequestsPanel #requestHistory{margin:0!important;padding:0 18px 16px!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-item{border-radius:8px!important}
+@media(max-width:900px){#dashboardPage #myServiceRequestsPanel .your-applications-toolbar{align-items:stretch;flex-direction:column}#dashboardPage #myServiceRequestsPanel .your-applications-search{flex:1 1 auto;max-width:none;width:100%}}
+@media(max-width:600px){#dashboardPage #myServiceRequestsPanel .my-applications-heading{padding:15px!important}#dashboardPage #myServiceRequestsPanel .my-applications-title{font-size:23px!important}#dashboardPage #myServiceRequestsPanel .your-applications-heading-row{align-items:flex-start}#dashboardPage #myServiceRequestsPanel .your-applications-search select{width:105px;min-width:105px}#dashboardPage #myServiceRequestsPanel #requestHistory{padding:0 10px 12px!important}}
+</style>
 </body></html>`);
   printWindow.document.close();
 }
@@ -2298,13 +2340,15 @@ async function loadRequests(options={}){
   const sectionKey=request=>{
     const status=String(request.status||"pending").toLowerCase();
     const payment=String(request.paymentStatus||"not_set").toLowerCase();
-    if(status==="pending")return "submitted";
-    if(status==="accepted")return "payment";
-    if(status==="rejected"||status==="processing")return "processing";
+    if(status==="pending")return "pending";
+    if(status==="accepted"&&payment==="submitted")return "verification";
+    if(status==="accepted")return "approved";
+    if(status==="processing")return "processing";
     if(status==="completed")return "completed";
-    return "submitted";
+    if(status==="rejected")return "rejected";
+    return "pending";
   };
-  const sectionDefs=[["submitted","Submitted"],["payment","Payment Verify"],["processing","Processing"],["completed","Completed"]];
+  const sectionDefs=[["pending","Pending"],["verification","Verification"],["approved","Approved"],["processing","Processing"],["completed","Completed"],["rejected","Rejected"]];
   sectionBar.hidden=false;
   sectionDefs.forEach(([key])=>{
     const count=sectionBar.querySelector('[data-section-count="'+key+'"]');
@@ -2321,13 +2365,28 @@ async function loadRequests(options={}){
       });
     }
   });
+  const searchInput=document.getElementById("customerApplicationSearch");
+  const searchBy=document.getElementById("customerApplicationSearchBy");
+  const applyApplicationSearch=()=>{
+    if(!searchInput||searchInput.dataset.bound)return;
+    searchInput.dataset.bound="1";
+    searchInput.addEventListener("input",()=>loadRequests({silent:false}));
+    if(searchBy)searchBy.addEventListener("change",()=>loadRequests({silent:false}));
+  };
+  applyApplicationSearch();
   box.innerHTML="";
   if(!requests.length){box.textContent="No applications yet. Your submitted applications will appear here.";return;}
-  if(!window.oneServicesCustomerRequestSection)window.oneServicesCustomerRequestSection="submitted";
+  if(!window.oneServicesCustomerRequestSection)window.oneServicesCustomerRequestSection="pending";
   const selectedSection=window.oneServicesCustomerRequestSection;
   box.hidden=false;
-
-  const visibleRequests=requests.filter(request=>sectionKey(request)===selectedSection);
+  const query=(searchInput?.value||"").trim().toLowerCase();
+  const searchField=searchBy?.value||"id";
+  const visibleRequests=requests.filter(request=>{
+    if(sectionKey(request)!==selectedSection)return false;
+    if(!query)return true;
+    const value=searchField==="service"?(request.service||""):searchField==="status"?(request.status||""):(request.id||request.rowId||"");
+    return String(value).toLowerCase().includes(query);
+  });
   if(!visibleRequests.length){box.textContent="No applications in this section yet.";return;}
   visibleRequests.forEach(request=>{
     const item=document.createElement("article");item.className="request-item container";
