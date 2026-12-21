@@ -1689,7 +1689,10 @@ async function logout(){
 async function sendRecoveryOtp(){
   const email=document.getElementById("recoveryEmail").value.trim().toLowerCase();
   if(!email){toast("Enter your registered email address.");return;}
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){toast("This email is not verified.");return;}
   try{
+    // Confirm the email belongs to an active registered customer before Appwrite sends a reset OTP.
+    if(!await checkDeletedCustomerEmail(email)){toast("This account was permanently deleted. Please contact ONE SERVICES Admin.");return;}
     const token=await account.createRecoveryOTP({email});
     recoveryUserId=token.userId;
     document.getElementById("recoveryOtpSection").classList.remove("hidden");
