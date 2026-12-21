@@ -42,6 +42,44 @@ function json(res, status, body, headers) {
   return res.json(body, status, headers);
 }
 
+async function sendCustomerUpdateEmail(db, row, subject, lines, log) {
+  if (!RESEND_API_KEY || !EMAIL_FROM) {
+    log?.('Customer notification email not sent: RESEND_API_KEY or HELPDESK_EMAIL_FROM is not configured.');
+    return false;
+  }
+  let profile = {};
+  try {
+    if (row.customer_id) profile = await db.getRow({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, rowId: String(row.customer_id) });
+  } catch (e) {
+    log?.('Could not load customer profile for email: ' + (e?.message || String(e)));
+  }
+  const to = String(profile.email || row.customer_email || '').trim();
+  if (!to) {
+    log?.('Customer notification email not sent: customer email address is missing.');
+    return false;
+  }
+  const customerName = String(profile.full_name || row.customer_name || 'Customer');
+  const serviceName = String(row.service_name || row.service || 'Service Application');
+  const reference = String(row.reference_number || row.$id || row.id || '—');
+  const bodyText = ['Hello ' + customerName, '', 'There is an update to your ONE SERVICES application.', 'Service: ' + serviceName, 'Reference Number: ' + reference, '', ...lines, '', 'Please sign in to your ONE SERVICES Customer Dashboard to view the latest application details.', 'ONE SERVICES'].join('\n');
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + RESEND_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: EMAIL_FROM, to: [to], subject, text: bodyText })
+    });
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      log?.('Customer notification email failed: HTTP ' + response.status + ' ' + detail.slice(0, 500));
+      return false;
+    }
+    return true;
+  } catch (e) {
+    log?.('Customer notification email error: ' + (e?.message || String(e)));
+    return false;
+  }
+}
+
 function safeEqual(a, b) {
   const aa = Buffer.from(String(a));
   const bb = Buffer.from(String(b));
@@ -202,8 +240,9 @@ export default async ({ req, res, log, error }) => {
       const bytes = Buffer.from(encoded, 'base64');
       if (bytes.length < 5 || bytes.subarray(0,5).toString() !== '%PDF-') return json(res, 400, { ok: false, message: 'The selected file is not a valid PDF.' }, headers);
       const uploaded = await storage.createFile({ bucketId: DOCUMENTS_BUCKET_ID, fileId: ID.unique(), file: InputFile.fromBuffer(bytes, fileName) });
-      await db.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId, data: { pdf_url: uploaded.$id, status: 'completed' } });
-      return json(res, 200, { ok: true, fileId: uploaded.$id, status: 'completed' }, headers);
+      const completedRow = await db.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId, data: { pdf_url: uploaded.$id, status: 'completed' } });
+      const emailNotified = await sendCustomerUpdateEmail(db, { ...row, ...completedRow }, 'ONE SERVICES: Application completed', ['Status: Completed', 'Your final application PDF is now available in your Customer Dashboard.'], log);
+      return json(res, 200, { ok: true, fileId: uploaded.$id, status: 'completed', emailNotified }, headers);
     }
 
     if (action === 'create_document_download') {
@@ -245,9 +284,10 @@ export default async ({ req, res, log, error }) => {
       const rowId = String(body.rowId || '').trim();
       const status = String(body.status || '').trim().toLowerCase();
       if (!rowId) return json(res, 400, { ok: false, message: 'rowId is required.' }, headers);
-      if (!['accepted', 'rejected', 'pending', 'processing', 'completed'].includes(status)) {
-        return json(res, 400, { ok: false, message: 'Invalid status.' }, headers);
-      }
+      if (!['accepted', 'rejected', 'pending', 'processing', 'completed'].includes(status)) return json(res, 400, { ok: false, message: 'Invalid status.' }, headers);
+      const existing = await db.getRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId });
+      const rejectionReason = String(body.rejection_reason || '').trim().slice(0, 2000);
+      if (status === 'rejected' && !rejectionReason) return json(res, 400, { ok: false, message: 'A rejection reason is required.' }, headers);
 
       const data = { status };
       const hasServiceCharge = body.service_charge !== undefined && body.service_charge !== null && body.service_charge !== '';
@@ -260,32 +300,53 @@ export default async ({ req, res, log, error }) => {
           data[field] = amount;
         }
       }
-      if (hasServiceCharge && hasApplicationFee && hasTotalAmount &&
-          Math.abs(Number(body.total_amount) - (Number(body.service_charge) + Number(body.application_fee))) > 0.01) {
+      if (hasServiceCharge && hasApplicationFee && hasTotalAmount && Math.abs(Number(body.total_amount) - (Number(body.service_charge) + Number(body.application_fee))) > 0.01) {
         return json(res, 400, { ok: false, message: 'Total amount must equal service charge plus application fee.' }, headers);
       }
       if (body.payment_status !== undefined) {
         const paymentStatus = String(body.payment_status).trim().toLowerCase();
         if (!['pending', 'submitted', 'verified'].includes(paymentStatus)) return json(res, 400, { ok: false, message: 'Invalid payment status.' }, headers);
         if (paymentStatus === 'verified') {
-          const existing = await db.getRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId });
           const utr = String(existing.transaction_id || '').trim();
           if (!utr) return json(res, 400, { ok: false, message: 'Cannot verify payment: customer UTR has not been submitted.' }, headers);
           data.utr_verified = true;
-        } else {
-          data.utr_verified = false;
-        }
+        } else data.utr_verified = false;
         data.payment_status = paymentStatus;
       }
-      if (body.admin_note !== undefined) data.admin_note = String(body.admin_note).slice(0, 2000);
+      if (status === 'rejected') data.admin_note = rejectionReason;
+      else if (body.admin_note !== undefined) data.admin_note = String(body.admin_note).slice(0, 2000);
 
-      const row = await db.updateRow({
-        databaseId: DATABASE_ID,
-        tableId: REQUESTS_TABLE_ID,
-        rowId,
-        data
-      });
-      return json(res, 200, { ok: true, row }, headers);
+      const row = await db.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId, data });
+      const emailLines = [];
+      const oldStatus = String(existing.status || 'pending').toLowerCase();
+      const newStatus = String(row.status || status).toLowerCase();
+      if (oldStatus !== newStatus) {
+        const labels = { pending: 'Pending', accepted: 'Accepted', rejected: 'Rejected', processing: 'Processing', completed: 'Completed' };
+        emailLines.push('Application Status: ' + (labels[oldStatus] || oldStatus) + ' → ' + (labels[newStatus] || newStatus));
+        if (newStatus === 'rejected') emailLines.push('Reason for Rejection: ' + rejectionReason);
+      }
+      const oldPayment = String(existing.payment_status || 'pending').toLowerCase();
+      const newPayment = String(row.payment_status || oldPayment).toLowerCase();
+      if (oldPayment !== newPayment) {
+        const paymentLabels = { pending: 'Awaiting payment', submitted: 'Payment submitted; verification pending', verified: 'Payment verified' };
+        emailLines.push('Payment Status: ' + (paymentLabels[oldPayment] || oldPayment) + ' → ' + (paymentLabels[newPayment] || newPayment));
+      }
+      const oldTotal = Number(existing.total_amount ?? existing.admin_amount ?? 0);
+      const newTotal = Number(row.total_amount ?? row.admin_amount ?? 0);
+      const amountChanged = (hasServiceCharge || hasApplicationFee || hasTotalAmount) &&
+        (Number(existing.service_charge || 0) !== Number(row.service_charge || 0) ||
+         Number(existing.application_fee || 0) !== Number(row.application_fee || 0) || oldTotal !== newTotal);
+      if (amountChanged) {
+        emailLines.push('Service Charge: ₹' + Number(row.service_charge || 0).toFixed(2));
+        emailLines.push('Application Fee: ₹' + Number(row.application_fee || 0).toFixed(2));
+        emailLines.push('Total Amount: ₹' + newTotal.toFixed(2));
+      }
+      let emailNotified = false;
+      if (emailLines.length) {
+        const subject = newStatus === 'rejected' && oldStatus !== 'rejected' ? 'ONE SERVICES: Application rejected' : 'ONE SERVICES: Application update';
+        emailNotified = await sendCustomerUpdateEmail(db, { ...existing, ...row }, subject, emailLines, log);
+      }
+      return json(res, 200, { ok: true, row, emailNotified, emailAttempted: emailLines.length > 0 }, headers);
     }
 
     return json(res, 400, { ok: false, message: 'Unknown action.' }, headers);
