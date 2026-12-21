@@ -789,9 +789,9 @@ Already have an account?
 
 <div class="panel section" id="customerHelpDesk"><div id="helpDeskChat" class="hidden" style="margin-top:0;border:1px solid #d7e3dc;border-radius:16px;overflow:hidden;background:#efeae2"><div style="display:flex;align-items:center;gap:11px;padding:13px 15px;background:#075e54;color:white"><div style="font-size:25px">🤖</div><div style="flex:1"><strong style="display:block">ONE SERVICES Help Desk</strong><small>Customer Support · Live chat</small></div><button id="closeCustomerHelpDesk" type="button" aria-label="Close Help Desk" style="border:0;background:transparent;color:white;font-size:25px;padding:2px 8px;cursor:pointer">✕</button></div><div id="customerHelpDeskMessages" aria-live="polite" style="height:340px;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px;background-color:#efeae2;background-image:radial-gradient(#d8d2c8 0.6px,transparent 0.6px);background-size:12px 12px"></div><form id="customerHelpDeskForm" style="display:flex;align-items:end;gap:8px;padding:10px;background:#f7f7f7"><input id="helpDeskSubject" type="hidden" value="Help Desk Support"><textarea id="helpDeskMessage" rows="1" maxlength="5000" required placeholder="Type a message..." style="flex:1;resize:vertical;min-height:44px;max-height:110px;margin:0;border-radius:22px;padding:12px 15px"></textarea><button class="btn primary" type="submit" style="min-width:76px;border-radius:22px">➤ Send</button></form><p id="helpDeskStatus" class="muted" role="status" style="margin:0;padding:0 14px 9px;background:#f7f7f7"></p></div></div>
 
-<div class="section-title">
-<h2>What Services Can We Provide?</h2>
-<p>Select a service to submit your request.</p>
+<div class="section-title" id="dashboardServicesSection">
+<h2>New Applications</h2>
+<p>Select any service below to start a new application.</p>
 </div>
 <div class="service-grid" id="dashboardServices" aria-label="Available customer services"></div>
 
@@ -920,10 +920,10 @@ Already have an account?
 </style>
 <div class="panel section" id="myServiceRequestsPanel">
 <div class="my-applications-heading" id="requestHistoryToggle" aria-label="Your application and status">
-  <div class="your-applications-breadcrumb">Home / Your Application</div>
+  <div class="your-applications-breadcrumb">Home / My Application</div>
   <div class="your-applications-heading-row">
-    <div><div class="my-applications-title">Your Application</div><div class="my-applications-subtitle">Check application status and view your submitted service details.</div></div>
-    <button id="customerRequestRefreshBtn" class="btn secondary" type="button">↻ Refresh</button>
+    <div><div class="my-applications-title">My Application</div><div class="my-applications-subtitle">Check application status and view your submitted service details.</div></div>
+    <div class="my-application-actions"><button id="customerNewApplicationsBtn" class="btn primary" type="button">＋ New Applications</button><button id="customerRequestRefreshBtn" class="btn secondary" type="button">↻ Refresh</button></div>
   </div>
 </div>
 <div class="your-applications-toolbar">
@@ -941,7 +941,7 @@ Already have an account?
     <span aria-hidden="true">⌕</span>
   </div>
 </div>
-<div id="requestHistory" hidden style="margin-top:15px"></div>
+<div id="customerRequestSectionTitle" class="customer-request-section-title">Pending Applications</div><div id="requestHistory" hidden style="margin-top:15px"></div>
 </div>
 
 </section>
@@ -1349,6 +1349,18 @@ loadRequests();
 }
 
 // SERVICE DISPLAY
+
+
+function bindCustomerApplicationActions(){
+  const newButton=document.getElementById("customerNewApplicationsBtn");
+  if(newButton&&!newButton.dataset.bound){
+    newButton.dataset.bound="1";
+    newButton.addEventListener("click",()=>{
+      const section=document.getElementById("dashboardServicesSection");
+      if(section){section.scrollIntoView({behavior:"smooth",block:"start"});}
+    });
+  }
+}
 
 function makeServiceCard(service,mode){
 
@@ -2176,6 +2188,10 @@ function openPaymentAcknowledgement(request){
 <style id="one-services-your-application-reference">
 /* Reference-inspired application status page; scoped only to Your Application */
 #dashboardPage #myServiceRequestsPanel{padding:0!important;overflow:hidden!important;border:1px solid #dce4ec!important;border-radius:13px!important;background:#fff!important;box-shadow:0 4px 16px rgba(24,48,72,.05)!important}
+#dashboardPage #myServiceRequestsPanel .my-application-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dashboardPage #myServiceRequestsPanel .my-application-actions button{margin:0!important;white-space:nowrap}
+#dashboardPage #myServiceRequestsPanel .customer-request-section-title{padding:14px 18px 0;color:#243b53;font-size:17px;font-weight:700}
+@media(max-width:600px){#dashboardPage #myServiceRequestsPanel .my-application-actions{width:100%}#dashboardPage #myServiceRequestsPanel .my-application-actions button{flex:1 1 auto}}
 #dashboardPage #myServiceRequestsPanel .my-applications-heading{padding:18px 22px 12px!important;background:#f4f7fa!important;border-bottom:1px solid #e5ebf0!important}
 #dashboardPage #myServiceRequestsPanel .your-applications-breadcrumb{font-size:13px;color:#77818c;margin-bottom:5px}
 #dashboardPage #myServiceRequestsPanel .your-applications-heading-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -2323,6 +2339,7 @@ function saveHiddenCompletedRequestIds(ids){
 }
 
 async function loadRequests(options={}){
+  bindCustomerApplicationActions();
   if(!currentUser)return;
   const refreshButton=document.getElementById("customerRequestRefreshBtn");
   if(refreshButton&&!refreshButton.dataset.bound){refreshButton.dataset.bound="1";refreshButton.addEventListener("click",async()=>{if(refreshButton.disabled)return;const old=refreshButton.textContent;refreshButton.disabled=true;refreshButton.textContent="Refreshing…";try{await loadRequests();toast("Applications refreshed.");}catch(e){toast("Could not refresh applications.");}finally{refreshButton.disabled=false;refreshButton.textContent=old;}});}
@@ -2349,6 +2366,9 @@ async function loadRequests(options={}){
     return "pending";
   };
   const sectionDefs=[["pending","Pending"],["verification","Verification"],["approved","Approved"],["processing","Processing"],["completed","Completed"],["rejected","Rejected"]];
+  const sectionTitle=document.getElementById("customerRequestSectionTitle");
+  const sectionNames={pending:"Pending",verification:"Verification",approved:"Approved",processing:"Processing",completed:"Completed",rejected:"Rejected"};
+  if(sectionTitle)sectionTitle.textContent=(sectionNames[window.oneServicesCustomerRequestSection||"pending"]||"Pending")+" Applications";
   sectionBar.hidden=false;
   sectionDefs.forEach(([key])=>{
     const count=sectionBar.querySelector('[data-section-count="'+key+'"]');
@@ -2361,6 +2381,8 @@ async function loadRequests(options={}){
       button.dataset.bound="1";
       button.addEventListener("click",()=>{
         window.oneServicesCustomerRequestSection=button.dataset.requestSection;
+        const title=document.getElementById("customerRequestSectionTitle");
+        if(title)title.textContent=({pending:"Pending",verification:"Verification",approved:"Approved",processing:"Processing",completed:"Completed",rejected:"Rejected"}[button.dataset.requestSection]||"Pending")+" Applications";
         loadRequests();
       });
     }
