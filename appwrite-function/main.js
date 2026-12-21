@@ -22,20 +22,20 @@ const ALLOWED_ORIGINS = new Set([
   'https://one-servicessln.vercel.app',
   'https://oneservicessln.vercel.app',
   'https://oneservicessln-git-backup-before-admin-dashboard-mk-245e.vercel.app',
-  'https://oneservices-1aix2beaf-mk-245e.vercel.app'
+  'https://oneservices-1aix2beaf-mk-245e.vercel.app',
+  'https://oneservices-jmx5pe2l8-mk-245e.vercel.app'
 ]);
 
 function corsHeaders(origin = '') {
-  const allowedOrigin = ALLOWED_ORIGINS.has(origin)
-    ? origin
-    : 'https://oneservicessln.vercel.app';
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
+  const headers = {
+    'Vary': 'Origin',
     'Vary': 'Origin',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Session, X-Appwrite-User-JWT',
     'Access-Control-Max-Age': '86400'
   };
+  if (ALLOWED_ORIGINS.has(origin)) headers['Access-Control-Allow-Origin'] = origin;
+  return headers;
 }
 
 function json(res, status, body, headers) {
