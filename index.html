@@ -1370,7 +1370,7 @@ async function getRequests(){
       totalAmount!==null && Number(totalAmount)>0 &&
       Math.abs(Number(totalAmount)-(Number(serviceCharge)+Number(applicationFee)))<0.01;
     const paymentStatus=["pending","submitted","verified"].includes(storedPayment) ? storedPayment : (storedPayment==="unpaid" ? "pending" : (paymentMatch?paymentMatch[1].toLowerCase():(amountAssigned?"pending":"not_set")));
-    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",adminNote:row.admin_note||"",amount:amountAssigned?totalAmount:null,serviceCharge:amountAssigned?serviceCharge:null,applicationFee:amountAssigned?applicationFee:null,paymentStatus,pdfUrl:row.pdf_url||"",transactionId:row.transaction_id||"",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
+    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",adminNote:String(row.admin_note||row.rejection_reason||row.rejectionReason||"").trim(),amount:amountAssigned?totalAmount:null,serviceCharge:amountAssigned?serviceCharge:null,applicationFee:amountAssigned?applicationFee:null,paymentStatus,pdfUrl:row.pdf_url||"",transactionId:row.transaction_id||"",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
   });
 }
 
@@ -2258,7 +2258,7 @@ async function renderCustomerDocuments(){
         const button=document.createElement("button");button.type="button";button.textContent="Download";
         button.addEventListener("click",async()=>{button.disabled=true;try{const url=storage.getFileDownload({bucketId:DOCUMENTS_BUCKET_ID,fileId:file.fileId});window.open(String(url),"_blank","noopener");}catch(e){toast("Could not download this document. Please contact Help Desk.");}finally{button.disabled=false;}});
         actions.appendChild(button);
-        if(String(request.status||"pending").toLowerCase()==="pending"){
+        if(["completed","rejected"].includes(String(request.status||"").toLowerCase())){
           const remove=document.createElement("button");remove.type="button";remove.textContent="Delete permanently";remove.className="danger";
           remove.addEventListener("click",async()=>{
             if(!confirm("Permanently delete this uploaded document? Admin will no longer be able to view it. Your account, application history, work progress and payment records will remain."))return;
@@ -2385,7 +2385,7 @@ async function loadRequests(options={}){
     const progressTitle=document.createElement("h4");progressTitle.className="request-section-heading";progressTitle.textContent="① APPLICATION PROGRESS";
     const progress=document.createElement("div");progress.className="request-progress";
     const stages=["Submitted","Payment Verify","Processing","Completed"];const stageIndex=({pending:0,accepted:1,processing:2,completed:3})[raw];
-    if(raw==="rejected"){const msg=document.createElement("p");msg.textContent="Application rejected.";msg.style.color="#a52d2d";const reason=document.createElement("p");reason.textContent=request.adminNote?"Reason: "+request.adminNote:"Please contact ONE SERVICES for assistance.";reason.style.cssText="color:#7f1d1d;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px;white-space:pre-wrap";progressSection.append(progressTitle,msg,reason);}
+    if(raw==="rejected"){const msg=document.createElement("p");msg.textContent="Application rejected.";msg.style.cssText="color:#a52d2d;font-weight:700";const reasonTitle=document.createElement("strong");reasonTitle.textContent="REASON FOR REJECTION";reasonTitle.style.cssText="display:block;color:#7f1d1d;margin-bottom:5px";const reason=document.createElement("p");reason.textContent=String(request.adminNote||"").trim()||"The rejection reason has not been provided. Please contact ONE SERVICES Help Desk.";reason.style.cssText="color:#7f1d1d;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;margin:6px 0 0;white-space:pre-wrap;line-height:1.5";const reasonBox=document.createElement("div");reasonBox.append(reasonTitle,reason);progressSection.append(progressTitle,msg,reasonBox);}
     else{stages.forEach((label,index)=>{const step=document.createElement("div");step.className="request-step";if(stageIndex!==undefined&&(raw==="completed"||index<stageIndex))step.classList.add("done");if(stageIndex===index&&raw!=="completed")step.classList.add("current");const dot=document.createElement("span");dot.className="dot";dot.textContent=stageIndex!==undefined&&(raw==="completed"||index<stageIndex)?"✓":String(index+1);const caption=document.createElement("span");caption.textContent=label;step.append(dot,caption);progress.appendChild(step);});progressSection.append(progressTitle,progress);}
     item.appendChild(progressSection);
     const infoSection=document.createElement("section");infoSection.className="request-section";const infoTitle=document.createElement("h4");infoTitle.className="request-section-heading";infoTitle.textContent="② REQUEST INFORMATION";infoSection.appendChild(infoTitle);
