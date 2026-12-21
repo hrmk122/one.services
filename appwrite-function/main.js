@@ -259,6 +259,46 @@ export default async ({ req, res, log, error }) => {
     const tokens = new Tokens(client);
 
     if(action==='admin_mark_helpdesk_seen'){const result=await db.listRows({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,queries:[Query.equal('sender_type','customer'),Query.limit(200)]});let marked=0;for(const row of (result.rows||[])){if(row.admin_seen!==true){await db.updateRow({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,rowId:row.$id,data:{admin_seen:true}});marked++;}}return json(res,200,{ok:true,marked},headers);}if(action==='admin_list_helpdesk'){const result=await db.listRows({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,queries:[Query.orderDesc('$createdAt'),Query.limit(200)]});const cutoff=Date.now()-24*60*60*1000;const fresh=[];for(const row of (result.rows||[])){if(Date.parse(row.$createdAt||0)<cutoff){try{await db.deleteRow({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,rowId:row.$id});}catch(e){log?.('Help Desk expiry cleanup: '+(e?.message||String(e)));}}else fresh.push(row);}return json(res,200,{ok:true,rows:fresh},headers);}if(action==='admin_reply_helpdesk'){const rowId=String(body.rowId||'').trim(),reply=String(body.reply||'').trim().slice(0,5000);if(!rowId||!reply)return json(res,400,{ok:false,message:'Message ID and reply are required.'},headers);const row=await db.updateRow({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,rowId,data:{admin_reply:reply,status:'replied',replied_at:new Date().toISOString()}});return json(res,200,{ok:true,row},headers);}
+    if (action === 'admin_release_naresh_deleted_email') {
+      // One-time, narrowly scoped cleanup for the already-deleted Naresh account.
+      // Never delete the archived profile or any application/payment history.
+      const targetUserId = '6b27c7340018d8aae660';
+      const targetEmail = 'hrmadhu953589@gmail.com';
+      const profile = await db.getRow({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, rowId: targetUserId });
+      if (String(profile.role || '').toLowerCase() !== 'deleted_customer') {
+        return json(res, 409, { ok: false, message: 'Safety check failed: this profile is not marked deleted.' }, headers);
+      }
+      const users = new Users(client);
+      let oldUser;
+      try { oldUser = await users.get({ userId: targetUserId }); }
+      catch (e) {
+        if (Number(e?.code) === 404) return json(res, 200, { ok: true, alreadyReleased: true, retainedProfile: true }, headers);
+        throw e;
+      }
+      if (String(oldUser.email || '').toLowerCase() !== targetEmail || oldUser.status !== false) {
+        return json(res, 409, { ok: false, message: 'Safety check failed: Auth email or disabled status does not match the archived account.' }, headers);
+      }
+      let cursor = '';
+      let checked = 0;
+      while (true) {
+        const queries = [Query.equal('customer_id', targetUserId), Query.limit(500)];
+        if (cursor) queries.push(Query.cursorAfter(cursor));
+        const page = await db.listRows({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, queries });
+        const rows = page.rows || [];
+        checked += rows.length;
+        for (const row of rows) {
+          if (/Uploaded Documents \\(private\\):/i.test(String(row.details || '')) || /fileId:\\s*[A-Za-z0-9][A-Za-z0-9._-]*/.test(String(row.details || ''))) {
+            return json(res, 409, { ok: false, message: 'Safety check stopped: an uploaded-document reference remains in application history. No account data was changed.' }, headers);
+          }
+        }
+        if (rows.length < 500) break;
+        cursor = String(rows[rows.length - 1].$id || '');
+        if (!cursor) throw new Error('Could not safely verify all archived applications.');
+      }
+      await users.delete({ userId: targetUserId });
+      return json(res, 200, { ok: true, emailReleased: true, retainedProfile: true, retainedApplications: checked }, headers);
+    }
+
     if (action === 'admin_restore_customer') {
       const userId = String(body.userId || '').trim();
       if (!userId) return json(res, 400, { ok: false, message: 'Customer ID is required.' }, headers);
