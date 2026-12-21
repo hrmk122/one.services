@@ -69,10 +69,13 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
   async function callAdmin(payload) {
     const token=sessionStorage.getItem('oneServicesAdminSession')||'';
     const expires=Number(sessionStorage.getItem('oneServicesAdminSessionExpires')||0);
-    if(!token||Date.now()>expires){sessionStorage.removeItem('oneServicesAdminSession');sessionStorage.removeItem('oneServicesAdminSessionExpires');location.href='/admin-login.html';throw new Error('Admin session expired. Please sign in again.');}
+    if(!token)throw new Error('Admin session is missing. Please sign in again.');
+    // The Appwrite Function is authoritative for token expiry. Do not clear the
+    // browser session or redirect on a failed action; keep the dashboard open
+    // so the admin can read the actual error and retry after re-authentication.
     const response=await fetch(FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Session':token},body:JSON.stringify(payload)});
     let data;try{data=await response.json()}catch{throw new Error('Function returned a non-JSON response (HTTP '+response.status+').')}
-    if(!response.ok||data.ok===false){if(response.status===401){sessionStorage.removeItem('oneServicesAdminSession');sessionStorage.removeItem('oneServicesAdminSessionExpires');location.href='/admin-login.html'}throw new Error(data.message||('Request failed: HTTP '+response.status))}
+    if(!response.ok||data.ok===false){throw new Error(data.message||('Request failed: HTTP '+response.status))}
     return data;
   }
   let allRows=[];
