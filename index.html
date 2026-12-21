@@ -1155,43 +1155,43 @@ const SERVICES = [
 {
 name:"PAN Card Services",
 icon:"🪪",
-description:"Assistance with applying for a new PAN card, correcting details on an existing PAN card, and requesting a PAN card reprint. Review the available options below and choose the service you need.",
+description:"New PAN, correction and reprint assistance.",
 options:["New PAN Application","PAN Correction","PAN Reprint"]
 },
 {
 name:"Voter ID Services",
 icon:"🗳️",
-description:"Assistance with new voter registration, voter ID corrections, address updates, and checking voter application status. Select the relevant option below.",
+description:"New voter registration and corrections.",
 options:["New Voter Registration","Voter ID Correction","Address Change","Voter Status Assistance"]
 },
 {
 name:"Caste & Income Certificates",
 icon:"📜",
-description:"Assistance with applying for caste and income certificates, combined caste and income certificates, and certificate renewal where available. Select the certificate service you require.",
+description:"Certificate application assistance.",
 options:["Caste Certificate","Income Certificate","Caste and Income Certificate","Certificate Renewal"]
 },
 {
 name:"Government Applications",
 icon:"🏛️",
-description:"Assistance with online applications for government jobs, police recruitment, competitive examinations, and other government-related application forms. Check each option before applying.",
+description:"Government recruitment and exam applications.",
 options:["Government Job Application","Police Recruitment Application","Competitive Exam Application","Other Government Application"]
 },
 {
 name:"Ration Card Services",
 icon:"🍚",
-description:"Assistance with new ration card applications, adding family members, correcting ration card details, and checking application status. Choose the required service below.",
+description:"Ration card addition and correction.",
 options:["New Ration Card Assistance","Add Family Member","Ration Card Correction","Ration Card Status"]
 },
 {
 name:"Other Application Services",
 icon:"🎓",
-description:"Assistance with scholarship forms, student bus pass applications, college and university applications, and other education-related online applications.",
+description:"Scholarship, student bus pass and education applications.",
 options:["Scholarship Application","Student Bus Pass","College Application","University Application","Other Online Application"]
 },
 {
 name:"Order Premium Logo",
 icon:"🎨",
-description:"Order a custom logo, a logo with a matching letter pad, or a professional letter pad design. Choose the required design service below.",
+description:"Order a custom logo, logo with letter pad, or a professional letter pad.",
 options:["Logo","Logo With Letter Pad","Only Letter Pad"]
 }
 ];
@@ -2967,12 +2967,12 @@ showPage("home");
   const target=document.getElementById("homeServices");
   if(!target || target.children.length) return;
   const services=[
-    ["🪪","PAN Card Services","Assistance with new PAN applications, corrections to existing PAN details, and PAN card reprints.",["New PAN Application","PAN Correction","PAN Reprint"]],
-    ["🗳️","Voter ID Services","Assistance with new voter registration, voter ID corrections, address updates, and application status.",["New Voter Registration","Voter ID Correction","Address Change","Voter Status Assistance"]],
-    ["📜","Caste & Income Certificates","Assistance with caste certificates, income certificates, combined certificates, and renewals where available.",["Caste Certificate","Income Certificate","Caste and Income Certificate","Certificate Renewal"]],
-    ["🏛️","Government Applications","Assistance with online applications for government jobs, police recruitment, competitive examinations, and related forms.",["Government Job Application","Police Recruitment Application","Competitive Exam Application","Other Government Application"]],
-    ["🍚","Ration Card Services","Assistance with new ration card applications, adding family members, correcting details, and checking application status.",["New Ration Card Assistance","Add Family Member","Ration Card Correction","Ration Card Status"]],
-    ["🎓","Other Application Services","Assistance with scholarship forms, student bus pass applications, and college or university applications.",["Scholarship Application","Student Bus Pass","College Application","University Application","Other Online Application"]],
+    ["🪪","PAN Card Services","New PAN, correction and reprint assistance.",["New PAN Application","PAN Correction","PAN Reprint"]],
+    ["🗳️","Voter ID Services","New voter registration and corrections.",["New Voter Registration","Voter ID Correction","Address Change","Voter Status Assistance"]],
+    ["📜","Caste & Income Certificates","Certificate application assistance.",["Caste Certificate","Income Certificate","Caste and Income Certificate","Certificate Renewal"]],
+    ["🏛️","Government Applications","Government recruitment and exam applications.",["Government Job Application","Police Recruitment Application","Competitive Exam Application","Other Government Application"]],
+    ["🍚","Ration Card Services","Ration card addition and correction.",["New Ration Card Assistance","Add Family Member","Ration Card Correction","Ration Card Status"]],
+    ["🎓","Other Application Services","Scholarship, student bus pass and education applications.",["Scholarship Application","Student Bus Pass","College Application","University Application","Other Online Application"]],
     ["🎨","Order Premium Logo","Order a custom logo, a logo with a matching letter pad, or a professional letter pad design.",["Logo","Logo With Letter Pad","Only Letter Pad"]]
   ];
   services.forEach(([icon,name,description,options])=>{
