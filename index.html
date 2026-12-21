@@ -918,6 +918,26 @@ Already have an account?
 }
 @media(max-width:390px){#myServiceRequestsPanel #requestHistory .request-meta{grid-template-columns:1fr!important}}
 </style>
+<section id="customerApplicationStats" class="customer-application-stats" aria-label="Application statistics">
+  <div class="customer-stat-card total"><span class="customer-stat-label">Total Applications</span><strong id="customerStatTotal">0</strong></div>
+  <div class="customer-stat-card pending"><span class="customer-stat-label">Pending</span><strong id="customerStatPending">0</strong></div>
+  <div class="customer-stat-card processing"><span class="customer-stat-label">Processing</span><strong id="customerStatProcessing">0</strong></div>
+  <div class="customer-stat-card completed"><span class="customer-stat-label">Completed</span><strong id="customerStatCompleted">0</strong></div>
+  <div class="customer-stat-card rejected"><span class="customer-stat-label">Rejected</span><strong id="customerStatRejected">0</strong></div>
+</section>
+<style id="customer-application-stats-style">
+#dashboardPage .customer-application-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 16px}
+#dashboardPage .customer-stat-card{min-width:0;padding:16px 18px;border:1px solid #e1e8ef;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(24,48,72,.045);display:flex;flex-direction:column;gap:8px}
+#dashboardPage .customer-stat-label{font-size:13px;color:#687788;font-weight:600}
+#dashboardPage .customer-stat-card strong{font-size:26px;line-height:1.1;color:#25384b;font-weight:700;font-variant-numeric:tabular-nums}
+#dashboardPage .customer-stat-card.total{border-top:3px solid #0878bd}
+#dashboardPage .customer-stat-card.pending{border-top:3px solid #e59a26}
+#dashboardPage .customer-stat-card.processing{border-top:3px solid #1595ad}
+#dashboardPage .customer-stat-card.completed{border-top:3px solid #20a05a}
+#dashboardPage .customer-stat-card.rejected{border-top:3px solid #d83a42}
+@media(max-width:850px){#dashboardPage .customer-application-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){#dashboardPage .customer-application-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#dashboardPage .customer-stat-card{padding:13px}#dashboardPage .customer-stat-card strong{font-size:23px}}
+</style>
 <div class="panel section" id="myServiceRequestsPanel">
 <div class="my-applications-heading" id="requestHistoryToggle" aria-label="Your application and status">
   <div class="your-applications-breadcrumb">Home / My Application</div>
@@ -2369,6 +2389,13 @@ async function loadRequests(options={}){
     return "pending";
   };
   const sectionDefs=[["pending","Pending"],["verification","Verification"],["approved","Approved"],["processing","Processing"],["completed","Completed"],["rejected","Rejected"]];
+  const countByKey=key=>requests.filter(item=>sectionKey(item)===key).length;
+  const setStat=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=String(value);};
+  setStat("customerStatTotal",requests.length);
+  setStat("customerStatPending",countByKey("pending"));
+  setStat("customerStatProcessing",countByKey("processing"));
+  setStat("customerStatCompleted",countByKey("completed"));
+  setStat("customerStatRejected",countByKey("rejected"));
   const sectionTitle=document.getElementById("customerRequestSectionTitle");
   const sectionNames={pending:"Pending",verification:"Verification",approved:"Approved",processing:"Processing",completed:"Completed",rejected:"Rejected"};
   if(sectionTitle)sectionTitle.textContent=(sectionNames[window.oneServicesCustomerRequestSection||"pending"]||"Pending")+" Applications";
