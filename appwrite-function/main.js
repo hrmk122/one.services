@@ -188,10 +188,19 @@ export default async ({ req, res, log, error }) => {
         const details = oldDetails.replace(/\n*Uploaded Documents \(private\):[\s\S]*$/i, '').trim();
         if (details !== oldDetails) await deleteDb.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId: row.$id, data: { details } });
       }
+      // Disable the Appwrite Auth user before marking the profile deleted.
+      // Verify the server-side status so the API never reports success while login is still enabled.
+      const disabledUser = await users.updateStatus({ userId: authUser.$id, status: false });
+      if (disabledUser?.status !== false) {
+        throw new Error('Appwrite did not confirm that customer login was disabled. Account deletion is incomplete.');
+      }
+      await users.deleteSessions({ userId: authUser.$id });
+      const verifiedUser = await users.get({ userId: authUser.$id });
+      if (verifiedUser?.status !== false) {
+        throw new Error('Customer login is still active in Appwrite. Account deletion was not completed.');
+      }
       await deleteDb.updateRow({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, rowId: authUser.$id, data: { role: 'deleted_customer' } });
-      await users.updateStatus({ userId: authUser.$id, status: false });
-      try { await users.deleteSessions({ userId: authUser.$id }); } catch (e) { log?.('Session cleanup: ' + (e?.message || String(e))); }
-      return json(res, 200, { ok: true, deletedDocuments: fileIds.size, retainedApplications: ownedRows.length }, headers);
+      return json(res, 200, { ok: true, loginDisabled: true, deletedDocuments: fileIds.size, retainedApplications: ownedRows.length }, headers);
     }
 
     // Customer payment submission and final-document access are authenticated with an Appwrite user JWT.
@@ -251,7 +260,8 @@ export default async ({ req, res, log, error }) => {
       if (!userId) return json(res, 400, { ok: false, message: 'Customer ID is required.' }, headers);
       const profile = await db.getRow({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, rowId: userId });
       if (String(profile.role || '').toLowerCase() !== 'deleted_customer') return json(res, 409, { ok: false, message: 'Customer account is not marked deleted.' }, headers);
-      await new Users(client).updateStatus({ userId, status: true });
+      const restoredUser = await new Users(client).updateStatus({ userId, status: true });
+      if (restoredUser?.status !== true) throw new Error('Appwrite did not confirm that customer login was re-enabled.');
       await db.updateRow({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, rowId: userId, data: { role: 'customer' } });
       return json(res, 200, { ok: true, message: 'Customer account restored.' }, headers);
     }
