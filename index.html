@@ -1411,16 +1411,6 @@ heading.textContent=service.name;
 const description=document.createElement("p");
 description.textContent=service.description;
 
-const detailsHeading=document.createElement("h4");
-detailsHeading.className="service-details-heading";
-detailsHeading.textContent="Services included:";
-const details=document.createElement("ul");
-details.className="service-options-list";
-(service.options||[]).forEach(option=>{
-  const item=document.createElement("li");
-  item.textContent=option;
-  details.appendChild(item);
-});
 
 const button=document.createElement("button");
 button.type="button";
@@ -1434,7 +1424,7 @@ showPage("login");
 }
 };
 
-card.append(icon,heading,description,detailsHeading,details,button);
+card.append(icon,heading,description,button);
 
 return card;
 }
@@ -2980,12 +2970,9 @@ showPage("home");
     const symbol=document.createElement("div"); symbol.className="service-icon"; symbol.textContent=icon;
     const title=document.createElement("h3"); title.textContent=name;
     const text=document.createElement("p"); text.textContent=description;
-    const heading=document.createElement("h4"); heading.className="service-details-heading"; heading.textContent="Services included:";
-    const list=document.createElement("ul"); list.className="service-options-list";
-    options.forEach(option=>{const li=document.createElement("li");li.textContent=option;list.appendChild(li);});
-    const button=document.createElement("button"); button.type="button"; button.textContent="Login to Apply";
+        const button=document.createElement("button"); button.type="button"; button.textContent="Login to Apply";
     button.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("login");});
-    card.append(symbol,title,text,heading,list,button); target.appendChild(card);
+    card.append(symbol,title,text,button); target.appendChild(card);
   });
 })();
 </script>
