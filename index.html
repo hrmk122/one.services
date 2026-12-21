@@ -547,7 +547,7 @@ function googleTranslateElementInit(){
 <h1>Welcome to <span>ONE SERVICES</span></h1>
 <p>SLN Madhu H R Digital Assistant Partner</p>
 <div class="actions">
-<button class="btn gold" type="button" id="exploreServicesBtn" onclick="window.showPage('services')">Explore Services</button>
+<button class="btn gold" type="button" id="exploreServicesBtn" onclick="window.showPage('services');document.getElementById('servicesPage')?.scrollIntoView({behavior:'smooth',block:'start'})">Explore Services</button>
 <button class="btn lightbtn" id="homePageRefreshBtn" type="button" onclick="window.location.reload()">↻ Refresh</button>
 <button class="btn lightbtn" onclick="showPage('login')">Customer Login</button> <a class="btn gold" href="admin-login.html" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Admin Login</a>
 </div>
@@ -1398,21 +1398,28 @@ heading.textContent=service.name;
 const description=document.createElement("p");
 description.textContent=service.description;
 
-const button=document.createElement("button");
+const details=document.createElement("ul");
+details.className="service-options-list";
+details.style.cssText="margin:0 0 16px;padding-left:20px;color:var(--muted);font-size:13px;line-height:1.8";
+(service.options||[]).forEach(option=>{
+  const item=document.createElement("li");
+  item.textContent=option;
+  details.appendChild(item);
+});
 
-button.textContent=mode==="dashboard"
-?"Apply for Service →"
-:"View Details";
+const button=document.createElement("button");
+button.type="button";
+button.textContent=mode==="dashboard"?"Apply for Service →":"Login to Apply";
 
 button.onclick=()=>{
 if(mode==="dashboard"){
 openService(service.name);
 }else{
-showPage("services");
+showPage("login");
 }
 };
 
-card.append(icon,heading,description,button);
+card.append(icon,heading,description,details,button);
 
 return card;
 }
