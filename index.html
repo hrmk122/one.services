@@ -2671,6 +2671,9 @@ if(customerHelpDeskForm){
   });
 }
 
+// Expose navigation for existing inline onclick handlers.
+window.showPage = showPage;
+
 // INITIALIZE
 renderServices();
 restoreLogin();
