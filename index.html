@@ -945,11 +945,7 @@ Already have an account?
   <div class="your-applications-breadcrumb">Home / My Application</div>
   <div class="your-applications-heading-row">
     <div><div class="my-applications-title">My Application</div><div class="my-applications-subtitle">Check application status and view your submitted service details.</div></div>
-    <div class="my-application-actions"><button id="customerNewApplicationsBtn" class="btn primary" type="button">＋ New Applications</button><div class="your-applications-search">
-    <select id="customerApplicationSearchBy" aria-label="Search by"><option value="id">Application ID</option><option value="service">Service</option><option value="status">Status</option></select>
-    <input id="customerApplicationSearch" type="search" placeholder="Search..." aria-label="Search applications">
-    <span aria-hidden="true">⌕</span>
-  </div><button id="customerRequestRefreshBtn" class="btn secondary" type="button">↻ Refresh</button></div>
+    <div class="my-application-actions"><button id="customerNewApplicationsBtn" class="btn primary" type="button">＋ New Applications</button><button id="customerRequestRefreshBtn" class="btn secondary" type="button">↻ Refresh</button></div>
   </div>
 </div>
 <div class="your-applications-toolbar">
@@ -2234,14 +2230,14 @@ function openPaymentAcknowledgement(request){
 #dashboardPage #myServiceRequestsPanel button[data-request-section="completed"] .application-tab-dot{background:#26945a}
 #dashboardPage #myServiceRequestsPanel button[data-request-section="rejected"] .application-tab-dot{background:#d9363e}
 #dashboardPage #myServiceRequestsPanel .application-tab-count{min-width:19px!important;width:auto!important;height:19px!important;padding:0 5px!important;border:0!important;border-radius:10px!important;background:#e9edf1!important;color:#44515e!important;font-size:11px!important;font-weight:800!important;box-shadow:none!important}
-#dashboardPage #myServiceRequestsPanel .your-applications-search{display:flex;align-items:center;gap:7px;flex:1 1 250px;width:280px;max-width:340px;min-width:190px}
-#dashboardPage #myServiceRequestsPanel .your-applications-search select{width:112px;min-width:112px;padding:10px 8px;border:1px solid #d6dee6;border-radius:8px;color:#34404c;font-size:13px}
-#dashboardPage #myServiceRequestsPanel .your-applications-search input{min-width:0;padding:10px 12px;border:1px solid #d6dee6;border-radius:8px;font-size:13px}
-#dashboardPage #myServiceRequestsPanel .your-applications-search>span{display:none}
+
+
+
+
 #dashboardPage #myServiceRequestsPanel #requestHistory{margin:0!important;padding:0 18px 16px!important}
 #dashboardPage #myServiceRequestsPanel #requestHistory .request-item{border-radius:8px!important}
-@media(max-width:900px){#dashboardPage #myServiceRequestsPanel .your-applications-toolbar{align-items:stretch;flex-direction:column}#dashboardPage #myServiceRequestsPanel .your-applications-search{flex:1 1 auto;max-width:none;width:100%}}
-@media(max-width:600px){#dashboardPage #myServiceRequestsPanel .my-application-actions{width:100%;display:flex;flex-wrap:wrap}#dashboardPage #myServiceRequestsPanel .your-applications-search{order:3;flex:1 1 100%;width:100%;max-width:none;min-width:0}#dashboardPage #myServiceRequestsPanel .my-applications-heading{padding:15px!important}#dashboardPage #myServiceRequestsPanel .my-applications-title{font-size:23px!important}#dashboardPage #myServiceRequestsPanel .your-applications-heading-row{align-items:flex-start}#dashboardPage #myServiceRequestsPanel .your-applications-search select{width:105px;min-width:105px}#dashboardPage #myServiceRequestsPanel #requestHistory{padding:0 10px 12px!important}}
+@media(max-width:900px){#dashboardPage #myServiceRequestsPanel .your-applications-toolbar{align-items:stretch;flex-direction:column}}
+@media(max-width:600px){#dashboardPage #myServiceRequestsPanel .my-application-actions{width:100%;display:flex;flex-wrap:wrap}#dashboardPage #myServiceRequestsPanel .my-applications-heading{padding:15px!important}#dashboardPage #myServiceRequestsPanel .my-applications-title{font-size:23px!important}#dashboardPage #myServiceRequestsPanel .your-applications-heading-row{align-items:flex-start}#dashboardPage #myServiceRequestsPanel #requestHistory{padding:0 10px 12px!important}}
 </style>
 </body></html>`);
   printWindow.document.close();
@@ -2418,41 +2414,13 @@ async function loadRequests(options={}){
       });
     }
   });
-  const searchInput=document.getElementById("customerApplicationSearch");
-  const searchBy=document.getElementById("customerApplicationSearchBy");
-  const applyApplicationSearch=()=>{
-    if(!searchInput||searchInput.dataset.bound)return;
-    searchInput.dataset.bound="1";
-    searchInput.addEventListener("input",()=>loadRequests({silent:false}));
-    if(searchBy)searchBy.addEventListener("change",()=>loadRequests({silent:false}));
-  };
-  applyApplicationSearch();
   box.innerHTML="";
   if(!requests.length){box.textContent="No applications yet. Your submitted applications will appear here.";return;}
   if(!window.oneServicesCustomerRequestSection)window.oneServicesCustomerRequestSection="pending";
   const selectedSection=window.oneServicesCustomerRequestSection;
   box.hidden=false;
-  const normalizeSearch=value=>String(value??"").normalize("NFKC").toLocaleLowerCase().replace(/\\s+/g," ").trim();
-  const query=normalizeSearch(searchInput?.value||"");
-  const searchField=searchBy?.value||"id";
-  const statusLabels={pending:"pending",accepted:"approved",processing:"processing",completed:"completed",rejected:"rejected"};
-  const paymentLabelsForSearch={not_set:"not assigned",pending:"awaiting payment",submitted:"utr submitted verification pending",verified:"payment verified"};
-  const visibleRequests=requests.filter(request=>{
-    if(sectionKey(request)!==selectedSection)return false;
-    if(!query)return true;
-    let searchable="";
-    if(searchField==="service"){
-      searchable=[request.service,request.type,request.details].filter(Boolean).join(" ");
-    }else if(searchField==="status"){
-      const rawStatus=normalizeSearch(request.status||"pending");
-      const sectionStatus=sectionKey(request);
-      searchable=[rawStatus,statusLabels[rawStatus],sectionStatus,paymentLabelsForSearch[normalizeSearch(request.paymentStatus||"not_set")]].filter(Boolean).join(" ");
-    }else{
-      searchable=[request.id,request.rowId].filter(Boolean).join(" ");
-    }
-    return normalizeSearch(searchable).includes(query);
-  });
-  if(!visibleRequests.length){box.textContent=query?"No matching applications found in this status tab.":"No applications in this section yet.";return;}
+  const visibleRequests=requests.filter(request=>sectionKey(request)===selectedSection);
+  if(!visibleRequests.length){box.textContent="No applications in this section yet.";return;}
   visibleRequests.forEach(request=>{
     const item=document.createElement("article");item.className="request-item container";
     const raw=String(request.status||"pending").toLowerCase();
