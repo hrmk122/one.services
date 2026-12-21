@@ -227,11 +227,17 @@ export default async ({ req, res, log, error }) => {
         // Only allow deletion while Pending; Admin review/work locks source documents.
         if (String(row.status || 'pending').toLowerCase() !== 'pending') return json(res, 403, { ok: false, message: 'Document deletion is locked because Admin has already reviewed this application or work has started. Contact ONE SERVICES Help Desk for assistance.' }, headers);
         const oldDetails = String(row.details || '');
-        const privatePart = oldDetails.split(/Uploaded Documents \\(private\\):/i)[1] || '';
-        const ownedFile = privatePart.split(/\\r?\\n/).some(line => { const match = line.match(/fileId:\\s*([A-Za-z0-9][A-Za-z0-9._-]*)/); return match && match[1] === fileId; });
+        const privatePart = oldDetails.split(/Uploaded Documents \(private\):/i)[1] || '';
+        const ownedFile = privatePart.split(/\r?\n/).some(line => {
+          const match = line.match(/fileId:\s*([A-Za-z0-9][A-Za-z0-9._-]*)/);
+          return match && match[1] === fileId;
+        });
         if (!ownedFile) return json(res, 404, { ok: false, message: 'This document is not attached to your application.' }, headers);
-        const lines = oldDetails.split(/\\r?\\n/).filter(line => { const match = line.match(/^\\s*\\d+\\.\\s*.*\\|\\s*fileId:\\s*([A-Za-z0-9][A-Za-z0-9._-]*)/); return !(match && match[1] === fileId); });
-        const updatedDetails = lines.join('\\n').replace(/Uploaded Documents \\(private\\):\\s*(?=\\n|$)/i, '').replace(/\\n{3,}/g, '\\n\\n').trim();
+        const lines = oldDetails.split(/\r?\n/).filter(line => {
+          const match = line.match(/^\s*\d+\.\s*.*\|\s*fileId:\s*([A-Za-z0-9][A-Za-z0-9._-]*)/);
+          return !(match && match[1] === fileId);
+        });
+        const updatedDetails = lines.join('\n').replace(/Uploaded Documents \(private\):\s*(?=\n|$)/i, '').replace(/\n{3,}/g, '\n\n').trim();
         const deleteStorage = new Storage(new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY));
         try { await deleteStorage.deleteFile({ bucketId: DOCUMENTS_BUCKET_ID, fileId }); } catch (e) { if (Number(e?.code) !== 404) throw e; }
         if (updatedDetails !== oldDetails) await userDb.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId, data: { details: updatedDetails } });
