@@ -1294,7 +1294,7 @@ async function getRequests(){
       totalAmount!==null && Number(totalAmount)>0 &&
       Math.abs(Number(totalAmount)-(Number(serviceCharge)+Number(applicationFee)))<0.01;
     const paymentStatus=["pending","submitted","verified"].includes(storedPayment) ? storedPayment : (storedPayment==="unpaid" ? "pending" : (paymentMatch?paymentMatch[1].toLowerCase():(amountAssigned?"pending":"not_set")));
-    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",amount:amountAssigned?totalAmount:null,serviceCharge:amountAssigned?serviceCharge:null,applicationFee:amountAssigned?applicationFee:null,paymentStatus,pdfUrl:row.pdf_url||"",transactionId:row.transaction_id||"",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
+    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",adminNote:row.admin_note||"",amount:amountAssigned?totalAmount:null,serviceCharge:amountAssigned?serviceCharge:null,applicationFee:amountAssigned?applicationFee:null,paymentStatus,pdfUrl:row.pdf_url||"",transactionId:row.transaction_id||"",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
   });
 }
 
@@ -2197,12 +2197,12 @@ function syncCustomerNotifications(requests){
   if(!currentUser)return;
   const data=readCustomerUpdateData(),snapshot={...(data.snapshot||{})},items=Array.isArray(data.items)?data.items:[];
   requests.forEach(request=>{
-    const id=String(request.rowId||request.id),next={status:String(request.status||"pending").toLowerCase(),payment:String(request.paymentStatus||"not_set").toLowerCase()};
+    const id=String(request.rowId||request.id),next={status:String(request.status||"pending").toLowerCase(),payment:String(request.paymentStatus||"not_set").toLowerCase(),rejectionReason:String(request.adminNote||"")};
     const previous=snapshot[id];
     if(previous){
       if(previous.status!==next.status){
         const names={pending:"Pending",accepted:"Accepted",processing:"Processing",completed:"Completed",rejected:"Rejected"};
-        items.unshift({title:"Application status updated",message:(request.service||"Your application")+" is now "+(names[next.status]||next.status)+".",date:new Date().toISOString(),read:false});
+        items.unshift({title:"Application status updated",message:(request.service||"Your application")+" is now "+(names[next.status]||next.status)+"."+(next.status==="rejected"&&next.rejectionReason?" Reason: "+next.rejectionReason:""),date:new Date().toISOString(),read:false});
       }
       if(previous.payment!==next.payment){
         const names={not_set:"Not assigned",pending:"Awaiting payment",submitted:"UTR submitted for verification",verified:"Payment verified"};
@@ -2348,7 +2348,7 @@ async function loadRequests(options={}){
     const progressTitle=document.createElement("h4");progressTitle.className="request-section-heading";progressTitle.textContent="① APPLICATION PROGRESS";
     const progress=document.createElement("div");progress.className="request-progress";
     const stages=["Submitted","Payment Verify","Processing","Completed"];const stageIndex=({pending:0,accepted:1,processing:2,completed:3})[raw];
-    if(raw==="rejected"){const msg=document.createElement("p");msg.textContent="Application rejected. Please contact ONE SERVICES for assistance.";msg.style.color="#a52d2d";progressSection.append(progressTitle,msg);}
+    if(raw==="rejected"){const msg=document.createElement("p");msg.textContent="Application rejected.";msg.style.color="#a52d2d";const reason=document.createElement("p");reason.textContent=request.adminNote?"Reason: "+request.adminNote:"Please contact ONE SERVICES for assistance.";reason.style.cssText="color:#7f1d1d;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px;white-space:pre-wrap";progressSection.append(progressTitle,msg,reason);}
     else{stages.forEach((label,index)=>{const step=document.createElement("div");step.className="request-step";if(stageIndex!==undefined&&(raw==="completed"||index<stageIndex))step.classList.add("done");if(stageIndex===index&&raw!=="completed")step.classList.add("current");const dot=document.createElement("span");dot.className="dot";dot.textContent=stageIndex!==undefined&&(raw==="completed"||index<stageIndex)?"✓":String(index+1);const caption=document.createElement("span");caption.textContent=label;step.append(dot,caption);progress.appendChild(step);});progressSection.append(progressTitle,progress);}
     item.appendChild(progressSection);
     const infoSection=document.createElement("section");infoSection.className="request-section";const infoTitle=document.createElement("h4");infoTitle.className="request-section-heading";infoTitle.textContent="② REQUEST INFORMATION";infoSection.appendChild(infoTitle);
