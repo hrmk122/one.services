@@ -2066,38 +2066,6 @@ function openPaymentAcknowledgement(request){
     @media(max-width:600px){body{padding:10px}.top,main,footer{padding:22px}.grid{grid-template-columns:1fr}}
     @media print{body{padding:0;background:#fff}.sheet{box-shadow:none;border:0;border-radius:0}.actions{display:none}@page{size:A4;margin:14mm}}
   
-/* FINAL OVERRIDE: customer request root and compact cards */
-#myServiceRequestsPanel #requestHistory{
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:1360px!important;
-  margin:0 auto!important;
-  padding:8px 8px!important;
-}
-#myServiceRequestsPanel #requestHistory .request-item{
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:1360px!important;
-  margin:0 auto 6px!important;
-  padding:8px!important;
-}
-#myServiceRequestsPanel #requestHistory .request-head{padding-bottom:5px!important;gap:5px!important}
-#myServiceRequestsPanel #requestHistory .request-section{margin-top:4px!important;padding:5px!important}
-#myServiceRequestsPanel #requestHistory .request-section-heading{margin:0 0 3px!important}
-#myServiceRequestsPanel #requestHistory .request-progress{gap:3px!important}
-#myServiceRequestsPanel #requestHistory .request-step{padding:3px 1px!important}
-#myServiceRequestsPanel #requestHistory .request-step .dot{width:17px!important;height:17px!important;margin-bottom:2px!important}
-#myServiceRequestsPanel #requestHistory .request-meta{gap:4px!important;margin:4px 0!important}
-#myServiceRequestsPanel #requestHistory .request-field{padding:4px 6px!important}
-#myServiceRequestsPanel #requestHistory .request-date{margin-top:4px!important;padding-top:4px!important}
-#myServiceRequestsPanel #requestHistory .payment-box{margin-top:4px!important;padding:6px!important}
-#myServiceRequestsPanel #requestHistory .request-section p{margin:2px 0!important;line-height:1.25!important}
-#myServiceRequestsPanel #requestHistory .final-application-download{margin-top:4px!important;padding:6px 9px!important;min-height:30px!important}
-@media(max-width:600px){
- #myServiceRequestsPanel #requestHistory{padding:8px 4px!important}
- #myServiceRequestsPanel #requestHistory .request-item{padding:6px!important}
- #myServiceRequestsPanel #requestHistory .request-section{padding:4px!important}
-}
 </style>
 
 
@@ -2110,196 +2078,6 @@ function openPaymentAcknowledgement(request){
     
   </section><div class="notice"><strong>Verification:</strong> Payment status is marked as verified in the ONE SERVICES system.<br>ONE SERVICES is an independent digital service centre. This is a service-centre payment receipt, not a government receipt or a GST tax invoice.</div></main><footer>ONE SERVICES · SLN Madhu H R Digital Assistant Partner<br>Thank you for choosing ONE SERVICES. Please retain this receipt for your records.</footer></article><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script>
 
-<style id="one-services-application-list-official-design">
-/* Application List only — clean, accessible, official service-portal presentation */
-#dashboardPage #myServiceRequestsPanel #requestHistory{
-  display:grid!important;
-  grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  align-items:stretch!important;
-  gap:14px!important;
-  width:100%!important;
-  max-width:none!important;
-  margin-top:14px!important;
-  box-sizing:border-box!important;
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory[hidden]{display:none!important}
-#dashboardPage #myServiceRequestsPanel #requestHistory > .request-item{
-  display:flex!important;
-  flex-direction:column!important;
-  width:100%!important;
-  max-width:none!important;
-  min-width:0!important;
-  margin:0!important;
-  padding:15px!important;
-  box-sizing:border-box!important;
-  background:#fff!important;
-  border:1px solid #d7e0e8!important;
-  border-radius:9px!important;
-  box-shadow:0 1px 3px rgba(25,45,65,.045)!important;
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-head{
-  align-items:flex-start!important;
-  gap:9px!important;
-  padding:0 0 11px!important;
-  border-bottom:1px solid #e6ebf0!important;
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading{flex:1 1 150px!important;min-width:0!important}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading strong{
-  color:#1d354b!important;font-size:15px!important;font-weight:700!important;line-height:1.4!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading p{
-  margin:4px 0 0!important;color:#647588!important;font-size:12px!important;line-height:1.4!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-status{
-  flex:0 1 auto!important;max-width:100%!important;padding:5px 8px!important;
-  border:1px solid #d8e4ef!important;border-radius:5px!important;
-  background:#f2f6fa!important;color:#294d6c!important;
-  font-size:11px!important;font-weight:700!important;line-height:1.35!important;
-  white-space:normal!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-section{
-  margin:11px 0 0!important;padding:0 0 10px!important;
-  border:0!important;border-bottom:1px solid #edf0f3!important;
-  border-radius:0!important;background:transparent!important;box-shadow:none!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-section-heading{
-  margin:0 0 7px!important;color:#52677b!important;
-  font-size:10px!important;font-weight:800!important;letter-spacing:.45px!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-progress{
-  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-step,
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.done,
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.current{
-  min-width:0!important;padding:5px 1px!important;border:0!important;
-  border-radius:4px!important;background:#f5f7f9!important;
-  color:#657588!important;outline:0!important;box-shadow:none!important;
-  font-size:10px!important;line-height:1.25!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.done{background:#eef6f0!important;color:#315e43!important}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.current{background:#edf3f9!important;color:#254e72!important}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-step .dot{
-  width:19px!important;height:19px!important;margin:0 auto 4px!important;font-size:10px!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-meta{
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:8px 0 0!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-field{
-  min-width:0!important;padding:7px 8px!important;border:1px solid #e7ebef!important;
-  border-radius:5px!important;background:#fafbfd!important;box-shadow:none!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-field small{
-  margin:0 0 3px!important;color:#718092!important;font-size:9px!important;font-weight:700!important;letter-spacing:.2px!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-field strong{
-  color:#253d53!important;font-size:12px!important;font-weight:700!important;line-height:1.4!important;overflow-wrap:anywhere!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status{
-  display:block!important;margin:0!important;padding:8px 9px!important;
-  border:1px solid #dce8df!important;border-radius:5px!important;
-  background:#f3f8f4!important;color:#315e43!important;font-size:12px!important;line-height:1.4!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status.pending{
-  border-color:#eadfbd!important;background:#fbf7ec!important;color:#765a20!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status.submitted{
-  border-color:#d7e3ef!important;background:#f1f6fb!important;color:#315779!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .payment-box{
-  padding:10px!important;border:1px solid #dce4ec!important;border-radius:6px!important;background:#f8fafc!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-date{
-  margin-top:auto!important;padding-top:10px!important;border:0!important;color:#788797!important;font-size:11px!important
-}
-@media(max-width:950px){
-  #dashboardPage #myServiceRequestsPanel #requestHistory{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-}
-@media(max-width:620px){
-  #dashboardPage #myServiceRequestsPanel #requestHistory{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
-  #dashboardPage #myServiceRequestsPanel #requestHistory > .request-item{padding:13px!important}
-}
-</style>
-
-
-
-
-
-
-
-
-<style id="one-services-your-application-reference">
-/* Reference-inspired application status page; scoped only to Your Application */
-#dashboardPage #myServiceRequestsPanel{padding:0!important;overflow:hidden!important;border:1px solid #dce4ec!important;border-radius:13px!important;background:#fff!important;box-shadow:0 4px 16px rgba(24,48,72,.05)!important}
-#dashboardPage #myServiceRequestsPanel .my-application-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#dashboardPage #myServiceRequestsPanel .my-application-actions button{margin:0!important;white-space:nowrap}
-#dashboardPage #myServiceRequestsPanel .customer-request-section-title{padding:14px 18px 0;color:#243b53;font-size:17px;font-weight:700}
-@media(max-width:600px){#dashboardPage #myServiceRequestsPanel .my-application-actions{width:100%}#dashboardPage #myServiceRequestsPanel .my-application-actions button{flex:1 1 auto}}
-#dashboardPage #myServiceRequestsPanel .my-applications-heading{padding:18px 22px 12px!important;background:#f4f7fa!important;border-bottom:1px solid #e5ebf0!important}
-#dashboardPage #myServiceRequestsPanel .your-applications-breadcrumb{font-size:13px;color:#77818c;margin-bottom:5px}
-#dashboardPage #myServiceRequestsPanel .your-applications-heading-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
-#dashboardPage #myServiceRequestsPanel .my-applications-title{font-size:27px!important;letter-spacing:-.45px!important;color:#202b38!important;text-transform:none!important}
-#dashboardPage #myServiceRequestsPanel .my-applications-subtitle{font-size:13px!important;letter-spacing:0!important;color:#707b87!important;font-weight:400!important}
-#dashboardPage #myServiceRequestsPanel #customerRequestRefreshBtn{margin:0!important;white-space:nowrap;border:1px solid #d8e0e8!important;background:#fff!important;color:#273746!important}
-#dashboardPage #myServiceRequestsPanel .your-applications-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 18px;background:#fff;border-bottom:1px solid #e4e9ee}
-#dashboardPage #myServiceRequestsPanel #customerRequestSections{display:flex!important;flex:1 1 auto!important;flex-wrap:nowrap!important;gap:3px!important;padding:0!important;margin:0!important;overflow-x:auto!important;background:#f0f3f6!important;border-radius:10px!important;scrollbar-width:thin}
-#dashboardPage #myServiceRequestsPanel #customerRequestSections button{display:inline-flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:45px!important;padding:9px 13px!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;color:#65717d!important;font:600 13px Arial, sans-serif!important;box-shadow:none!important;transform:none!important;white-space:nowrap!important}
-#dashboardPage #myServiceRequestsPanel #customerRequestSections button:before,#dashboardPage #myServiceRequestsPanel #customerRequestSections button:after{display:none!important;content:none!important}
-#dashboardPage #myServiceRequestsPanel #customerRequestSections button.active{background:#fff!important;border-color:#e3e8ed!important;color:#263442!important;box-shadow:0 2px 7px rgba(25,45,65,.08)!important}
-#dashboardPage #myServiceRequestsPanel .application-tab-dot{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#d38a27}
-#dashboardPage #myServiceRequestsPanel button[data-request-section="verification"] .application-tab-dot{background:#1596a8}
-#dashboardPage #myServiceRequestsPanel button[data-request-section="approved"] .application-tab-dot{background:#209b58}
-#dashboardPage #myServiceRequestsPanel button[data-request-section="processing"] .application-tab-dot{background:#e88b27}
-#dashboardPage #myServiceRequestsPanel button[data-request-section="completed"] .application-tab-dot{background:#26945a}
-#dashboardPage #myServiceRequestsPanel button[data-request-section="rejected"] .application-tab-dot{background:#d9363e}
-#dashboardPage #myServiceRequestsPanel .application-tab-count{min-width:19px!important;width:auto!important;height:19px!important;padding:0 5px!important;border:0!important;border-radius:10px!important;background:#e9edf1!important;color:#44515e!important;font-size:11px!important;font-weight:800!important;box-shadow:none!important}
-
-
-
-
-#dashboardPage #myServiceRequestsPanel #requestHistory{margin:0!important;padding:0 18px 16px!important}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-item{border-radius:8px!important}
-@media(max-width:900px){#dashboardPage #myServiceRequestsPanel .your-applications-toolbar{align-items:stretch;flex-direction:column}}
-@media(max-width:600px){#dashboardPage #myServiceRequestsPanel .my-application-actions{width:100%;display:flex;flex-wrap:wrap}#dashboardPage #myServiceRequestsPanel .my-applications-heading{padding:15px!important}#dashboardPage #myServiceRequestsPanel .my-applications-title{font-size:23px!important}#dashboardPage #myServiceRequestsPanel .your-applications-heading-row{align-items:flex-start}#dashboardPage #myServiceRequestsPanel #requestHistory{padding:0 10px 12px!important}}
-</style>
-
-<style id="one-services-home-service-details-visible">
-/* Detailed service information — home page only */
-#homePage #homeServices .service-card{display:flex;flex-direction:column;align-items:stretch;min-height:100%;padding:24px}
-#homePage #homeServices .service-card p{display:block!important;visibility:visible!important;opacity:1!important;white-space:normal!important;overflow:visible!important;height:auto!important;max-height:none!important;font-size:14px;line-height:1.7;color:#526579;margin:0 0 15px}
-#homePage #homeServices .service-details-heading{display:block!important;margin:0 0 7px;color:#173b5b;font-size:13px;font-weight:800}
-#homePage #homeServices .service-options-list{display:block!important;visibility:visible!important;opacity:1!important;overflow:visible!important;height:auto!important;max-height:none!important;margin:0 0 18px;padding-left:20px;color:#526579;font-size:13px;line-height:1.85}
-#homePage #homeServices .service-options-list li{display:list-item!important;margin:2px 0;white-space:normal}
-#homePage #homeServices .service-card button{margin-top:auto;align-self:flex-start}
-</style>
-<script id="home-services-render-fallback">
-/* Ensure the public Home page always shows its service details. */
-(function(){
-  const target=document.getElementById("homeServices");
-  if(!target || target.children.length) return;
-  const services=[
-    ["🪪","PAN Card Services","Assistance with new PAN applications, corrections to existing PAN details, and PAN card reprints.",["New PAN Application","PAN Correction","PAN Reprint"]],
-    ["🗳️","Voter ID Services","Assistance with new voter registration, voter ID corrections, address updates, and application status.",["New Voter Registration","Voter ID Correction","Address Change","Voter Status Assistance"]],
-    ["📜","Caste & Income Certificates","Assistance with caste certificates, income certificates, combined certificates, and renewals where available.",["Caste Certificate","Income Certificate","Caste and Income Certificate","Certificate Renewal"]],
-    ["🏛️","Government Applications","Assistance with online applications for government jobs, police recruitment, competitive examinations, and related forms.",["Government Job Application","Police Recruitment Application","Competitive Exam Application","Other Government Application"]],
-    ["🍚","Ration Card Services","Assistance with new ration card applications, adding family members, correcting details, and checking application status.",["New Ration Card Assistance","Add Family Member","Ration Card Correction","Ration Card Status"]],
-    ["🎓","Other Application Services","Assistance with scholarship forms, student bus pass applications, and college or university applications.",["Scholarship Application","Student Bus Pass","College Application","University Application","Other Online Application"]],
-    ["🎨","Order Premium Logo","Order a custom logo, a logo with a matching letter pad, or a professional letter pad design.",["Logo","Logo With Letter Pad","Only Letter Pad"]]
-  ];
-  services.forEach(([icon,name,description,options])=>{
-    const card=document.createElement("article"); card.className="service-card";
-    const symbol=document.createElement("div"); symbol.className="service-icon"; symbol.textContent=icon;
-    const title=document.createElement("h3"); title.textContent=name;
-    const text=document.createElement("p"); text.textContent=description;
-    const heading=document.createElement("h4"); heading.className="service-details-heading"; heading.textContent="Services included:";
-    const list=document.createElement("ul"); list.className="service-options-list";
-    options.forEach(option=>{const li=document.createElement("li");li.textContent=option;list.appendChild(li);});
-    const button=document.createElement("button"); button.type="button"; button.textContent="Login to Apply";
-    button.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("login");});
-    card.append(symbol,title,text,heading,list,button); target.appendChild(card);
-  });
-})();
-</script>
 </body></html>`);
   printWindow.document.close();
 }
@@ -2474,7 +2252,7 @@ async function loadRequests(options={}){
     }
   });
   box.innerHTML="";
-  const sectionTitle=document.getElementById("customerRequestSectionTitle");
+  ;
   if(!requests.length){if(sectionTitle)sectionTitle.hidden=true;return;}
   if(!window.oneServicesCustomerRequestSection)window.oneServicesCustomerRequestSection="pending";
   const selectedSection=window.oneServicesCustomerRequestSection;
@@ -2987,5 +2765,229 @@ showPage("home");
   opacity:.6;cursor:wait;
 }
 </style>
+<style>
+/* FINAL OVERRIDE: customer request root and compact cards */
+#myServiceRequestsPanel #requestHistory{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:1360px!important;
+  margin:0 auto!important;
+  padding:8px 8px!important;
+}
+#myServiceRequestsPanel #requestHistory .request-item{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:1360px!important;
+  margin:0 auto 6px!important;
+  padding:8px!important;
+}
+#myServiceRequestsPanel #requestHistory .request-head{padding-bottom:5px!important;gap:5px!important}
+#myServiceRequestsPanel #requestHistory .request-section{margin-top:4px!important;padding:5px!important}
+#myServiceRequestsPanel #requestHistory .request-section-heading{margin:0 0 3px!important}
+#myServiceRequestsPanel #requestHistory .request-progress{gap:3px!important}
+#myServiceRequestsPanel #requestHistory .request-step{padding:3px 1px!important}
+#myServiceRequestsPanel #requestHistory .request-step .dot{width:17px!important;height:17px!important;margin-bottom:2px!important}
+#myServiceRequestsPanel #requestHistory .request-meta{gap:4px!important;margin:4px 0!important}
+#myServiceRequestsPanel #requestHistory .request-field{padding:4px 6px!important}
+#myServiceRequestsPanel #requestHistory .request-date{margin-top:4px!important;padding-top:4px!important}
+#myServiceRequestsPanel #requestHistory .payment-box{margin-top:4px!important;padding:6px!important}
+#myServiceRequestsPanel #requestHistory .request-section p{margin:2px 0!important;line-height:1.25!important}
+#myServiceRequestsPanel #requestHistory .final-application-download{margin-top:4px!important;padding:6px 9px!important;min-height:30px!important}
+@media(max-width:600px){
+ #myServiceRequestsPanel #requestHistory{padding:8px 4px!important}
+ #myServiceRequestsPanel #requestHistory .request-item{padding:6px!important}
+ #myServiceRequestsPanel #requestHistory .request-section{padding:4px!important}
+}
+</style>
+<style id="one-services-application-list-official-design">
+/* Application List only — clean, accessible, official service-portal presentation */
+#dashboardPage #myServiceRequestsPanel #requestHistory{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:14px!important;
+  width:100%!important;
+  max-width:none!important;
+  margin-top:14px!important;
+  box-sizing:border-box!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory[hidden]{display:none!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory > .request-item{
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:15px!important;
+  box-sizing:border-box!important;
+  background:#fff!important;
+  border:1px solid #d7e0e8!important;
+  border-radius:9px!important;
+  box-shadow:0 1px 3px rgba(25,45,65,.045)!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-head{
+  align-items:flex-start!important;
+  gap:9px!important;
+  padding:0 0 11px!important;
+  border-bottom:1px solid #e6ebf0!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading{flex:1 1 150px!important;min-width:0!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading strong{
+  color:#1d354b!important;font-size:15px!important;font-weight:700!important;line-height:1.4!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading p{
+  margin:4px 0 0!important;color:#647588!important;font-size:12px!important;line-height:1.4!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-status{
+  flex:0 1 auto!important;max-width:100%!important;padding:5px 8px!important;
+  border:1px solid #d8e4ef!important;border-radius:5px!important;
+  background:#f2f6fa!important;color:#294d6c!important;
+  font-size:11px!important;font-weight:700!important;line-height:1.35!important;
+  white-space:normal!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-section{
+  margin:11px 0 0!important;padding:0 0 10px!important;
+  border:0!important;border-bottom:1px solid #edf0f3!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-section-heading{
+  margin:0 0 7px!important;color:#52677b!important;
+  font-size:10px!important;font-weight:800!important;letter-spacing:.45px!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-progress{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step,
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.done,
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.current{
+  min-width:0!important;padding:5px 1px!important;border:0!important;
+  border-radius:4px!important;background:#f5f7f9!important;
+  color:#657588!important;outline:0!important;box-shadow:none!important;
+  font-size:10px!important;line-height:1.25!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.done{background:#eef6f0!important;color:#315e43!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.current{background:#edf3f9!important;color:#254e72!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step .dot{
+  width:19px!important;height:19px!important;margin:0 auto 4px!important;font-size:10px!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-meta{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:8px 0 0!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-field{
+  min-width:0!important;padding:7px 8px!important;border:1px solid #e7ebef!important;
+  border-radius:5px!important;background:#fafbfd!important;box-shadow:none!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-field small{
+  margin:0 0 3px!important;color:#718092!important;font-size:9px!important;font-weight:700!important;letter-spacing:.2px!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-field strong{
+  color:#253d53!important;font-size:12px!important;font-weight:700!important;line-height:1.4!important;overflow-wrap:anywhere!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status{
+  display:block!important;margin:0!important;padding:8px 9px!important;
+  border:1px solid #dce8df!important;border-radius:5px!important;
+  background:#f3f8f4!important;color:#315e43!important;font-size:12px!important;line-height:1.4!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status.pending{
+  border-color:#eadfbd!important;background:#fbf7ec!important;color:#765a20!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status.submitted{
+  border-color:#d7e3ef!important;background:#f1f6fb!important;color:#315779!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .payment-box{
+  padding:10px!important;border:1px solid #dce4ec!important;border-radius:6px!important;background:#f8fafc!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-date{
+  margin-top:auto!important;padding-top:10px!important;border:0!important;color:#788797!important;font-size:11px!important
+}
+@media(max-width:950px){
+  #dashboardPage #myServiceRequestsPanel #requestHistory{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+  #dashboardPage #myServiceRequestsPanel #requestHistory{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  #dashboardPage #myServiceRequestsPanel #requestHistory > .request-item{padding:13px!important}
+}
+</style>
+
+
+
+
+
+
+
+
+<style id="one-services-your-application-reference">
+/* Reference-inspired application status page; scoped only to Your Application */
+#dashboardPage #myServiceRequestsPanel{padding:0!important;overflow:hidden!important;border:1px solid #dce4ec!important;border-radius:13px!important;background:#fff!important;box-shadow:0 4px 16px rgba(24,48,72,.05)!important}
+#dashboardPage #myServiceRequestsPanel .my-application-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dashboardPage #myServiceRequestsPanel .my-application-actions button{margin:0!important;white-space:nowrap}
+#dashboardPage #myServiceRequestsPanel .customer-request-section-title{padding:14px 18px 0;color:#243b53;font-size:17px;font-weight:700}
+@media(max-width:600px){#dashboardPage #myServiceRequestsPanel .my-application-actions{width:100%}#dashboardPage #myServiceRequestsPanel .my-application-actions button{flex:1 1 auto}}
+#dashboardPage #myServiceRequestsPanel .my-applications-heading{padding:18px 22px 12px!important;background:#f4f7fa!important;border-bottom:1px solid #e5ebf0!important}
+#dashboardPage #myServiceRequestsPanel .your-applications-breadcrumb{font-size:13px;color:#77818c;margin-bottom:5px}
+#dashboardPage #myServiceRequestsPanel .your-applications-heading-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#dashboardPage #myServiceRequestsPanel .my-applications-title{font-size:27px!important;letter-spacing:-.45px!important;color:#202b38!important;text-transform:none!important}
+#dashboardPage #myServiceRequestsPanel .my-applications-subtitle{font-size:13px!important;letter-spacing:0!important;color:#707b87!important;font-weight:400!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestRefreshBtn{margin:0!important;white-space:nowrap;border:1px solid #d8e0e8!important;background:#fff!important;color:#273746!important}
+#dashboardPage #myServiceRequestsPanel .your-applications-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 18px;background:#fff;border-bottom:1px solid #e4e9ee}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections{display:flex!important;flex:1 1 auto!important;flex-wrap:nowrap!important;gap:3px!important;padding:0!important;margin:0!important;overflow-x:auto!important;background:#f0f3f6!important;border-radius:10px!important;scrollbar-width:thin}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button{display:inline-flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:45px!important;padding:9px 13px!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;color:#65717d!important;font:600 13px Arial, sans-serif!important;box-shadow:none!important;transform:none!important;white-space:nowrap!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:before,#dashboardPage #myServiceRequestsPanel #customerRequestSections button:after{display:none!important;content:none!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button.active{background:#fff!important;border-color:#e3e8ed!important;color:#263442!important;box-shadow:0 2px 7px rgba(25,45,65,.08)!important}
+#dashboardPage #myServiceRequestsPanel .application-tab-dot{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#d38a27}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="verification"] .application-tab-dot{background:#1596a8}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="approved"] .application-tab-dot{background:#209b58}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="processing"] .application-tab-dot{background:#e88b27}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="completed"] .application-tab-dot{background:#26945a}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="rejected"] .application-tab-dot{background:#d9363e}
+#dashboardPage #myServiceRequestsPanel .application-tab-count{min-width:19px!important;width:auto!important;height:19px!important;padding:0 5px!important;border:0!important;border-radius:10px!important;background:#e9edf1!important;color:#44515e!important;font-size:11px!important;font-weight:800!important;box-shadow:none!important}
+
+
+
+
+#dashboardPage #myServiceRequestsPanel #requestHistory{margin:0!important;padding:0 18px 16px!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-item{border-radius:8px!important}
+@media(max-width:900px){#dashboardPage #myServiceRequestsPanel .your-applications-toolbar{align-items:stretch;flex-direction:column}}
+@media(max-width:600px){#dashboardPage #myServiceRequestsPanel .my-application-actions{width:100%;display:flex;flex-wrap:wrap}#dashboardPage #myServiceRequestsPanel .my-applications-heading{padding:15px!important}#dashboardPage #myServiceRequestsPanel .my-applications-title{font-size:23px!important}#dashboardPage #myServiceRequestsPanel .your-applications-heading-row{align-items:flex-start}#dashboardPage #myServiceRequestsPanel #requestHistory{padding:0 10px 12px!important}}
+</style>
+
+<style id="one-services-home-service-details-visible">
+/* Detailed service information — home page only */
+#homePage #homeServices .service-card{display:flex;flex-direction:column;align-items:stretch;min-height:100%;padding:24px}
+#homePage #homeServices .service-card p{display:block!important;visibility:visible!important;opacity:1!important;white-space:normal!important;overflow:visible!important;height:auto!important;max-height:none!important;font-size:14px;line-height:1.7;color:#526579;margin:0 0 15px}
+#homePage #homeServices .service-details-heading{display:block!important;margin:0 0 7px;color:#173b5b;font-size:13px;font-weight:800}
+#homePage #homeServices .service-options-list{display:block!important;visibility:visible!important;opacity:1!important;overflow:visible!important;height:auto!important;max-height:none!important;margin:0 0 18px;padding-left:20px;color:#526579;font-size:13px;line-height:1.85}
+#homePage #homeServices .service-options-list li{display:list-item!important;margin:2px 0;white-space:normal}
+#homePage #homeServices .service-card button{margin-top:auto;align-self:flex-start}
+</style>
+<script id="home-services-render-fallback">
+/* Ensure the public Home page always shows its service details. */
+(function(){
+  const target=document.getElementById("homeServices");
+  if(!target || target.children.length) return;
+  const services=[
+    ["🪪","PAN Card Services","Assistance with new PAN applications, corrections to existing PAN details, and PAN card reprints.",["New PAN Application","PAN Correction","PAN Reprint"]],
+    ["🗳️","Voter ID Services","Assistance with new voter registration, voter ID corrections, address updates, and application status.",["New Voter Registration","Voter ID Correction","Address Change","Voter Status Assistance"]],
+    ["📜","Caste & Income Certificates","Assistance with caste certificates, income certificates, combined certificates, and renewals where available.",["Caste Certificate","Income Certificate","Caste and Income Certificate","Certificate Renewal"]],
+    ["🏛️","Government Applications","Assistance with online applications for government jobs, police recruitment, competitive examinations, and related forms.",["Government Job Application","Police Recruitment Application","Competitive Exam Application","Other Government Application"]],
+    ["🍚","Ration Card Services","Assistance with new ration card applications, adding family members, correcting details, and checking application status.",["New Ration Card Assistance","Add Family Member","Ration Card Correction","Ration Card Status"]],
+    ["🎓","Other Application Services","Assistance with scholarship forms, student bus pass applications, and college or university applications.",["Scholarship Application","Student Bus Pass","College Application","University Application","Other Online Application"]],
+    ["🎨","Order Premium Logo","Order a custom logo, a logo with a matching letter pad, or a professional letter pad design.",["Logo","Logo With Letter Pad","Only Letter Pad"]]
+  ];
+  services.forEach(([icon,name,description,options])=>{
+    const card=document.createElement("article"); card.className="service-card";
+    const symbol=document.createElement("div"); symbol.className="service-icon"; symbol.textContent=icon;
+    const title=document.createElement("h3"); title.textContent=name;
+    const text=document.createElement("p"); text.textContent=description;
+    const heading=document.createElement("h4"); heading.className="service-details-heading"; heading.textContent="Services included:";
+    const list=document.createElement("ul"); list.className="service-options-list";
+    options.forEach(option=>{const li=document.createElement("li");li.textContent=option;list.appendChild(li);});
+    const button=document.createElement("button"); button.type="button"; button.textContent="Login to Apply";
+    button.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("login");});
+    card.append(symbol,title,text,heading,list,button); target.appendChild(card);
+  });
+})();
+</script>
 </body>
 </html>
