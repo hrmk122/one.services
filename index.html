@@ -1120,6 +1120,19 @@ Do not enter passwords, OTPs, bank PINs or unnecessary sensitive identity inform
 
 <div id="toast" class="toast"></div>
 
+<script>
+/* Keep page navigation available even if the Appwrite SDK or the main app script fails to load. */
+window.showPage = function(name){
+  document.querySelectorAll(".page").forEach(function(page){page.classList.add("hidden");});
+  var target=document.getElementById(name+"Page");
+  if(target) target.classList.remove("hidden");
+  var brand=document.getElementById("homeOnlyBrand");
+  var footer=document.getElementById("homeOnlyFooter");
+  if(brand) brand.classList.toggle("hidden",name!=="home");
+  if(footer) footer.classList.toggle("hidden",name!=="home");
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+</script>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.4.0"></script>
 <script>
 // Appwrite Web SDK 29.4.0. This is a public client configuration; never add an Appwrite API key here.
