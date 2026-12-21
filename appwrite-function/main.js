@@ -159,8 +159,20 @@ export default async ({ req, res, log, error }) => {
       const deleteDb = new TablesDB(adminClient), deleteStorage = new Storage(adminClient), users = new Users(adminClient);
       const profile = await deleteDb.getRow({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, rowId: authUser.$id });
       if (String(profile.role || '').toLowerCase() === 'deleted_customer') return json(res, 200, { ok: true, alreadyDeleted: true }, headers);
-      const requestResult = await deleteDb.listRows({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, queries: [Query.equal('customer_id', authUser.$id), Query.limit(500)] });
-      const ownedRows = requestResult.rows || [], fileIds = new Set();
+      // Read every owned application, not just the first page, so no customer source upload is missed.
+      const ownedRows = [];
+      let cursor = '';
+      while (true) {
+        const queries = [Query.equal('customer_id', authUser.$id), Query.orderAsc('$createdAt'), Query.limit(500)];
+        if (cursor) queries.push(Query.cursorAfter(cursor));
+        const page = await deleteDb.listRows({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, queries });
+        const pageRows = page.rows || [];
+        ownedRows.push(...pageRows);
+        if (pageRows.length < 500) break;
+        cursor = String(pageRows[pageRows.length - 1].$id || '');
+        if (!cursor) throw new Error('Could not continue customer application pagination safely.');
+      }
+      const fileIds = new Set();
       for (const row of ownedRows) {
         const section = String(row.details || '').split(/Uploaded Documents \(private\):/i)[1] || '';
         for (const match of section.matchAll(/fileId:\s*([A-Za-z0-9][A-Za-z0-9._-]*)/g)) fileIds.add(match[1]);
