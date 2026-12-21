@@ -385,6 +385,28 @@ export default async ({ req, res, log, error }) => {
     }
 
 
+    if (action === 'admin_list_deleted_customers') {
+      const [profileResult, requestResult] = await Promise.all([
+        db.listRows({ databaseId: DATABASE_ID, tableId: PROFILES_TABLE_ID, queries: [Query.limit(500)] }),
+        db.listRows({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, queries: [Query.orderDesc('$createdAt'), Query.limit(500)] })
+      ]);
+      const deletedProfiles = (profileResult.rows || []).filter(profile =>
+        String(profile.role || '').toLowerCase() === 'deleted_customer'
+      );
+      const requestsByCustomer = new Map();
+      for (const row of (requestResult.rows || [])) {
+        const customerId = String(row.customer_id || '');
+        if (!customerId) continue;
+        if (!requestsByCustomer.has(customerId)) requestsByCustomer.set(customerId, []);
+        requestsByCustomer.get(customerId).push(row);
+      }
+      const rows = deletedProfiles.map(profile => ({
+        ...profile,
+        applications: requestsByCustomer.get(String(profile.$id || '')) || []
+      })).sort((a, b) => Date.parse(b.$updatedAt || b.$createdAt || 0) - Date.parse(a.$updatedAt || a.$createdAt || 0));
+      return json(res, 200, { ok: true, rows }, headers);
+    }
+
     if (action === 'upload_final_document') {
       const rowId = String(body.rowId || '').trim();
       const fileName = String(body.fileName || 'final-application.pdf').replace(/[^A-Za-z0-9._-]/g, '_').slice(0,100);
