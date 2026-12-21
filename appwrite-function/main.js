@@ -147,6 +147,24 @@ export default async ({ req, res, log, error }) => {
     }
 
 
+    if (action === 'customer_check_deleted_email') {
+      const email = String(body.email || '').trim().toLowerCase();
+      if (!email || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        return json(res, 400, { ok: false, message: 'A valid email address is required.' }, headers);
+      }
+      if (!API_KEY) return json(res, 500, { ok: false, message: 'Server configuration missing: APPWRITE_API_KEY.' }, headers);
+      const checkClient = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY);
+      const checkDb = new TablesDB(checkClient);
+      const matches = await checkDb.listRows({
+        databaseId: DATABASE_ID,
+        tableId: PROFILES_TABLE_ID,
+        queries: [Query.equal('email', email), Query.limit(100)]
+      });
+      const deleted = (matches.rows || []).some(row => String(row.role || '').toLowerCase() === 'deleted_customer');
+      if (deleted) return json(res, 403, { ok: false, deletedAccount: true, message: 'This account was permanently deleted. Please register a new account to use ONE SERVICES.' }, headers);
+      return json(res, 200, { ok: true, deletedAccount: false }, headers);
+    }
+
     if(action==='customer_send_helpdesk'||action==='customer_list_helpdesk'){const userJwt=String(body.user_jwt||req.headers?.['x-appwrite-user-jwt']||req.headers?.['X-Appwrite-User-JWT']||'');if(!userJwt)return json(res,401,{ok:false,message:'Customer login required.'},headers);const userClient=new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setJWT(userJwt);const authUser=await new Account(userClient).get();if(!API_KEY)return json(res,500,{ok:false,message:'Server configuration missing: APPWRITE_API_KEY.'},headers);const hdb=new TablesDB(new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY));if(action==='customer_send_helpdesk'){const subject=String(body.subject||'').trim().slice(0,200),message=String(body.message||'').trim().slice(0,5000),requestId=String(body.request_id||'').trim().slice(0,100);if(!subject||!message)return json(res,400,{ok:false,message:'Subject and message are required.'},headers);let profile={};try{profile=await hdb.getRow({databaseId:DATABASE_ID,tableId:PROFILES_TABLE_ID,rowId:authUser.$id});}catch{}const row=await hdb.createRow({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,rowId:ID.unique(),data:{customer_id:authUser.$id,customer_name:String(profile.full_name||authUser.name||'Customer').slice(0,150),customer_email:String(authUser.email||profile.email||'').slice(0,254),request_id:requestId,subject,message,sender_type:'customer',status:'open',admin_seen:false}});let emailNotified=false;if(RESEND_API_KEY&&EMAIL_FROM){try{const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:EMAIL_FROM,to:[NOTIFICATION_EMAIL],subject:'ONE SERVICES Help Desk: '+subject,text:'New Help Desk message\nCustomer: '+(profile.full_name||authUser.name||'Customer')+'\nEmail: '+(authUser.email||'')+'\nRequest ID: '+requestId+'\n\n'+message})});emailNotified=mail.ok;}catch(e){log?.('Help Desk email error: '+(e?.message||String(e)));}}return json(res,201,{ok:true,row,emailNotified},headers);}const result=await hdb.listRows({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,queries:[Query.equal('customer_id',authUser.$id),Query.orderDesc('$createdAt'),Query.limit(100)]});const cutoff=Date.now()-24*60*60*1000;const fresh=[];for(const row of (result.rows||[])){if(Date.parse(row.$createdAt||0)<cutoff){try{await hdb.deleteRow({databaseId:DATABASE_ID,tableId:HELPDESK_TABLE_ID,rowId:row.$id});}catch(e){log?.('Help Desk expiry cleanup: '+(e?.message||String(e)));}}else fresh.push(row);}return json(res,200,{ok:true,rows:fresh},headers);}
     // Delete customer source uploads, retain application/payment history, disable Auth login.
     if (action === 'customer_delete_account') {
