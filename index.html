@@ -548,6 +548,7 @@ function googleTranslateElementInit(){
 <p>SLN Madhu H R Digital Assistant Partner</p>
 <div class="actions">
 <button class="btn gold" onclick="showPage('services')">Explore Services</button>
+<button class="btn lightbtn" id="homePageRefreshBtn" type="button" onclick="window.location.reload()">↻ Refresh</button>
 <button class="btn lightbtn" onclick="showPage('login')">Customer Login</button> <a class="btn gold" href="admin-login.html" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Admin Login</a>
 </div>
 </div>
@@ -945,7 +946,7 @@ Already have an account?
   <div class="your-applications-breadcrumb">Home / My Application</div>
   <div class="your-applications-heading-row">
     <div><div class="my-applications-title">My Application</div><div class="my-applications-subtitle">Check application status and view your submitted service details.</div></div>
-    <div class="my-application-actions"><button id="customerNewApplicationsBtn" class="btn primary" type="button">＋ New Applications</button><button id="customerRequestRefreshBtn" class="btn secondary" type="button">↻ Refresh</button></div>
+    <div class="my-application-actions"><button id="customerNewApplicationsBtn" class="btn primary" type="button">＋ New Applications</button><button id="customerDashboardRefreshBtn" class="btn secondary" type="button" onclick="window.location.reload()">↻ Refresh Page</button></div>
   </div>
 </div>
 <div class="your-applications-toolbar">
@@ -2361,8 +2362,6 @@ function saveHiddenCompletedRequestIds(ids){
 async function loadRequests(options={}){
   bindCustomerApplicationActions();
   if(!currentUser)return;
-  const refreshButton=document.getElementById("customerRequestRefreshBtn");
-  if(refreshButton&&!refreshButton.dataset.bound){refreshButton.dataset.bound="1";refreshButton.addEventListener("click",async()=>{if(refreshButton.disabled)return;const old=refreshButton.textContent;refreshButton.disabled=true;refreshButton.textContent="Refreshing…";try{await loadRequests();toast("Applications refreshed.");}catch(e){toast("Could not refresh applications.");}finally{refreshButton.disabled=false;refreshButton.textContent=old;}});}
   const box=document.getElementById("requestHistory");
   const focused=box.contains(document.activeElement);
   // Keep payment inputs intact while a customer is entering a UTR.
