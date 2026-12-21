@@ -1507,7 +1507,7 @@ document.getElementById("registerForm").addEventListener("submit",async function
     this.reset();
     document.getElementById("registrationOtp").value="";
     showPage("verifyEmail");
-    toast("Account created. Check your email for the six-digit verification code.");
+    
   }catch(err){
     console.error("Appwrite registration error:",err);
     toast(appwriteErrorMessage(err,"Could not create account. Check the email and Appwrite configuration."));
@@ -1535,7 +1535,7 @@ async function verifyRegistrationOtp(){
     saveOtpState("oneServicesPendingName",null);
     saveOtpState("oneServicesPendingMobile",null);
     updateDashboard();
-    toast("Email verified. Your account is ready!");
+    toast("Account successfully created");
     showPage("dashboard");
   }catch(err){
     console.error("Appwrite email verification error:",err);
@@ -1570,7 +1570,7 @@ document.getElementById("loginForm").addEventListener("submit",async function(e)
     currentUser=await ensureActiveCustomerProfile(await account.get());
     updateDashboard();
     this.reset();
-    toast("Login successful!");
+    toast("Login successful");
     showPage("dashboard");
   }catch(err){
     console.error("Appwrite password login error:",err);
@@ -1660,7 +1660,7 @@ async function deleteMyAccount(){
     clearCustomerSessionMarker();try{await account.deleteSession({sessionId:"current"});}catch(_){}
     currentUser=null;if(window.oneServicesCustomerStatusPoll){clearInterval(window.oneServicesCustomerStatusPoll);window.oneServicesCustomerStatusPoll=null;}
     document.getElementById("loginNav").classList.remove("hidden");document.getElementById("dashboardNav").classList.add("hidden");
-    toast("Account deleted. Application and payment history is retained for administration.");showPage("home");
+    toast("Account permanently deleted");showPage("home");
   }catch(err){console.error("Account deletion error:",err);toast(err.message||"Could not delete account. Contact support.");}
 }
 
@@ -1672,7 +1672,7 @@ async function logout(){
   if(window.oneServicesCustomerStatusPoll){clearInterval(window.oneServicesCustomerStatusPoll);window.oneServicesCustomerStatusPoll=null;}
   document.getElementById("loginNav").classList.remove("hidden");
   document.getElementById("dashboardNav").classList.add("hidden");
-  toast("Logged out successfully.");
+  toast("Account logged out");
   showPage("home");
 }
 
