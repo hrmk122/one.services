@@ -225,7 +225,7 @@ export default async ({ req, res, log, error }) => {
         const fileId = String(body.fileId || '').trim();
         if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(fileId)) return json(res, 400, { ok: false, message: 'Invalid uploaded document ID.' }, headers);
         // Only allow deletion while Pending; Admin review/work locks source documents.
-        if (String(row.status || 'pending').toLowerCase() !== 'pending') return json(res, 403, { ok: false, message: 'Document deletion is locked because Admin has already reviewed this application or work has started. Contact ONE SERVICES Help Desk for assistance.' }, headers);
+        if (!['completed', 'rejected'].includes(String(row.status || '').toLowerCase())) return json(res, 403, { ok: false, message: 'Uploaded documents can be deleted only after the application is Completed or Rejected.' }, headers);
         const oldDetails = String(row.details || '');
         const privatePart = oldDetails.split(/Uploaded Documents \(private\):/i)[1] || '';
         const ownedFile = privatePart.split(/\r?\n/).some(line => {
