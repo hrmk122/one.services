@@ -1412,19 +1412,21 @@ const description=document.createElement("p");
 description.textContent=service.description;
 
 
-const button=document.createElement("button");
-button.type="button";
-button.textContent=mode==="dashboard"?"Apply for Service →":"Login to Apply";
-
-button.onclick=()=>{
-if(mode==="dashboard"){
-openService(service.name);
+if(mode!=="home"){
+  const button=document.createElement("button");
+  button.type="button";
+  button.textContent=mode==="dashboard"?"Apply for Service →":"Login to Apply";
+  button.onclick=()=>{
+    if(mode==="dashboard"){
+      openService(service.name);
+    }else{
+      showPage("login");
+    }
+  };
+  card.append(icon,heading,description,button);
 }else{
-showPage("login");
+  card.append(icon,heading,description);
 }
-};
-
-card.append(icon,heading,description,button);
 
 return card;
 }
@@ -1432,7 +1434,7 @@ return card;
 function renderServices(){
 
 document.getElementById("homeServices").replaceChildren(
-...SERVICES.map(s=>makeServiceCard(s,"public"))
+...SERVICES.map(s=>makeServiceCard(s,"home"))
 );
 
 document.getElementById("allServices").replaceChildren(
@@ -2970,9 +2972,7 @@ showPage("home");
     const symbol=document.createElement("div"); symbol.className="service-icon"; symbol.textContent=icon;
     const title=document.createElement("h3"); title.textContent=name;
     const text=document.createElement("p"); text.textContent=description;
-        const button=document.createElement("button"); button.type="button"; button.textContent="Login to Apply";
-    button.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("login");});
-    card.append(symbol,title,text,button); target.appendChild(card);
+        card.append(symbol,title,text); target.appendChild(card);
   });
 })();
 </script>
