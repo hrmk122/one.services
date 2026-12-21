@@ -1574,7 +1574,10 @@ document.getElementById("loginForm").addEventListener("submit",async function(e)
     showPage("dashboard");
   }catch(err){
     console.error("Appwrite password login error:",err);
-    toast(appwriteErrorMessage(err,"Login failed. Check your email and password."));
+    const authType=String(err&&err.type||"").toLowerCase();
+    const authMessage=String(err&&err.message||"");
+    const notFound=/user_not_found|user_invalid_credentials|user_unauthorized/i.test(authType)||/user not found|invalid credentials|user with the requested/i.test(authMessage);
+    toast(notFound?"This email or number does not exist.":appwriteErrorMessage(err,"Login failed. Check your email and password."));
   }
 });
 
@@ -1600,7 +1603,13 @@ async function sendLoginOtp(){
     document.getElementById("loginOtpSection").classList.remove("hidden");
     document.getElementById("loginOtp").value="";
     toast("If the email can sign in, a six-digit OTP has been sent.");
-  }catch(err){console.error("Appwrite email OTP error:",err);toast(appwriteErrorMessage(err,"Could not send login OTP."));}
+  }catch(err){
+    console.error("Appwrite email OTP error:",err);
+    const authType=String(err&&err.type||"").toLowerCase();
+    const authMessage=String(err&&err.message||"");
+    const notFound=/user_not_found|user_invalid_credentials|user_unauthorized/i.test(authType)||/user not found|invalid credentials|user with the requested/i.test(authMessage);
+    toast(notFound?"This email or number does not exist.":appwriteErrorMessage(err,"Could not send login OTP."));
+  }
 }
 
 async function verifyLoginOtp(){
