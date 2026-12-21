@@ -789,11 +789,11 @@ Already have an account?
 
 <div class="panel section" id="customerHelpDesk"><div id="helpDeskChat" class="hidden" style="margin-top:0;border:1px solid #d7e3dc;border-radius:16px;overflow:hidden;background:#efeae2"><div style="display:flex;align-items:center;gap:11px;padding:13px 15px;background:#075e54;color:white"><div style="font-size:25px">🤖</div><div style="flex:1"><strong style="display:block">ONE SERVICES Help Desk</strong><small>Customer Support · Live chat</small></div><button id="closeCustomerHelpDesk" type="button" aria-label="Close Help Desk" style="border:0;background:transparent;color:white;font-size:25px;padding:2px 8px;cursor:pointer">✕</button></div><div id="customerHelpDeskMessages" aria-live="polite" style="height:340px;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px;background-color:#efeae2;background-image:radial-gradient(#d8d2c8 0.6px,transparent 0.6px);background-size:12px 12px"></div><form id="customerHelpDeskForm" style="display:flex;align-items:end;gap:8px;padding:10px;background:#f7f7f7"><input id="helpDeskSubject" type="hidden" value="Help Desk Support"><textarea id="helpDeskMessage" rows="1" maxlength="5000" required placeholder="Type a message..." style="flex:1;resize:vertical;min-height:44px;max-height:110px;margin:0;border-radius:22px;padding:12px 15px"></textarea><button class="btn primary" type="submit" style="min-width:76px;border-radius:22px">➤ Send</button></form><p id="helpDeskStatus" class="muted" role="status" style="margin:0;padding:0 14px 9px;background:#f7f7f7"></p></div></div>
 
-<div class="section-title" id="dashboardServicesSection">
+<div class="section-title hidden" id="dashboardServicesSection">
 <h2>New Applications</h2>
 <p>Select any service below to start a new application.</p>
 </div>
-<div class="service-grid" id="dashboardServices" aria-label="Available customer services"></div>
+<div class="service-grid hidden" id="dashboardServices" aria-label="Available customer services"></div>
 
 
 
@@ -1357,6 +1357,9 @@ function bindCustomerApplicationActions(){
     newButton.dataset.bound="1";
     newButton.addEventListener("click",()=>{
       const section=document.getElementById("dashboardServicesSection");
+      const services=document.getElementById("dashboardServices");
+      if(section)section.classList.remove("hidden");
+      if(services)services.classList.remove("hidden");
       if(section){section.scrollIntoView({behavior:"smooth",block:"start"});}
     });
   }
