@@ -2415,12 +2415,14 @@ async function loadRequests(options={}){
     }
   });
   box.innerHTML="";
-  if(!requests.length){box.textContent="No applications yet. Your submitted applications will appear here.";return;}
+  const sectionTitle=document.getElementById("customerRequestSectionTitle");
+  if(!requests.length){if(sectionTitle)sectionTitle.hidden=true;return;}
   if(!window.oneServicesCustomerRequestSection)window.oneServicesCustomerRequestSection="pending";
   const selectedSection=window.oneServicesCustomerRequestSection;
   box.hidden=false;
   const visibleRequests=requests.filter(request=>sectionKey(request)===selectedSection);
-  if(!visibleRequests.length){box.textContent="No applications in this section yet.";return;}
+  if(!visibleRequests.length){if(sectionTitle)sectionTitle.hidden=true;return;}
+  if(sectionTitle)sectionTitle.hidden=false;
   visibleRequests.forEach(request=>{
     const item=document.createElement("article");item.className="request-item container";
     const raw=String(request.status||"pending").toLowerCase();
