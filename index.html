@@ -1398,9 +1398,11 @@ heading.textContent=service.name;
 const description=document.createElement("p");
 description.textContent=service.description;
 
+const detailsHeading=document.createElement("h4");
+detailsHeading.className="service-details-heading";
+detailsHeading.textContent="Services included:";
 const details=document.createElement("ul");
 details.className="service-options-list";
-details.style.cssText="margin:0 0 16px;padding-left:20px;color:var(--muted);font-size:13px;line-height:1.8";
 (service.options||[]).forEach(option=>{
   const item=document.createElement("li");
   item.textContent=option;
@@ -1419,7 +1421,7 @@ showPage("login");
 }
 };
 
-card.append(icon,heading,description,details,button);
+card.append(icon,heading,description,detailsHeading,details,button);
 
 return card;
 }
@@ -2246,6 +2248,16 @@ function openPaymentAcknowledgement(request){
 #dashboardPage #myServiceRequestsPanel #requestHistory .request-item{border-radius:8px!important}
 @media(max-width:900px){#dashboardPage #myServiceRequestsPanel .your-applications-toolbar{align-items:stretch;flex-direction:column}}
 @media(max-width:600px){#dashboardPage #myServiceRequestsPanel .my-application-actions{width:100%;display:flex;flex-wrap:wrap}#dashboardPage #myServiceRequestsPanel .my-applications-heading{padding:15px!important}#dashboardPage #myServiceRequestsPanel .my-applications-title{font-size:23px!important}#dashboardPage #myServiceRequestsPanel .your-applications-heading-row{align-items:flex-start}#dashboardPage #myServiceRequestsPanel #requestHistory{padding:0 10px 12px!important}}
+</style>
+
+<style id="one-services-home-service-details-visible">
+/* Detailed service information — home page only */
+#homePage #homeServices .service-card{display:flex;flex-direction:column;align-items:stretch;min-height:100%;padding:24px}
+#homePage #homeServices .service-card p{display:block!important;visibility:visible!important;opacity:1!important;white-space:normal!important;overflow:visible!important;height:auto!important;max-height:none!important;font-size:14px;line-height:1.7;color:#526579;margin:0 0 15px}
+#homePage #homeServices .service-details-heading{display:block!important;margin:0 0 7px;color:#173b5b;font-size:13px;font-weight:800}
+#homePage #homeServices .service-options-list{display:block!important;visibility:visible!important;opacity:1!important;overflow:visible!important;height:auto!important;max-height:none!important;margin:0 0 18px;padding-left:20px;color:#526579;font-size:13px;line-height:1.85}
+#homePage #homeServices .service-options-list li{display:list-item!important;margin:2px 0;white-space:normal}
+#homePage #homeServices .service-card button{margin-top:auto;align-self:flex-start}
 </style>
 </body></html>`);
   printWindow.document.close();
