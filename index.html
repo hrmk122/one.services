@@ -2173,6 +2173,7 @@ function renderOfficialFormFields(){
  title.textContent=getOfficialFormMapping()+" — Applicant details";
  fields.forEach(([key,label,type,required,options])=>{
   const wrap=document.createElement("div");wrap.style.cssText="min-width:0";
+  if(key.startsWith("office_")){wrap.dataset.officeFields="true";wrap.hidden=true;}
   const lab=document.createElement("label");lab.textContent=label+(required?" *":"");lab.style.cssText="display:block;font-weight:600;margin-bottom:5px";
   let input;
   if(type.startsWith("location-")){
@@ -2195,12 +2196,25 @@ function renderOfficialFormFields(){
   wrap.append(lab,input);host.append(wrap);
  });
  section.classList.remove("hidden");
+ const communication=document.getElementById("official_communication_address");
+ if(communication){
+  const toggleOfficeFields=()=>{
+   const show=communication.value==="Office Address";
+   host.querySelectorAll("[data-office-fields]").forEach(wrap=>{
+    wrap.hidden=!show;
+    const field=wrap.querySelector("[data-official-key]");
+    if(field)field.required=false;
+   });
+  };
+  communication.addEventListener("change",toggleOfficeFields);
+  toggleOfficeFields();
+ }
  if(service==="PAN Card Services"&&option==="New PAN Application")setupPanLocationDropdowns();
 }
 function collectOfficialFormData(){
  const out={};
  document.querySelectorAll("#officialFormFields [data-official-key]").forEach(el=>{
-  if(el.type==="file")return;
+  if(el.type==="file"||el.closest("[data-office-fields]")?.hidden)return;
   if(el.multiple){const values=[...el.selectedOptions].map(o=>o.value);if(values.length)out[el.dataset.officialKey]=values.join(", ");}
   else if(String(el.value||"").trim())out[el.dataset.officialKey]=String(el.value).trim();
  });
