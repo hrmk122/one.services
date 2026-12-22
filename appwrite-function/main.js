@@ -458,6 +458,20 @@ export default async ({ req, res, log, error }) => {
       return json(res, 200, { ok: true, viewUrl, downloadUrl, expiresAt: expire }, headers);
     }
 
+    if (action === 'admin_save_ao_details') {
+      const rowId = String(body.rowId || '').trim();
+      if (!rowId) return json(res, 400, { ok: false, message: 'rowId is required.' }, headers);
+      const existing = await db.getRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId });
+      const ao = body.ao && typeof body.ao === 'object' ? body.ao : {};
+      const clean = { area: String(ao.area || '').trim().slice(0,80), type: String(ao.type || '').trim().slice(0,80), range: String(ao.range || '').trim().slice(0,80), number: String(ao.number || '').trim().slice(0,80) };
+      const marker = '[[ADMIN_AO_DETAILS]]';
+      const current = String(existing.admin_note || '');
+      const note = current.replace(new RegExp('\\\\[\\\\[ADMIN_AO_DETAILS\\\\]\\\\][A-Za-z0-9+/=]*'), '').trim();
+      const encoded = Buffer.from(JSON.stringify(clean), 'utf8').toString('base64');
+      await db.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId, data: { admin_note: (note ? note + '\\n' : '') + marker + encoded } });
+      return json(res, 200, { ok: true, ao: clean }, headers);
+    }
+
     if (action === 'update_request') {
       const rowId = String(body.rowId || '').trim();
       const status = String(body.status || '').trim().toLowerCase();
