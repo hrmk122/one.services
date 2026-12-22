@@ -1999,7 +1999,7 @@ function showCustomerApplicationPreview(){
   const isLogo=selectedService?.name==="Order Premium Logo";
   const type=isLogo?document.getElementById("logoServiceType").value:document.getElementById("serviceOption").value;
   if(!selectedService||!type){toast(isLogo?"Select which type of logo you need.":"Select your required service.");return;}
-  const fields=[];
+  const fields=[["Customer Name",currentUser?.name||""],["Registered Email",currentUser?.email||""],["Registered Mobile",currentUser?.mobile||""]];
   if(isLogo){
     [["Logo Type","logoServiceType"],["Category","logoCategory"],["Company Name","companyName"],["Company Tagline","companyTagline"],["Description","logoDescription"],["Preferred Color","preferredColor"],["Address","logoAddress"],["Mobile 1","logoMobile1"],["Mobile 2","logoMobile2"],["Email","logoEmail"],["Alternative Email","logoAltEmail"]].forEach(([label,id])=>fields.push([label,document.getElementById(id)?.value||""]));
   }else{
