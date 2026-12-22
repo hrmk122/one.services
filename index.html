@@ -1060,9 +1060,18 @@ Already have an account?
 Do not enter passwords, OTPs, bank PINs or unnecessary sensitive identity information here.
 </div>
 
-<button class="btn primary full" type="submit">Submit Request</button>
+<button class="btn primary full" type="submit">Preview Application</button>
 </form>
 
+<section id="applicationPreviewPanel" class="panel hidden" style="margin-top:18px;border:1px solid #b9d2e8">
+<h3 style="color:#123b60">Application Preview</h3>
+<p class="muted" style="margin:6px 0 12px">Please verify the selected service, entered details and uploaded document names before confirming.</p>
+<div id="applicationPreviewContent"></div>
+<div class="actions" style="margin-top:16px">
+<button class="btn secondary" type="button" id="editApplicationBtn">← Edit Application</button>
+<button class="btn primary" type="button" id="confirmApplicationBtn">Confirm &amp; Submit</button>
+</div>
+</section>
 <div id="notifyOwner" class="success-box hidden" role="status" aria-live="polite">
 <h3>Request Submitted Successfully!</h3>
 <p id="requestConfirmation">Your service request has been received successfully. Please check your customer dashboard for updates.</p>
@@ -1963,11 +1972,76 @@ priceBox.innerHTML =
 priceBox.classList.remove("hidden");
 });
 
+// CUSTOMER APPLICATION PREVIEW — first submit opens preview; only explicit confirmation saves the request.
+window.oneServicesConfirmSubmit=false;
+function escapeApplicationPreview(value){
+  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function getOfficialFormMapping(){
+  const service=String(selectedService?.name||"");
+  const option=String(document.getElementById("serviceOption")?.value||"");
+  const map={
+    "PAN Card Services":{
+      "New PAN Application":"Form 93 — New PAN application (Indian individual)",
+      "PAN Correction":"PAN CR-01 — PAN correction (individual)",
+      "PAN Reprint":"Existing PAN reprint / reissue process"
+    },
+    "Voter ID Services":{
+      "New Voter Registration":"Election Commission Form 6 — New voter registration",
+      "Voter ID Correction":"Election Commission Form 8 — Voter details correction",
+      "Address Change":"Election Commission Form 8 — Shifting of residence / address update",
+      "Voter Status Assistance":"Voter status assistance — no new application form"
+    }
+  };
+  return map[service]?.[option] || "ONE SERVICES service application — official portal / department form depends on the selected service";
+}
+function showCustomerApplicationPreview(){
+  const isLogo=selectedService?.name==="Order Premium Logo";
+  const type=isLogo?document.getElementById("logoServiceType").value:document.getElementById("serviceOption").value;
+  if(!selectedService||!type){toast(isLogo?"Select which type of logo you need.":"Select your required service.");return;}
+  const fields=[];
+  if(isLogo){
+    [["Logo Type","logoServiceType"],["Category","logoCategory"],["Company Name","companyName"],["Company Tagline","companyTagline"],["Description","logoDescription"],["Preferred Color","preferredColor"],["Address","logoAddress"],["Mobile 1","logoMobile1"],["Mobile 2","logoMobile2"],["Email","logoEmail"],["Alternative Email","logoAltEmail"]].forEach(([label,id])=>fields.push([label,document.getElementById(id)?.value||""]));
+  }else{
+    fields.push(["Additional Details",document.getElementById("serviceDetails")?.value||""]);
+  }
+  const docs=getSelectedDocuments();
+  const mapping=getOfficialFormMapping();
+  const host=document.getElementById("applicationPreviewContent");
+  const safe=escapeApplicationPreview;
+  host.innerHTML='<div style="padding:12px;background:#f3f8fd;border-radius:9px;margin-bottom:12px"><strong>Service:</strong> '+safe(selectedService.name)+'<br><strong>Selected option:</strong> '+safe(type)+'<br><strong>Mapped form:</strong> '+safe(mapping)+'</div>'+
+    '<h4 style="margin:12px 0 6px">Entered information</h4>'+
+    (fields.some(x=>String(x[1]).trim())?fields.filter(x=>String(x[1]).trim()).map(([label,value])=>'<div style="padding:7px 0;border-bottom:1px solid #e6edf3"><small style="color:#68798a">'+safe(label)+'</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+safe(value)+'</div></div>').join(""):'<p class="muted">No additional details entered.</p>')+
+    '<h4 style="margin:14px 0 6px">Uploaded documents</h4>'+
+    (docs.length?'<ul>'+docs.map(x=>'<li>'+safe(x.label)+' — '+safe(x.file.name)+'</li>').join("")+'</ul>':'<p class="muted">No documents uploaded.</p>')+
+    '<p class="notice" style="margin-top:12px">Check all details carefully. You can go back and edit before final submission. Government application approval and official portal submission are separate from this ONE SERVICES request.</p>';
+  document.getElementById("serviceForm").classList.add("hidden");
+  document.getElementById("applicationPreviewPanel").classList.remove("hidden");
+  document.getElementById("applicationPreviewPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("editApplicationBtn")?.addEventListener("click",()=>{
+  document.getElementById("applicationPreviewPanel").classList.add("hidden");
+  document.getElementById("serviceForm").classList.remove("hidden");
+  document.getElementById("serviceForm").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("confirmApplicationBtn")?.addEventListener("click",()=>{
+  window.oneServicesConfirmSubmit=true;
+  document.getElementById("applicationPreviewPanel").classList.add("hidden");
+  document.getElementById("serviceForm").classList.remove("hidden");
+  document.getElementById("serviceForm").requestSubmit();
+});
+
 // SUBMIT REQUEST
 
 document.getElementById("serviceForm").addEventListener("submit",async function(e){
 
 e.preventDefault();
+
+if(!window.oneServicesConfirmSubmit){
+  showCustomerApplicationPreview();
+  return;
+}
+window.oneServicesConfirmSubmit=false;
 
 if(!currentUser){
 toast("Please login again.");
