@@ -1384,7 +1384,7 @@ async function getRequests(){
       totalAmount!==null && Number(totalAmount)>0 &&
       Math.abs(Number(totalAmount)-(Number(serviceCharge)+Number(applicationFee)))<0.01;
     const paymentStatus=["pending","submitted","verified"].includes(storedPayment) ? storedPayment : (storedPayment==="unpaid" ? "pending" : (paymentMatch?paymentMatch[1].toLowerCase():(amountAssigned?"pending":"not_set")));
-    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",adminNote:String(row.admin_note||row.rejection_reason||row.rejectionReason||"").trim(),amount:amountAssigned?totalAmount:null,serviceCharge:amountAssigned?serviceCharge:null,applicationFee:amountAssigned?applicationFee:null,paymentStatus,pdfUrl:row.pdf_url||"",transactionId:row.transaction_id||"",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
+    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",adminNote:String(row.admin_note||row.rejection_reason||row.rejectionReason||"").replace(/\\[\\[ADMIN_AO_DETAILS\\]\\][A-Za-z0-9+/=]*/g,"").trim(),amount:amountAssigned?totalAmount:null,serviceCharge:amountAssigned?serviceCharge:null,applicationFee:amountAssigned?applicationFee:null,paymentStatus,pdfUrl:row.pdf_url||"",transactionId:row.transaction_id||"",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
   });
 }
 
