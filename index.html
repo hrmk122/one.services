@@ -1929,6 +1929,123 @@ const OFFICIAL_FORM_FIELDS={
    ["other_address_proof","Other residence proof (if selected)","text",false],
    ["place","Place","text",true],["declaration_date","Date","date",true],["applicant_signature","Applicant signature / thumb impression","file",false]
   ]
+ },
+ "Caste & Income Certificates":{
+  "Caste Certificate":[
+   ["applicant_name","Applicant Full Name","text",true],["father_or_guardian","Father / Guardian Name","text",true],["mother_name","Mother Name","text",false],
+   ["date_of_birth","Date of Birth","date",true],["gender","Gender","select",true,["Male","Female","Other"]],
+   ["category_caste","Caste / Community","text",true],["sub_caste","Sub-caste (if applicable)","text",false],["religion","Religion","text",false],
+   ["aadhaar_number","Aadhaar Number","text",false],["ration_card_number","Ration Card Number (if available)","text",false],
+   ["address","Full Residential Address","textarea",true],["district","District","text",true],["taluk","Taluk","text",true],["village_ward","Village / Ward","text",true],["pincode","PIN Code","text",true],
+   ["purpose","Purpose for Certificate","text",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Income Certificate":[
+   ["applicant_name","Applicant Full Name","text",true],["father_or_guardian","Father / Guardian Name","text",true],["date_of_birth","Date of Birth","date",false],
+   ["aadhaar_number","Aadhaar Number","text",false],["ration_card_number","Ration Card Number (if available)","text",false],
+   ["address","Full Residential Address","textarea",true],["district","District","text",true],["taluk","Taluk","text",true],["village_ward","Village / Ward","text",true],["pincode","PIN Code","text",true],
+   ["family_members","Number of Family Members","number",true],["occupation","Applicant / Family Occupation","text",true],["annual_income","Total Annual Family Income (₹)","number",true],
+   ["income_sources","Sources of Income","textarea",true],["purpose","Purpose for Certificate","text",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Caste and Income Certificate":[
+   ["applicant_name","Applicant Full Name","text",true],["father_or_guardian","Father / Guardian Name","text",true],["mother_name","Mother Name","text",false],
+   ["date_of_birth","Date of Birth","date",true],["gender","Gender","select",true,["Male","Female","Other"]],
+   ["category_caste","Caste / Community","text",true],["sub_caste","Sub-caste (if applicable)","text",false],["religion","Religion","text",false],
+   ["aadhaar_number","Aadhaar Number","text",false],["ration_card_number","Ration Card Number","text",false],
+   ["address","Full Residential Address","textarea",true],["district","District","text",true],["taluk","Taluk","text",true],["village_ward","Village / Ward","text",true],["pincode","PIN Code","text",true],
+   ["family_members","Number of Family Members","number",true],["occupation","Family Occupation","text",true],["annual_income","Total Annual Family Income (₹)","number",true],["income_sources","Sources of Income","textarea",true],
+   ["purpose","Purpose for Certificate","text",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Certificate Renewal":[
+   ["applicant_name","Applicant Full Name","text",true],["certificate_type","Existing Certificate Type","text",true],["certificate_number","Existing Certificate Number","text",true],
+   ["issue_date","Date of Issue","date",false],["expiry_date","Expiry Date (if any)","date",false],["reason_renewal","Reason for Renewal","textarea",true],
+   ["aadhaar_number","Aadhaar Number","text",false],["address","Current Residential Address","textarea",true],["district","District","text",true],["taluk","Taluk","text",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ]
+ },
+ "Government Applications":{
+  "Government Job Application":[
+   ["applicant_name","Full Name as per certificates","text",true],["date_of_birth","Date of Birth","date",true],["gender","Gender","select",true,["Male","Female","Other"]],
+   ["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",true],["address","Full Address","textarea",true],
+   ["post_name","Post / Job Title","text",true],["department","Recruiting Department / Organisation","text",true],["notification_number","Notification Number / Year","text",false],
+   ["qualification","Highest Educational Qualification","text",true],["category","Category / Reservation (if applicable)","text",false],["registration_number","Employment / Candidate Registration Number (if any)","text",false],
+   ["language","Preferred Exam / Communication Language (if asked)","text",false],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Police Recruitment Application":[
+   ["applicant_name","Full Name as per certificates","text",true],["date_of_birth","Date of Birth","date",true],["gender","Gender","select",true,["Male","Female","Other"]],
+   ["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",true],["address","Full Address","textarea",true],
+   ["post_name","Recruitment Post (Constable / SI / Other)","text",true],["notification_number","Notification Number / Year","text",true],["qualification","Educational Qualification","text",true],
+   ["category","Category / Reservation (if applicable)","text",false],["height_cm","Height in cm (if notification asks)","number",false],["chest_cm","Chest measurement in cm (if notification asks)","number",false],
+   [" ಕನ್ನಡ","Kannada Language / Study Eligibility details (if applicable)","textarea",false],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Competitive Exam Application":[
+   ["applicant_name","Full Name as per certificates","text",true],["date_of_birth","Date of Birth","date",true],["gender","Gender","select",true,["Male","Female","Other"]],
+   ["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",true],["address","Full Address","textarea",true],
+   ["exam_name","Name of Competitive Examination","text",true],["exam_year","Exam Year / Session","text",true],["notification_number","Notification / Advertisement Number","text",false],
+   ["qualification","Educational Qualification","text",true],["category","Category / Reservation (if applicable)","text",false],["exam_centre","Preferred Exam Centre (if allowed)","text",false],
+   ["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Other Government Application":[
+   ["applicant_name","Applicant Full Name","text",true],["date_of_birth","Date of Birth (if required)","date",false],["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",false],
+   ["address","Full Address","textarea",true],["scheme_name","Scheme / Application Name","text",true],["department","Department / Portal","text",true],["notification_number","Notification / Reference Number (if any)","text",false],
+   ["eligibility_details","Eligibility Details / Relevant Information","textarea",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ]
+ },
+ "Ration Card Services":{
+  "New Ration Card Assistance":[
+   ["head_name","Head of Family Full Name","text",true],["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",false],
+   ["address","Full Residential Address","textarea",true],["district","District","text",true],["taluk","Taluk","text",true],["village_ward","Village / Ward","text",true],["pincode","PIN Code","text",true],
+   ["family_count","Total Number of Family Members","number",true],["family_details","Each family member: name, relationship, date of birth, gender","textarea",true],
+   ["existing_card","Do you already have a ration card?","select",true,["No","Yes — details below"]],["existing_card_number","Existing Ration Card Number (if yes)","text",false],
+   ["card_category","Requested Card Category (if known)","text",false],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Add Family Member":[
+   ["ration_card_number","Existing Ration Card Number","text",true],["head_name","Head of Family Name","text",true],["mobile_number","Registered Mobile Number","tel",true],
+   ["new_member_name","New Member Full Name","text",true],["relationship","Relationship to Head of Family","text",true],["date_of_birth","New Member Date of Birth","date",true],
+   ["gender","Gender","select",true,["Male","Female","Other"]],["aadhaar_number","New Member Aadhaar Number (if applicable)","text",false],
+   ["reason_addition","Reason for Adding Member","textarea",true],["address","Current Family Address","textarea",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Ration Card Correction":[
+   ["ration_card_number","Ration Card Number","text",true],["head_name","Head of Family Name","text",true],["mobile_number","Registered Mobile Number","tel",true],
+   ["correction_type","What needs correction?","select",true,["Name","Date of Birth","Address","Relationship","Member Details","Other"]],
+   ["existing_details","Existing Incorrect Details","textarea",true],["correct_details","Correct Details to be Updated","textarea",true],
+   ["address","Current Address (if address correction)","textarea",false],["reason","Reason / Supporting Explanation","textarea",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Ration Card Status":[
+   ["ration_card_number","Ration Card Number / Application Reference","text",true],["applicant_name","Applicant / Head of Family Name","text",true],
+   ["registered_mobile","Registered Mobile Number","tel",true],["district","District","text",true],["application_date","Approximate Application Date (if known)","date",false],
+   ["status_query","What status information is required?","textarea",true]
+  ]
+ },
+ "Other Application Services":{
+  "Scholarship Application":[
+   ["student_name","Student Full Name","text",true],["date_of_birth","Date of Birth","date",true],["mobile_number","Student / Parent Mobile Number","tel",true],["email_id","Email ID","email",false],
+   ["institution","School / College Name","text",true],["course","Course / Class / Year","text",true],["admission_number","Admission / Student ID","text",false],["academic_year","Academic Year","text",true],
+   ["scholarship_name","Scholarship / Scheme Name","text",true],["category","Category (only if scheme asks)","text",false],["annual_income","Family Annual Income (₹, if scheme asks)","number",false],
+   ["bank_account_holder","Bank Account Holder Name (only if scheme asks)","text",false],["bank_name","Bank Name (only if scheme asks)","text",false],["ifsc","IFSC (only if scheme asks)","text",false],
+   ["address","Student Residential Address","textarea",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Student Bus Pass":[
+   ["student_name","Student Full Name","text",true],["date_of_birth","Date of Birth","date",true],["mobile_number","Mobile Number","tel",true],
+   ["institution","School / College Name","text",true],["course","Course / Class / Year","text",true],["admission_number","Admission / Student ID","text",true],
+   ["from_location","Travel From (Stop / Village)","text",true],["to_location","Travel To (School / College)","text",true],["route_details","Route / Bus Details (if known)","text",false],
+   ["address","Residential Address","textarea",true],["academic_year","Academic Year","text",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "College Application":[
+   ["student_name","Student Full Name","text",true],["date_of_birth","Date of Birth","date",true],["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",true],
+   ["college_name","College Name","text",true],["course","Course / Programme Applied For","text",true],["academic_year","Admission Academic Year","text",true],
+   ["previous_qualification","Previous Qualification","text",true],["marks","Marks / Percentage / CGPA","text",false],["category","Category (if applicable)","text",false],
+   ["address","Residential Address","textarea",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "University Application":[
+   ["student_name","Student Full Name","text",true],["date_of_birth","Date of Birth","date",true],["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",true],
+   ["university_name","University Name","text",true],["course","Course / Programme / Purpose","text",true],["application_type","Application Type (Admission / Exam / Certificate / Other)","text",true],
+   ["registration_number","University Registration Number (if any)","text",false],["academic_year","Academic Year","text",false],["previous_qualification","Previous Qualification / Details","textarea",false],
+   ["address","Residential Address","textarea",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Other Online Application":[
+   ["applicant_name","Applicant Full Name","text",true],["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",false],
+   ["application_name","Application / Service Name","text",true],["department_portal","Department / Website / Portal","text",true],["application_reference","Existing Application / Reference Number (if any)","text",false],
+   ["details","Information required for this application","textarea",true],["address","Address (if required)","textarea",false],["place","Place","text",true],["declaration_date","Date","date",true]
+  ]
  }
 };
 function renderOfficialFormFields(){
