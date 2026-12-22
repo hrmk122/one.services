@@ -1039,6 +1039,11 @@ Already have an account?
   <input id="logoAltEmail" type="email" placeholder="Optional alternative email">
 </div>
 
+<section id="officialFormFieldsSection" class="notice hidden" style="margin:16px 0">
+<strong id="officialFormFieldsTitle">Official application details</strong>
+<p id="officialFormFieldsHelp" style="margin:7px 0">Enter the details required for the selected official form.</p>
+<div id="officialFormFields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div>
+</section>
 <section id="documentUploadSection" class="notice" style="margin:16px 0">
 <strong>Required document checklist</strong>
 <p id="documentHelp" style="margin:8px 0">Select a service to see the relevant document checklist.</p>
@@ -1776,6 +1781,7 @@ select.appendChild(item);
 });
 
 document.getElementById("serviceDetails").value="";
+document.getElementById("officialFormFieldsSection")?.classList.add("hidden");
 updateDocumentHelp();
 renderDocumentUploadInputs();
 
@@ -1829,6 +1835,105 @@ const DOCUMENT_FIELDS = {
   "Other Application Services":["Application / Scheme Notice","Student ID (if applicable)","Study / Marks Certificate (if applicable)","Aadhaar / Income / Caste Certificate (only if required)"],
   "Order Premium Logo":[]
 };
+// Service-specific data collection for official PAN and Election Commission forms.
+const OFFICIAL_FORM_FIELDS={
+ "PAN Card Services":{
+  "New PAN Application":[
+   ["first_name","First name","text",true],["middle_name","Middle name","text",false],["last_name","Last name","text",true],
+   ["aadhaar_name","Name exactly as on Aadhaar","text",false],["gender","Gender","select",true,["Male","Female","Transgender"]],
+   ["date_of_birth","Date of birth","date",true],["aadhaar_number","Aadhaar number (if applicable)","text",false],
+   ["flat_building","Residence: Flat / Door / Building","text",true],["street","Residence: Street / Road","text",true],
+   ["post_office","Post Office","text",false],["locality","Area / Locality / Town / City","text",true],["district","District","text",true],
+   ["state","State / Union Territory","text",true],["country","Country","text",true],["pincode","PIN / ZIP Code","text",true],
+   ["residential_status","Residential status","select",true,["Resident","Non Resident","Resident but Not ordinarily Resident"]],
+   ["father_name","Father's full name","text",true],["mother_name","Mother's full name","text",true],
+   ["parent_printed","Parent name to print on PAN","select",true,["Father","Mother"]],
+   ["source_income","Source of income","select",true,["Salary","Business / Profession","House Property","Capital Gains","Other Sources","No Income"]],
+   ["photo_upload","Applicant photograph","file",false],["signature_upload","Applicant signature","file",false]
+  ],
+  "PAN Correction":[
+   ["pan_number","Existing PAN number","text",true],["aadhaar_number","Aadhaar number (if applicable)","text",false],
+   ["first_name","First name","text",true],["middle_name","Middle name","text",false],["last_name","Last name","text",true],
+   ["aadhaar_name","Name as per Aadhaar","text",false],["gender","Gender","select",true,["Male","Female","Transgender"]],
+   ["date_of_birth","Date of birth","date",true],["flat_building","Residence: Flat / Door / Building","text",true],
+   ["street","Residence: Street / Road","text",true],["locality","Area / Locality / Town / City","text",true],
+   ["district","District","text",true],["state","State / Union Territory","text",true],["country","Country","text",true],
+   ["pincode","PIN / ZIP Code","text",true],["father_name","Father's full name","text",false],
+   ["mother_name","Mother's full name","text",false],["correction_fields","What details should be corrected?","textarea",true],
+   ["photo_upload","Applicant photograph","file",false],["signature_upload","Applicant signature","file",false]
+  ]
+ },
+ "Voter ID Services":{
+  "New Voter Registration":[
+   ["name_state_language","Applicant name in state language (if available)","text",false],
+   ["full_name","Applicant full name in English","text",true],["relative_name","Father / Mother / Spouse name","text",true],
+   ["relative_type","Relationship","select",true,["Father","Mother","Spouse","Other"]],
+   ["gender","Gender","select",true,["Male","Female","Third Gender"]],
+   ["date_of_birth","Date of birth","date",true],["age_proof_type","Age proof document type","text",true],
+   ["house_number","House / Building number","text",true],["street","Street / Area / Locality","text",true],
+   ["town_village","Town / Village","text",true],["post_office","Post Office","text",false],
+   ["taluk","Taluk / Tehsil / Mandal","text",false],["district","District","text",true],
+   ["state","State / UT","text",true],["pincode","PIN Code","text",true],
+   ["assembly_constituency","Assembly Constituency name/number (if known)","text",false],
+   ["photo_upload","Recent passport-size photograph","file",false]
+  ],
+  "Voter ID Correction":[
+   ["full_name","Applicant full name","text",true],["epic_number","Existing EPIC / Voter ID number","text",true],
+   ["correction_type","What do you want to correct?","select",true,["Name","Date of Birth / Age","Gender","Relative Name","Photo","Other"]],
+   ["correct_details","Correct details to be entered","textarea",true],["date_of_birth","Date of birth (if correction relates to DOB)","date",false],
+   ["house_number","House / Building number","text",false],["street","Street / Area / Locality","text",false],
+   ["town_village","Town / Village","text",false],["district","District","text",false],["state","State / UT","text",false],["pincode","PIN Code","text",false],
+   ["photo_upload","Recent photograph (if applicable)","file",false]
+  ],
+  "Address Change":[
+   ["full_name","Applicant full name","text",true],["epic_number","Existing EPIC / Voter ID number","text",true],
+   ["house_number","New house / Building number","text",true],["street","New street / Area / Locality","text",true],
+   ["town_village","New Town / Village","text",true],["post_office","Post Office","text",false],
+   ["taluk","Taluk / Tehsil / Mandal","text",false],["district","District","text",true],
+   ["state","State / UT","text",true],["pincode","PIN Code","text",true],
+   ["photo_upload","Recent photograph (if applicable)","file",false]
+  ]
+ }
+};
+function renderOfficialFormFields(){
+ const section=document.getElementById("officialFormFieldsSection"),host=document.getElementById("officialFormFields");
+ if(!section||!host)return;
+ host.replaceChildren();
+ const fields=OFFICIAL_FORM_FIELDS[selectedService?.name]?.[document.getElementById("serviceOption")?.value]||[];
+ if(!fields.length){section.classList.add("hidden");return;}
+ const title=document.getElementById("officialFormFieldsTitle");
+ title.textContent=getOfficialFormMapping()+" — Applicant details";
+ fields.forEach(([key,label,type,required,options])=>{
+  const wrap=document.createElement("div");wrap.style.cssText="min-width:0";
+  const lab=document.createElement("label");lab.textContent=label+(required?" *":"");lab.style.cssText="display:block;font-weight:600;margin-bottom:5px";
+  let input;
+  if(type==="file"){
+   input=document.createElement("input");input.type="file";input.accept="image/jpeg,image/png";input.className="official-upload-input";input.dataset.documentLabel=label;input.style.width="100%";
+  }else if(type==="select"){
+   input=document.createElement("select");input.add(new Option("Select "+label,""));options.forEach(v=>input.add(new Option(v,v)));
+  }else if(type==="textarea"){
+   input=document.createElement("textarea");input.rows=3;input.placeholder=label;
+  }else{
+   input=document.createElement("input");input.type=type;input.placeholder=label;
+   if(key==="aadhaar_number")input.maxLength=12;
+   if(key==="epic_number")input.maxLength=20;
+   if(key==="pincode")input.maxLength=6;
+  }
+  input.id="official_"+key;input.dataset.officialKey=key;
+  if(required&&type!=="file")input.required=true;
+  input.style.cssText+=(input.style.cssText?";":"")+"width:100%;max-width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box";
+  wrap.append(lab,input);host.append(wrap);
+ });
+ section.classList.remove("hidden");
+}
+function collectOfficialFormData(){
+ const out={};
+ document.querySelectorAll("#officialFormFields [data-official-key]").forEach(el=>{
+  if(el.type!=="file"&&String(el.value||"").trim())out[el.dataset.officialKey]=String(el.value).trim();
+ });
+ return out;
+}
+
 function getDocumentFieldNames(){
   const service=selectedService?.name||"";
   const option=document.getElementById("serviceOption")?.value||"";
@@ -1866,7 +1971,7 @@ function renderDocumentUploadInputs(){
   updateDocumentUploadStatus();
 }
 function getSelectedDocuments(){
-  return [...document.querySelectorAll(".document-upload-input")]
+  return [...document.querySelectorAll(".document-upload-input, .official-upload-input")]
     .filter(input=>input.files&&input.files[0])
     .map(input=>({file:input.files[0],label:input.dataset.documentLabel||"Supporting Document"}));
 }
@@ -1946,7 +2051,7 @@ function updateDocumentHelp(){
   help.textContent=text+" Requirements can vary by application and official portal. Upload only what is necessary.";
   renderDocumentUploadInputs();
 }
-document.getElementById("serviceOption").addEventListener("change",updateDocumentHelp);
+document.getElementById("serviceOption").addEventListener("change",()=>{updateDocumentHelp();renderOfficialFormFields();});
 
 // SHOW THE SELECTED LOGO PACKAGE PRICE AND CUSTOMER CHARGES
 
@@ -2006,6 +2111,8 @@ function showCustomerApplicationPreview(){
     fields.push(["Additional Details",document.getElementById("serviceDetails")?.value||""]);
   }
   const docs=getSelectedDocuments();
+  const officialData=collectOfficialFormData();
+  Object.entries(officialData).forEach(([key,value])=>fields.push([key.replace(/_/g," ").replace(/\b\w/g,m=>m.toUpperCase()),value]));
   const mapping=getOfficialFormMapping();
   const host=document.getElementById("applicationPreviewContent");
   const safe=escapeApplicationPreview;
@@ -2055,6 +2162,8 @@ const type = isLogoOrder
   : document.getElementById("serviceOption").value;
 
 let details=document.getElementById("serviceDetails").value.trim();
+const officialFormData=collectOfficialFormData();
+if(Object.keys(officialFormData).length) details+=(details?"\n\n":"")+"Official Form Data:\n"+Object.entries(officialFormData).map(([k,v])=>k+": "+v).join("\n");
 
 if(!selectedService || !type){
 toast(isLogoOrder ? "Select which type of logo you need." : "Select your required service.");
