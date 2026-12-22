@@ -1839,29 +1839,70 @@ const DOCUMENT_FIELDS = {
 const OFFICIAL_FORM_FIELDS={
  "PAN Card Services":{
   "New PAN Application":[
-   ["first_name","Applicant First Name","text",true],
-   ["middle_name","Applicant Middle Name","text",false],
-   ["last_name","Applicant Last Name","text",true],
+   ["first_name","Applicant — First Name","text",true],
+   ["middle_name","Applicant — Middle Name","text",false],
+   ["last_name","Applicant — Last Name","text",true],
+   ["aadhaar_name","Name as per Aadhaar","text",false],
    ["gender","Gender","select",true,["Male","Female","Transgender"]],
    ["date_of_birth","Date of Birth","date",true],
-   ["aadhaar_number","Aadhaar Number (if required)","text",false],
+   ["aadhaar_number","Aadhaar Number","text",false],
+   ["res_flat","Residence Address — Flat / Door / Building","text",true],
+   ["res_street","Residence Address — Road / Street / Block / Sector","text",true],
+   ["res_post_office","Residence Address — Post Office","text",true],
+   ["res_locality","Residence Address — Area / Locality / Town / City (Village selection)","location-village",true],
+   ["address_state","Residence Address — State / Union Territory","location-state",true],
+   ["address_district","Residence Address — District","location-district",true],
+   ["address_taluk","Residence Address — Sub-district / Taluk","location-subdistrict",true],
+   ["address_hobli","Residence Address — Hobli (if applicable)","text",false],
+   ["address_pincode","Residence Address — PIN Code","text",true],
+   ["office_flat","Office Address — Flat / Door / Building","text",false],
+   ["office_street","Office Address — Road / Street / Block / Sector","text",false],
+   ["office_post_office","Office Address — Post Office","text",false],
+   ["office_locality","Office Address — Area / Locality / Town / City","text",false],
+   ["office_district","Office Address — District","text",false],
+   ["office_state","Office Address — State / Union Territory","text",false],
+   ["office_country","Office Address — Country / Region","select",false,["India"]],
+   ["office_pincode","Office Address — PIN Code","text",false],
+   ["residential_status","Residential Status","select",true,["Resident"]],
+   ["country_code","Mobile Country Code","select",true,["+91"]],
+   ["mobile_number","Mobile Number","tel",true],
+   ["email_id","Email ID","email",true],
+   ["landline_std","Landline STD Code (if any)","text",false],
+   ["landline_number","Landline Number (if any)","tel",false],
+   ["income_source","Source of Income — select one or more","multiselect",true,["Salary","Income from Business / Profession","Income from House Property","Capital Gains","Income from Other Sources","No Income"]],
+   ["single_parent","Whether mother / father is a single parent?","select",true,["Yes","No"]],
    ["father_first","Father's First Name","text",false],
    ["father_middle","Father's Middle Name","text",false],
    ["father_last","Father's Last Name","text",false],
    ["mother_first","Mother's First Name","text",false],
    ["mother_middle","Mother's Middle Name","text",false],
    ["mother_last","Mother's Last Name","text",false],
-   ["address_house","House / Door Number","text",true],
-   ["address_street","Street / Area / Locality","text",true],
-   ["address_state","State / Union Territory","location-state",true],
-   ["address_district","District","location-district",true],
-   ["address_taluk","Sub-District / Taluk / Tehsil / Mandal","location-subdistrict",true],
-   ["address_hobli","Hobli (if applicable)","text",false],
-   ["address_village","Village / Town","location-village",true],
-   ["address_pincode","PIN Code","text",true],
-   ["mobile_number","Mobile Number","tel",true],
-   ["email_id","Email ID","email",true],
-   ["income_source","Source of Income","select",true,["No income","Salary","Business / Profession","House Property","Capital Gains","Other sources"]]
+   ["parent_printed","Name of parent to be printed on PAN card","select",true,["Father","Mother"]],
+   ["ao_area","Assessing Officer — Area Code","text",false],
+   ["ao_type","Assessing Officer — AO Type","text",false],
+   ["ao_range","Assessing Officer — Range Code","text",false],
+   ["ao_number","Assessing Officer — AO Number","text",false],
+   ["ra_first","Representative Assessee — First Name","text",false],
+   ["ra_middle","Representative Assessee — Middle Name","text",false],
+   ["ra_last","Representative Assessee — Last Name","text",false],
+   ["ra_pan","Representative Assessee — PAN (if any)","text",false],
+   ["ra_aadhaar","Representative Assessee — Aadhaar Number (if PAN unavailable)","text",false],
+   ["ra_address","Representative Assessee — Address","textarea",false],
+   ["ra_mobile","Representative Assessee — Mobile Number","tel",false],
+   ["ra_email","Representative Assessee — Email ID","email",false],
+   ["communication_address","Address for Communication","select",true,["Residence Address","Representative Assessee Address","Office Address"]],
+   ["proof_applicant","Applicant — Documents submitted as proof","multiselect",false,["Proof of Identity","Proof of Address","Proof of Date of Birth"]],
+   ["proof_ra","Representative Assessee — Documents submitted as proof","multiselect",false,["Proof of Identity","Proof of Address"]],
+   ["declaration_name","Declaration — Applicant / Representative Assessee Name","text",true],
+   ["declaration_capacity","Declaration in capacity of","select",true,["Self","Representative Assessee"]],
+   ["place","Place","text",true],
+   ["declaration_date","Declaration Date","date",true],
+   ["applicant_photo_left","Applicant Photograph — Left","file",false],
+   ["applicant_photo_right","Applicant Photograph — Right","file",false],
+   ["applicant_signature","Applicant / Representative Assessee Signature or Thumb Impression","file",false],
+   ["authorized_name","Name below signature (if applicable)","text",false],
+   ["authorized_designation","Designation (if applicable)","text",false]
+
   ],
   "PAN Correction":[
    ["pan_number","Permanent Account Number (PAN)","text",true],["aadhaar_number","Aadhaar Number","text",false],
@@ -2103,8 +2144,8 @@ function renderOfficialFormFields(){
    input=document.createElement("select");input.add(new Option("Loading…",""));input.disabled=true;
   }else if(type==="file"){
    input=document.createElement("input");input.type="file";input.accept="image/jpeg,image/png";input.className="official-upload-input";input.dataset.documentLabel=label;input.style.width="100%";
-  }else if(type==="select"){
-   input=document.createElement("select");input.add(new Option("Select "+label,""));options.forEach(v=>input.add(new Option(v,v)));
+  }else if(type==="select"||type==="multiselect"){
+   input=document.createElement("select");if(type==="multiselect"){input.multiple=true;input.size=Math.min(5,options.length);}else input.add(new Option("Select "+label,""));options.forEach(v=>input.add(new Option(v,v)));
   }else if(type==="textarea"){
    input=document.createElement("textarea");input.rows=3;input.placeholder=label;
   }else{
@@ -2124,7 +2165,9 @@ function renderOfficialFormFields(){
 function collectOfficialFormData(){
  const out={};
  document.querySelectorAll("#officialFormFields [data-official-key]").forEach(el=>{
-  if(el.type!=="file"&&String(el.value||"").trim())out[el.dataset.officialKey]=String(el.value).trim();
+  if(el.type==="file")return;
+  if(el.multiple){const values=[...el.selectedOptions].map(o=>o.value);if(values.length)out[el.dataset.officialKey]=values.join(", ");}
+  else if(String(el.value||"").trim())out[el.dataset.officialKey]=String(el.value).trim();
  });
  return out;
 }
