@@ -1839,33 +1839,29 @@ const DOCUMENT_FIELDS = {
 const OFFICIAL_FORM_FIELDS={
  "PAN Card Services":{
   "New PAN Application":[
-   ["first_name","First Name","text",true],["middle_name","Middle Name","text",false],["last_name","Last Name","text",false],
-   ["aadhaar_name","Name as per Aadhaar","text",false],["gender","Gender","select",true,["Male","Female","Transgender"]],
-   ["date_of_birth","Date of Birth","date",true],["aadhaar_number","Aadhaar Number","text",false],
-   ["res_flat","Residence Address — Flat/Door/Building","text",true],["res_street","Residence Address — Road/Street/Block/Sector","text",true],
-   ["res_post_office","Residence Address — Post Office","text",true],["res_locality","Residence Address — Area/Locality/Town/City","text",true],
-   ["res_district","Residence Address — District","text",true],["res_state","Residence Address — State/Union Territory","text",true],
-   ["res_country","Residence Address — Country/Region","text",true],["res_pincode","Residence Address — PIN/ZIP Code","text",true],
-   ["office_flat","Office Address — Flat/Door/Building","text",false],["office_street","Office Address — Road/Street/Block/Sector","text",false],
-   ["office_post_office","Office Address — Post Office","text",false],["office_locality","Office Address — Area/Locality/Town/City","text",false],
-   ["office_district","Office Address — District","text",false],["office_state","Office Address — State/Union Territory","text",false],
-   ["office_country","Office Address — Country/Region","text",false],["office_pincode","Office Address — PIN/ZIP Code","text",false],
-   ["residential_status","Residential Status","select",true,["Resident","Non Resident","Resident but Not ordinarily Resident"]],
-   ["passport_number","Passport Number (mandatory for specified non-resident categories)","text",false],
-   ["tin","Taxpayer Identification Number in Country of Residence (if any)","text",false],
-   ["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",true],["landline_std","Landline STD Code (if any)","text",false],["landline_number","Landline Number (if any)","tel",false],
-   ["income_source","Source of Income (select one or more; enter applicable choices)","textarea",true],
-   ["single_parent","Whether mother/father is a single parent?","select",true,["Yes","No"]],
-   ["father_first","Father's First Name","text",false],["father_middle","Father's Middle Name","text",false],["father_last","Father's Last Name","text",false],
-   ["mother_first","Mother's First Name","text",false],["mother_middle","Mother's Middle Name","text",false],["mother_last","Mother's Last Name","text",false],
-   ["parent_printed","Name of parent to be printed on PAN card","select",true,["Father","Mother"]],
-   ["ao_area","Assessing Officer — Area Code","text",false],["ao_type","Assessing Officer — AO Type","text",false],["ao_range","Assessing Officer — Range Code","text",false],["ao_number","Assessing Officer — AO No.","text",false],
-   ["ra_first","Representative Assessee — First Name (if applicable)","text",false],["ra_middle","Representative Assessee — Middle Name (if applicable)","text",false],["ra_last","Representative Assessee — Last Name (if applicable)","text",false],
-   ["ra_pan","Representative Assessee — PAN (if any)","text",false],["ra_aadhaar","Representative Assessee — Aadhaar (if PAN unavailable)","text",false],
-   ["ra_address","Representative Assessee — Full Address","textarea",false],["ra_mobile","Representative Assessee — Mobile Number","tel",false],["ra_email","Representative Assessee — Email ID","email",false],
-   ["communication_address","Address for Communication","select",true,["Residence Address","Representative Assessee Address","Office Address"]],
-   ["applicant_photo","Recent colour photograph (4.5 cm x 3.5 cm)","file",false],["applicant_signature","Applicant signature / thumb impression","file",false],
-   ["place","Place","text",true],["declaration_date","Date","date",true],["declaration_capacity","Declaration in capacity of","select",true,["Self","Representative Assessee"]]
+   ["first_name","Applicant First Name","text",true],
+   ["middle_name","Applicant Middle Name","text",false],
+   ["last_name","Applicant Last Name","text",true],
+   ["gender","Gender","select",true,["Male","Female","Transgender"]],
+   ["date_of_birth","Date of Birth","date",true],
+   ["aadhaar_number","Aadhaar Number (if required)","text",false],
+   ["father_first","Father's First Name","text",false],
+   ["father_middle","Father's Middle Name","text",false],
+   ["father_last","Father's Last Name","text",false],
+   ["mother_first","Mother's First Name","text",false],
+   ["mother_middle","Mother's Middle Name","text",false],
+   ["mother_last","Mother's Last Name","text",false],
+   ["address_house","House / Door Number","text",true],
+   ["address_street","Street / Area / Locality","text",true],
+   ["address_state","State / Union Territory","location-state",true],
+   ["address_district","District","location-district",true],
+   ["address_taluk","Sub-District / Taluk / Tehsil / Mandal","location-subdistrict",true],
+   ["address_hobli","Hobli / Revenue Circle (where applicable)","location-hobli",false],
+   ["address_village","Village / Town","location-village",true],
+   ["address_pincode","PIN Code","text",true],
+   ["mobile_number","Mobile Number","tel",true],
+   ["email_id","Email ID","email",true],
+   ["income_source","Source of Income","select",true,["No income","Salary","Business / Profession","House Property","Capital Gains","Other sources"]]
   ],
   "PAN Correction":[
    ["pan_number","Permanent Account Number (PAN)","text",true],["aadhaar_number","Aadhaar Number","text",false],
@@ -2048,11 +2044,54 @@ const OFFICIAL_FORM_FIELDS={
   ]
  }
 };
+const PAN_LOCATION_API="https://api.dharun.dev/v1/lgd";
+async function loadPanLocationOptions(url,select,placeholder){
+ select.innerHTML="";select.add(new Option(placeholder,""));select.disabled=true;
+ try{
+  const response=await fetch(url,{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Location list unavailable");
+  const body=await response.json();const rows=Array.isArray(body.data)?body.data:[];
+  rows.forEach(item=>select.add(new Option(item.name||item.village_name||item.district_name||item.subdistrict_name||"Unknown",String(item.lgd_code||item.code||item.id||""))));
+  select.disabled=false;
+ }catch(error){
+  select.disabled=false;
+  select.add(new Option("Could not load list — refresh and try again",""));
+  console.warn("PAN location lookup failed:",error);
+ }
+}
+async function setupPanLocationDropdowns(){
+ const state=document.getElementById("official_address_state");
+ const district=document.getElementById("official_address_district");
+ const taluk=document.getElementById("official_address_taluk");
+ const hobli=document.getElementById("official_address_hobli");
+ const village=document.getElementById("official_address_village");
+ if(!state||!district||!taluk||!village)return;
+ await loadPanLocationOptions(PAN_LOCATION_API+"/states",state,"Select State / UT");
+ state.addEventListener("change",async()=>{
+  district.innerHTML='<option value="">Select District</option>';taluk.innerHTML='<option value="">Select Taluk / Sub-District</option>';village.innerHTML='<option value="">Select Village / Town</option>';
+  if(hobli)hobli.innerHTML='<option value="">Not applicable / Select if available</option>';
+  if(state.value)await loadPanLocationOptions(PAN_LOCATION_API+"/districts?state="+encodeURIComponent(state.value),district,"Select District");
+ });
+ district.addEventListener("change",async()=>{
+  taluk.innerHTML='<option value="">Select Taluk / Sub-District</option>';village.innerHTML='<option value="">Select Village / Town</option>';
+  if(district.value)await loadPanLocationOptions(PAN_LOCATION_API+"/subdistricts?district="+encodeURIComponent(district.value),taluk,"Select Taluk / Sub-District");
+ });
+ taluk.addEventListener("change",async()=>{
+  village.innerHTML='<option value="">Select Village / Town</option>';
+  if(taluk.value)await loadPanLocationOptions(PAN_LOCATION_API+"/villages?subdistrict="+encodeURIComponent(taluk.value),village,"Select Village / Town");
+ });
+ if(hobli){
+  hobli.disabled=true;
+  hobli.title="Hobli is not a separate nationwide LGD level; use where a local official list is available.";
+ }
+}
 function renderOfficialFormFields(){
  const section=document.getElementById("officialFormFieldsSection"),host=document.getElementById("officialFormFields");
  if(!section||!host)return;
  host.replaceChildren();
- const fields=OFFICIAL_FORM_FIELDS[selectedService?.name]?.[document.getElementById("serviceOption")?.value]||[];
+ const service=selectedService?.name;
+ const option=document.getElementById("serviceOption")?.value;
+ const fields=OFFICIAL_FORM_FIELDS[service]?.[option]||[];
  if(!fields.length){section.classList.add("hidden");return;}
  const title=document.getElementById("officialFormFieldsTitle");
  title.textContent=getOfficialFormMapping()+" — Applicant details";
@@ -2060,7 +2099,9 @@ function renderOfficialFormFields(){
   const wrap=document.createElement("div");wrap.style.cssText="min-width:0";
   const lab=document.createElement("label");lab.textContent=label+(required?" *":"");lab.style.cssText="display:block;font-weight:600;margin-bottom:5px";
   let input;
-  if(type==="file"){
+  if(type.startsWith("location-")){
+   input=document.createElement("select");input.add(new Option("Loading…",""));input.disabled=true;
+  }else if(type==="file"){
    input=document.createElement("input");input.type="file";input.accept="image/jpeg,image/png";input.className="official-upload-input";input.dataset.documentLabel=label;input.style.width="100%";
   }else if(type==="select"){
    input=document.createElement("select");input.add(new Option("Select "+label,""));options.forEach(v=>input.add(new Option(v,v)));
@@ -2069,8 +2110,7 @@ function renderOfficialFormFields(){
   }else{
    input=document.createElement("input");input.type=type;input.placeholder=label;
    if(key==="aadhaar_number")input.maxLength=12;
-   if(key==="epic_number")input.maxLength=20;
-   if(key==="pincode")input.maxLength=6;
+   if(key.includes("pincode"))input.maxLength=6;
   }
   input.id="official_"+key;input.dataset.officialKey=key;
   if(required&&type!=="file")input.required=true;
@@ -2078,6 +2118,7 @@ function renderOfficialFormFields(){
   wrap.append(lab,input);host.append(wrap);
  });
  section.classList.remove("hidden");
+ if(service==="PAN Card Services"&&option==="New PAN Application")setupPanLocationDropdowns();
 }
 function collectOfficialFormData(){
  const out={};
