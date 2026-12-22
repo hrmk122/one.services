@@ -34,7 +34,23 @@
     .request .actions button{font-size:15px}
     @media(max-width:600px){.request .kv div{font-size:14px}.request .notice{font-size:14px}.request .actions button{font-size:14px}}
 
-  </style>
+  
+/* Compact Admin layout: reduce unused whitespace while keeping existing payment and statistics intact. */
+.admin-service-section{margin:16px 0 8px;padding:0}
+.admin-service-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;border:1px solid #d9e3ef;border-left:4px solid #245b91;border-radius:9px;background:#f3f7fb;color:#173b60;font-weight:750;font-size:15px}
+.admin-service-heading small{font-size:11px;font-weight:600;color:#64748b;white-space:nowrap}
+.request{padding:13px 15px!important;margin:8px 0 12px!important;gap:7px!important}
+.request h3{font-size:16px!important;margin:0!important}
+.request .kv{gap:7px 12px!important;margin-top:8px!important}
+.request .kv>div{padding:7px 9px!important;min-width:0}
+.request .notice{padding:8px 10px!important;margin:7px 0!important}
+.request .actions{gap:7px!important;margin-top:8px!important}
+.request button{padding:8px 11px!important;font-size:12px!important}
+.request section{padding:10px!important;margin-top:8px!important}
+.request p{margin-bottom:5px!important}
+@media(max-width:700px){.admin-service-heading{font-size:14px}.request{padding:11px!important}.request .kv{grid-template-columns:1fr!important}}
+
+</style>
 <style id="one-services-cambria-and-progress-clarity">
 body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.material-icons):not(.material-symbols-outlined) {
   font-family: Cambria, Georgia, serif !important;
@@ -129,7 +145,9 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
       const paymentLabel=paymentStatus==='verified'?'Payment Verified':paymentStatus==='submitted'?'UTR Submitted – Verification Pending':'Awaiting Payment / UTR';
       const serviceCharge=Number(r.service_charge||0),applicationFee=Number(r.application_fee||0),totalAmount=Number(r.total_amount||0);
       const amountPanel=status==='accepted' ? '<div class="kv" style="background:#f0f7ff;border:1px solid #cfe2f7;padding:12px"><div><strong>Service Charge (₹)</strong><input type="number" min="0" step="0.01" data-service-charge="'+escapeHtml(id)+'" value="'+(r.service_charge??'')+'" placeholder="0"></div><div><strong>Application Charge (₹)</strong><input type="number" min="0" step="0.01" data-application-charge="'+escapeHtml(id)+'" value="'+(r.application_fee??'')+'" placeholder="0"></div><div><strong>Total Amount (₹)</strong><input type="number" readonly data-total-amount="'+escapeHtml(id)+'" value="'+(r.total_amount??(serviceCharge+applicationFee||''))+'" placeholder="Auto calculated"></div><div style="grid-column:1/-1"><button type="button" data-save-amount="'+escapeHtml(id)+'">Submit Amount to Customer</button></div></div>' : '';
-      return '<article class="request"><div class="row between"><h3>'+escapeHtml(serviceTitle)+'</h3><span class="completed-pill">'+escapeHtml(status.toUpperCase())+'</span></div><div class="muted" style="font-size:13px;margin:2px 0 6px">'+escapeHtml(customerName)+(deletedCustomer?' · ACCOUNT DELETED':'')+' · '+escapeHtml(created?new Date(created).toLocaleString('en-IN'):'Date not available')+'</div><div class="muted" style="font-size:12px">Application Reference Number: <strong>'+escapeHtml(referenceNumber||'Not assigned')+'</strong> · Request ID: '+escapeHtml(id)+'</div><div class="kv"'>"+fields+"</div>'+aoPanel+amountPanel+'<div class="notice">Payment: '+escapeHtml(paymentLabel)+(utr?' · UTR: '+escapeHtml(utr):'')+'</div>'+documentsHtml+'<div class="actions">'+actions.join('')+'</div></article>';
+      const previousService=i>0?String(filteredRows[i-1].service_name||filteredRows[i-1].service||filteredRows[i-1].serviceName||filteredRows[i-1].application_name||'Service Request'):'';
+      const serviceSectionStart=serviceTitle!==previousService?'<div class="admin-service-section"><div class="admin-service-heading"><span>'+escapeHtml(serviceTitle)+'</span><small>'+filteredRows.filter(x=>String(x.service_name||x.service||x.serviceName||x.application_name||'Service Request')===serviceTitle).length+' applications</small></div></div>':'';
+      return serviceSectionStart+'<article class="request"><div class="row between"><h3>'+escapeHtml(serviceTitle)+'</h3><span class="completed-pill">'+escapeHtml(status.toUpperCase())+'</span></div><div class="muted" style="font-size:13px;margin:2px 0 6px">'+escapeHtml(customerName)+(deletedCustomer?' · ACCOUNT DELETED':'')+' · '+escapeHtml(created?new Date(created).toLocaleString('en-IN'):'Date not available')+'</div><div class="muted" style="font-size:12px">Application Reference Number: <strong>'+escapeHtml(referenceNumber||'Not assigned')+'</strong> · Request ID: '+escapeHtml(id)+'</div><div class="kv"'>"+fields+"</div>'+aoPanel+amountPanel+'<div class="notice">Payment: '+escapeHtml(paymentLabel)+(utr?' · UTR: '+escapeHtml(utr):'')+'</div>'+documentsHtml+'<div class="actions">'+actions.join('')+'</div></article>';
     }).join('');
     host.querySelectorAll('button[data-export-record]').forEach(btn=>btn.addEventListener('click',()=>{
       const row=allRows.find(item=>String(item.$id||item.id||'')===btn.dataset.exportRecord);
