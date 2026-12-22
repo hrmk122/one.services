@@ -1856,7 +1856,7 @@ const OFFICIAL_FORM_FIELDS={
    ["address_state","State / Union Territory","location-state",true],
    ["address_district","District","location-district",true],
    ["address_taluk","Sub-District / Taluk / Tehsil / Mandal","location-subdistrict",true],
-   ["address_hobli","Hobli / Revenue Circle (where applicable)","location-hobli",false],
+   ["address_hobli","Hobli (if applicable)","text",false],
    ["address_village","Village / Town","location-village",true],
    ["address_pincode","PIN Code","text",true],
    ["mobile_number","Mobile Number","tel",true],
@@ -2109,6 +2109,7 @@ function renderOfficialFormFields(){
    input=document.createElement("textarea");input.rows=3;input.placeholder=label;
   }else{
    input=document.createElement("input");input.type=type;input.placeholder=label;
+   if(key==="address_hobli")input.placeholder="Enter Hobli if applicable; otherwise leave blank";
    if(key==="aadhaar_number")input.maxLength=12;
    if(key.includes("pincode"))input.maxLength=6;
   }
