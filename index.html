@@ -451,6 +451,45 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
  #dashboardPage .dashboard-top>div:last-child button{flex:1}
 }
 
+/* Official application fields: spacious, readable and responsive on desktop/tablet/mobile */
+#officialFormFieldsSection{
+  display:block;width:100%;box-sizing:border-box;padding:20px 22px!important;
+  border:1px solid #d8e5f0!important;border-radius:12px!important;
+  background:#f8fbff!important;color:#20384e!important;
+}
+#officialFormFieldsSection #officialFormFieldsTitle{display:block;color:#173d5c;font-size:17px;margin-bottom:5px}
+#officialFormFieldsSection #officialFormFieldsHelp{color:#617487}
+#officialFormFields.official-form-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px 18px;width:100%;align-items:start;
+}
+#officialFormFields.official-form-grid > div{min-width:0}
+#officialFormFields.official-form-grid label{
+  display:block;min-height:22px;margin:0 0 6px!important;color:#29445c;
+  font-size:13px;line-height:1.45;
+}
+#officialFormFields.official-form-grid input,
+#officialFormFields.official-form-grid select,
+#officialFormFields.official-form-grid textarea{
+  width:100%!important;min-width:0;min-height:43px;padding:10px 11px!important;
+  border:1px solid #cbd8e5!important;border-radius:8px!important;
+  background:#fff;color:#20384e;font:inherit;box-sizing:border-box!important;
+}
+#officialFormFields.official-form-grid select[multiple]{min-height:112px}
+#officialFormFields.official-form-grid input[type="file"]{padding:8px!important}
+#officialFormFields.official-form-grid input:focus,
+#officialFormFields.official-form-grid select:focus,
+#officialFormFields.official-form-grid textarea:focus{
+  outline:2px solid #9bd4ff;outline-offset:1px;border-color:#0878d1!important;
+}
+@media(max-width:900px){
+  #officialFormFields.official-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+}
+@media(max-width:600px){
+  #officialFormFieldsSection{padding:15px 13px!important}
+  #officialFormFields.official-form-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  #officialFormFields.official-form-grid label{min-height:0}
+}
 </style>
 
 
@@ -1044,7 +1083,7 @@ Already have an account?
 <section id="officialFormFieldsSection" class="notice hidden" style="margin:16px 0">
 <strong id="officialFormFieldsTitle">Official application details</strong>
 <p id="officialFormFieldsHelp" style="margin:7px 0">Enter the details required for the selected official form.</p>
-<div id="officialFormFields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div>
+<div id="officialFormFields" class="official-form-grid"></div>
 </section>
 <section id="documentUploadSection" class="notice" style="margin:16px 0">
 <strong>Required document checklist</strong>
