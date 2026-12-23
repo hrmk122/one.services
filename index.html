@@ -1068,8 +1068,6 @@ Already have an account?
   <textarea id="logoDescription" rows="4" placeholder="Describe your company and the logo you need"></textarea>
   <label>Preferred Color</label>
   <input id="preferredColor" maxlength="100" placeholder="Example: Blue and gold">
-  <label>Full Address with PIN Code *</label>
-  <textarea id="logoAddress" rows="3" placeholder="Enter full address and PIN code"></textarea>
   <label>Mobile 1 *</label>
   <input id="logoMobile1" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number">
   <label>Mobile 2</label>
@@ -1079,6 +1077,23 @@ Already have an account?
   <label>Alternative Email</label>
   <input id="logoAltEmail" type="email" placeholder="Optional alternative email">
 </div>
+
+
+<section id="serviceAddressSection" class="notice" style="margin:16px 0">
+<strong>Applicant Address</strong>
+<p style="margin:7px 0">Select your location in order. Choose Rural or Urban to show the correct place fields.</p>
+<div class="official-form-grid">
+<div><label for="serviceAddressState">State *</label><select id="serviceAddressState" required><option value="">Loading States…</option></select></div>
+<div><label for="serviceAddressDistrict">District *</label><select id="serviceAddressDistrict" required disabled><option value="">Select State first</option></select></div>
+<div><label for="serviceAddressTaluk">Sub-District / Taluk *</label><select id="serviceAddressTaluk" required disabled><option value="">Select District first</option></select></div>
+<div><label for="serviceAddressType">Address Type *</label><select id="serviceAddressType" required><option value="">Select Rural / Urban</option><option value="Rural">Rural</option><option value="Urban">Urban</option></select></div>
+<div id="serviceAddressVillageWrap" hidden><label for="serviceAddressVillage">Village *</label><select id="serviceAddressVillage"><option value="">Select Taluk first</option></select></div>
+<div id="serviceAddressCityWrap" hidden><label for="serviceAddressCity">City / Town *</label><input id="serviceAddressCity" maxlength="120" placeholder="Enter City / Town"></div>
+<div id="serviceAddressWardWrap" hidden><label for="serviceAddressWard">Ward Number *</label><input id="serviceAddressWard" maxlength="30" placeholder="Enter Ward Number"></div>
+<div><label for="serviceAddressLocality">House / Street / Locality *</label><input id="serviceAddressLocality" maxlength="200" placeholder="House number, street, locality" required></div>
+<div><label for="serviceAddressPincode">PIN Code *</label><input id="serviceAddressPincode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit PIN Code" required></div>
+</div>
+</section>
 
 <section id="officialFormFieldsSection" class="notice hidden" style="margin:16px 0">
 <strong id="officialFormFieldsTitle">Official application details</strong>
@@ -2149,7 +2164,56 @@ async function setupPanLocationDropdowns(){
   hobli.title="Hobli is not a separate nationwide LGD level; use where a local official list is available.";
  }
 }
+
+function getServiceAddressData(){
+ const value=id=>String(document.getElementById(id)?.value||"").trim();
+ const type=value("serviceAddressType");
+ return {
+  state:value("serviceAddressState"),district:value("serviceAddressDistrict"),taluk:value("serviceAddressTaluk"),
+  address_type:type,village:type==="Rural"?value("serviceAddressVillage"):"",
+  city:type==="Urban"?value("serviceAddressCity"):"",
+  ward_number:type==="Urban"?value("serviceAddressWard"):"",
+  locality:value("serviceAddressLocality"),pincode:value("serviceAddressPincode")
+ };
+}
+function formatServiceAddress(data=getServiceAddressData()){
+ const place=data.address_type==="Urban"?[data.city,"Ward "+data.ward_number].filter(Boolean).join(", "):data.village;
+ return [data.locality,place,data.taluk,data.district,data.state,data.pincode].filter(Boolean).join(", ");
+}
+async function setupServiceAddressDropdowns(){
+ const state=document.getElementById("serviceAddressState"),district=document.getElementById("serviceAddressDistrict"),taluk=document.getElementById("serviceAddressTaluk"),village=document.getElementById("serviceAddressVillage"),type=document.getElementById("serviceAddressType");
+ if(!state||state.dataset.initialized==="true")return;
+ state.dataset.initialized="true";
+ const reset=(el,label)=>{el.innerHTML="";el.add(new Option(label,""));el.disabled=true;};
+ reset(district,"Select State first");reset(taluk,"Select District first");reset(village,"Select Taluk first");
+ state.addEventListener("change",async()=>{
+  reset(district,"Loading Districts…");reset(taluk,"Select District first");reset(village,"Select Taluk first");
+  if(state.value)await loadPanLocationOptions(PAN_LOCATION_API+"/districts?state="+encodeURIComponent(state.value),district,"Select District");
+ });
+ district.addEventListener("change",async()=>{
+  reset(taluk,"Loading Sub-Districts…");reset(village,"Select Taluk first");
+  if(district.value)await loadPanLocationOptions(PAN_LOCATION_API+"/subdistricts?district="+encodeURIComponent(district.value),taluk,"Select Sub-District / Taluk");
+ });
+ taluk.addEventListener("change",async()=>{
+  reset(village,"Loading Villages…");
+  if(taluk.value)await loadPanLocationOptions(PAN_LOCATION_API+"/villages?subdistrict="+encodeURIComponent(taluk.value),village,"Select Village");
+ });
+ type.addEventListener("change",()=>{
+  const rural=type.value==="Rural",urban=type.value==="Urban";
+  document.getElementById("serviceAddressVillageWrap").hidden=!rural;
+  document.getElementById("serviceAddressCityWrap").hidden=!urban;
+  document.getElementById("serviceAddressWardWrap").hidden=!urban;
+  village.required=rural;
+  document.getElementById("serviceAddressCity").required=urban;
+  document.getElementById("serviceAddressWard").required=urban;
+  if(!rural)village.value="";
+  if(!urban){document.getElementById("serviceAddressCity").value="";document.getElementById("serviceAddressWard").value="";}
+ });
+ loadPanLocationOptions(PAN_LOCATION_API+"/states",state,"Select State / UT");
+}
+
 function renderOfficialFormFields(){
+ setupServiceAddressDropdowns();
  const section=document.getElementById("officialFormFieldsSection"),host=document.getElementById("officialFormFields");
  if(!section||!host)return;
  host.replaceChildren();
@@ -2381,10 +2445,12 @@ function showCustomerApplicationPreview(){
   if(!selectedService||!type){toast(isLogo?"Select which type of logo you need.":"Select your required service.");return;}
   const fields=[["Customer Name",currentUser?.name||""],["Registered Email",currentUser?.email||""],["Registered Mobile",currentUser?.mobile||""]];
   if(isLogo){
-    [["Logo Type","logoServiceType"],["Category","logoCategory"],["Company Name","companyName"],["Company Tagline","companyTagline"],["Description","logoDescription"],["Preferred Color","preferredColor"],["Address","logoAddress"],["Mobile 1","logoMobile1"],["Mobile 2","logoMobile2"],["Email","logoEmail"],["Alternative Email","logoAltEmail"]].forEach(([label,id])=>fields.push([label,document.getElementById(id)?.value||""]));
+    [["Logo Type","logoServiceType"],["Category","logoCategory"],["Company Name","companyName"],["Company Tagline","companyTagline"],["Description","logoDescription"],["Preferred Color","preferredColor"],["Mobile 1","logoMobile1"],["Mobile 2","logoMobile2"],["Email","logoEmail"],["Alternative Email","logoAltEmail"]].forEach(([label,id])=>fields.push([label,document.getElementById(id)?.value||""]));
   }else{
     fields.push(["Additional Details",document.getElementById("serviceDetails")?.value||""]);
   }
+  const addressData=getServiceAddressData();
+  fields.push(["Applicant Address",formatServiceAddress(addressData)]);
   const docs=getSelectedDocuments();
   const officialData=collectOfficialFormData();
   Object.entries(officialData).forEach(([key,value])=>fields.push([key.replace(/_/g," ").replace(/\b\w/g,m=>m.toUpperCase()),value]));
@@ -2451,7 +2517,7 @@ if(selectedService.name === "Order Premium Logo"){
   const mobile1 = val("logoMobile1");
   const mobile2 = val("logoMobile2");
   if(!val("logoServiceType") || !val("logoCategory") || !val("companyName") ||
-     !val("logoDescription") || !val("logoAddress") || !mobile1 || !val("logoEmail")){
+     !val("logoDescription") || !addressText || !mobile1 || !val("logoEmail")){
     toast("Please complete all required logo order fields.");
     return;
   }
@@ -2463,7 +2529,7 @@ if(selectedService.name === "Order Premium Logo"){
     serviceType:val("logoServiceType"), category:val("logoCategory"),
     companyName:val("companyName"), tagline:val("companyTagline"),
     description:val("logoDescription"), preferredColor:val("preferredColor"),
-    address:val("logoAddress"), mobile1, mobile2,
+    address:addressText, mobile1, mobile2,
     email:val("logoEmail"), altEmail:val("logoAltEmail"),
     uploadedFileName:upload ? upload.name : "Not uploaded"
   };
