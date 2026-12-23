@@ -1125,6 +1125,13 @@ Already have an account?
 <div><label for="sharedApplicantGender">Gender</label><select id="sharedApplicantGender"><option value="">Select Gender</option><option>Male</option><option>Female</option><option>Transgender</option><option>Other</option></select></div>
 <div><label for="sharedApplicantMobile">Mobile Number *</label><input id="sharedApplicantMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required placeholder="10-digit mobile number"></div>
 <div><label for="sharedApplicantEmail">Email ID</label><input id="sharedApplicantEmail" type="email" maxlength="150" placeholder="Email address (optional)"></div>
+<div id="applicantAadhaarFields" class="hidden" style="grid-column:1/-1">
+ <div class="official-form-grid">
+  <div><label for="sharedApplicantAadhaar">Aadhaar Number *</label><input id="sharedApplicantAadhaar" type="text" inputmode="numeric" maxlength="12" pattern="[0-9]{12}" placeholder="Enter 12-digit Aadhaar number"></div>
+  <div><label for="sharedApplicantAadhaarFile">Masked Aadhaar Card Upload *</label><input id="sharedApplicantAadhaarFile" class="document-upload-input" data-document-label="Applicant Masked Aadhaar Card" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></div>
+ </div>
+ <small>Upload a masked Aadhaar copy where the first 8 digits are hidden. Aadhaar is requested only for services whose ONE SERVICES checklist requires it.</small>
+</div>
 </div>
 </section>
 <section id="serviceParentsSection" class="notice hidden" style="margin:16px 0">
@@ -1870,7 +1877,7 @@ return;
 selectedService=SERVICES.find(s=>s.name===name);
 
 if(!selectedService)return;
-["sharedApplicantName","sharedApplicantDob","sharedApplicantGender","sharedApplicantFather","sharedApplicantMother","sharedApplicantMobile","sharedApplicantEmail","serviceAddressState","serviceAddressDistrict","serviceAddressTaluk","serviceAddressType","serviceAddressVillage","serviceAddressCity","serviceAddressWard","serviceAddressLocality","serviceAddressPincode"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+["sharedApplicantName","sharedApplicantDob","sharedApplicantGender","sharedApplicantFather","sharedApplicantMother","sharedApplicantMobile","sharedApplicantEmail","sharedApplicantAadhaar","sharedApplicantAadhaarFile","serviceAddressState","serviceAddressDistrict","serviceAddressTaluk","serviceAddressType","serviceAddressVillage","serviceAddressCity","serviceAddressWard","serviceAddressLocality","serviceAddressPincode"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
 setupServiceAddressDropdowns();
 
 document.getElementById("requestHeading").textContent=
@@ -1964,7 +1971,6 @@ const OFFICIAL_FORM_FIELDS={
    ["gender","Gender","select",true,["Male","Female","Transgender"]],
    ["mobile_number","Mobile Number","tel",true],
    ["email_id","Email ID","email",false],
-   ["aadhaar_number","Aadhaar Number *","text",true]
   ],
   "PAN Correction":[
    ["pan_number","Existing PAN Number","text",true],
@@ -2189,7 +2195,33 @@ async function setupPanLocationDropdowns(){
 
 function getSharedApplicantData(){
  const value=id=>String(document.getElementById(id)?.value||"").trim();
- return {full_name:value("sharedApplicantName"),date_of_birth:value("sharedApplicantDob"),gender:value("sharedApplicantGender"),father_name:value("sharedApplicantFather"),mother_name:value("sharedApplicantMother"),mobile_number:value("sharedApplicantMobile"),email_id:value("sharedApplicantEmail")};
+ const aadhaar=value("sharedApplicantAadhaar").replace(/\\D/g,"");
+ return {full_name:value("sharedApplicantName"),date_of_birth:value("sharedApplicantDob"),gender:value("sharedApplicantGender"),father_name:value("sharedApplicantFather"),mother_name:value("sharedApplicantMother"),mobile_number:value("sharedApplicantMobile"),email_id:value("sharedApplicantEmail"),aadhaar_last4:aadhaar.length===12?aadhaar.slice(-4):""};
+}
+function serviceNeedsApplicantAadhaar(){
+ const service=selectedService?.name||"";
+ const option=document.getElementById("serviceOption")?.value||"";
+ return (service==="PAN Card Services"&&option==="New PAN Application")||
+   (service==="Caste & Income Certificates"&&["Caste Certificate","Income Certificate","Caste and Income Certificate"].includes(option));
+}
+function updateApplicantAadhaarFields(){
+ const wrap=document.getElementById("applicantAadhaarFields");
+ const number=document.getElementById("sharedApplicantAadhaar");
+ const file=document.getElementById("sharedApplicantAadhaarFile");
+ const required=serviceNeedsApplicantAadhaar();
+ if(wrap)wrap.classList.toggle("hidden",!required);
+ if(number)number.required=required;
+ if(file)file.required=required;
+ if(!required){if(number)number.value="";if(file)file.value="";}
+}
+function validateApplicantAadhaar(){
+ if(!serviceNeedsApplicantAadhaar())return true;
+ const number=String(document.getElementById("sharedApplicantAadhaar")?.value||"").replace(/\\s+/g,"");
+ const file=document.getElementById("sharedApplicantAadhaarFile")?.files?.[0];
+ if(!/^[0-9]{12}$/.test(number)){toast("Enter a valid 12-digit Aadhaar Number.");document.getElementById("sharedApplicantAadhaar")?.focus();return false;}
+ if(!file){toast("Upload the applicant's Masked Aadhaar Card.");return false;}
+ if(!["application/pdf","image/jpeg","image/png"].includes(file.type)||file.size>10*1024*1024){toast("Masked Aadhaar Card must be PDF, JPG or PNG and up to 10 MB.");return false;}
+ return true;
 }
 function getServiceAddressData(){
  const value=id=>String(document.getElementById(id)?.value||"").trim();
@@ -2435,6 +2467,7 @@ function showSelectedServiceFields(){
  if(parentSection)parentSection.classList.toggle("hidden",!needsParents);
  ["sharedApplicantName","sharedApplicantMobile"].forEach(id=>{const el=document.getElementById(id);if(el)el.required=hasChoice;});
  ["serviceAddressState","serviceAddressDistrict","serviceAddressTaluk","serviceAddressType","serviceAddressLocality","serviceAddressPincode"].forEach(id=>{const el=document.getElementById(id);if(el)el.required=hasChoice;});
+ updateApplicantAadhaarFields();
  if(docs)docs.classList.toggle("hidden",!hasChoice||isLogo);
  if(detailsLabel)detailsLabel.classList.toggle("hidden",!hasChoice||isLogo);
  if(details)details.classList.toggle("hidden",!hasChoice||isLogo);
@@ -2527,7 +2560,7 @@ function validateParentVoterIdUpload(){
 }
 
 function showCustomerApplicationPreview(){
-  if(!validateParentAadhaarChoice()||!validateParentVoterIdUpload())return;
+  if(!validateApplicantAadhaar()||!validateParentAadhaarChoice()||!validateParentVoterIdUpload())return;
   const isLogo=selectedService?.name==="Order Premium Logo";
   const type=isLogo?document.getElementById("logoServiceType").value:document.getElementById("serviceOption").value;
   if(!selectedService||!type){toast(isLogo?"Select which type of logo you need.":"Select your required service.");return;}
@@ -2538,6 +2571,7 @@ function showCustomerApplicationPreview(){
     fields.push(["Additional Details",document.getElementById("serviceDetails")?.value||""]);
   }
   const addressData=getServiceAddressData();
+  if(applicantData.aadhaar_last4)fields.push(["Aadhaar Number","XXXX-XXXX-"+applicantData.aadhaar_last4]);
   fields.push(["Applicant Address",formatServiceAddress(addressData)]);
   const docs=getSelectedDocuments();
   const officialData=collectOfficialFormData();
@@ -2579,6 +2613,8 @@ if(!window.oneServicesConfirmSubmit){
 }
 window.oneServicesConfirmSubmit=false;
 
+if(!validateApplicantAadhaar())return;
+
 if(!currentUser){
 toast("Please login again.");
 showPage("login");
@@ -2608,6 +2644,7 @@ if(selectedService?.name==="PAN Card Services"&&document.getElementById("service
 }
 let details=document.getElementById("serviceDetails").value.trim();
 details+=(details?"\\n\\n":"")+"Applicant Information:\\n"+Object.entries(applicantData).filter(([,v])=>v).map(([k,v])=>k+": "+v).join("\\n");
+if(applicantData.aadhaar_last4)details+=(details?"\\n":"")+"Aadhaar Number: XXXX-XXXX-"+applicantData.aadhaar_last4;
 details+=(details?"\\n\\n":"")+"Applicant Address:\\n"+addressText;
 const officialFormData=collectOfficialFormData();
 if(Object.keys(officialFormData).length) details+=(details?"\n\n":"")+"Official Form Data:\n"+Object.entries(officialFormData).map(([k,v])=>k+": "+v).join("\n");
