@@ -1079,6 +1079,19 @@ Already have an account?
 </div>
 
 
+<section id="sharedApplicantSection" class="notice hidden" style="margin:16px 0">
+<strong>Applicant Information</strong>
+<p style="margin:7px 0">Common applicant details for all services.</p>
+<div class="official-form-grid">
+<div><label for="sharedApplicantName">Applicant Full Name *</label><input id="sharedApplicantName" type="text" maxlength="120" required placeholder="Enter full name"></div>
+<div><label for="sharedApplicantDob">Date of Birth</label><input id="sharedApplicantDob" type="date"></div>
+<div><label for="sharedApplicantGender">Gender</label><select id="sharedApplicantGender"><option value="">Select Gender</option><option>Male</option><option>Female</option><option>Transgender</option><option>Other</option></select></div>
+<div><label for="sharedApplicantFather">Father's / Guardian's Name</label><input id="sharedApplicantFather" type="text" maxlength="120"></div>
+<div><label for="sharedApplicantMother">Mother's Name</label><input id="sharedApplicantMother" type="text" maxlength="120"></div>
+<div><label for="sharedApplicantMobile">Mobile Number *</label><input id="sharedApplicantMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required placeholder="10-digit mobile number"></div>
+<div><label for="sharedApplicantEmail">Email ID</label><input id="sharedApplicantEmail" type="email" maxlength="150" placeholder="Email address (optional)"></div>
+</div>
+</section>
 <section id="officialFormFieldsSection" class="notice hidden" style="margin:16px 0">
 <strong id="officialFormFieldsTitle">Official application details</strong>
 <p id="officialFormFieldsHelp" style="margin:7px 0">Enter the details required for the selected official form.</p>
@@ -2173,6 +2186,10 @@ async function setupPanLocationDropdowns(){
  }
 }
 
+function getSharedApplicantData(){
+ const value=id=>String(document.getElementById(id)?.value||"").trim();
+ return {full_name:value("sharedApplicantName"),date_of_birth:value("sharedApplicantDob"),gender:value("sharedApplicantGender"),father_name:value("sharedApplicantFather"),mother_name:value("sharedApplicantMother"),mobile_number:value("sharedApplicantMobile"),email_id:value("sharedApplicantEmail")};
+}
 function getServiceAddressData(){
  const value=id=>String(document.getElementById(id)?.value||"").trim();
  const type=value("serviceAddressType");
@@ -2228,8 +2245,9 @@ function renderOfficialFormFields(){
  const service=selectedService?.name;
  const option=document.getElementById("serviceOption")?.value;
  const allFields=OFFICIAL_FORM_FIELDS[service]?.[option]||[];
+ const sharedApplicantKeys=new Set(["full_name","applicant_name","student_name","head_name","applicant_name","father_name","father_or_guardian","mother_name","date_of_birth","gender","mobile_number","email_id"]);
  const sharedAddressKeys=new Set(["address_type","address_line","address_village_town","address_district","address_state","address_pincode","house_number","street","town_village","post_office","pincode","taluk","district","state","address","village_ward","full_address","new_house_number","new_street","new_town_village","new_post_office","new_pincode","new_taluka","new_district","new_state"]);
- const fields=allFields.filter(([key])=>!sharedAddressKeys.has(key));
+ const fields=allFields.filter(([key])=>!sharedAddressKeys.has(key)&&!sharedApplicantKeys.has(key));
  if(!fields.length){section.classList.add("hidden");return;}
  const title=document.getElementById("officialFormFieldsTitle");
  title.textContent=getOfficialFormMapping()+" — Applicant details";
@@ -2408,6 +2426,8 @@ function showSelectedServiceFields(){
  const detailsLabel=document.getElementById("additionalDetailsLabel");
  const details=document.getElementById("serviceDetails");
  if(address)address.classList.toggle("hidden",!hasChoice);
+ const applicant=document.getElementById("sharedApplicantSection");
+ if(applicant)applicant.classList.toggle("hidden",!hasChoice);
  if(docs)docs.classList.toggle("hidden",!hasChoice||isLogo);
  if(detailsLabel)detailsLabel.classList.toggle("hidden",!hasChoice||isLogo);
  if(details)details.classList.toggle("hidden",!hasChoice||isLogo);
@@ -2536,7 +2556,17 @@ if(!addressData.state||!addressData.district||!addressData.taluk||!addressData.a
  toast("Please complete the Applicant Address fields.");
  return;
 }
+const applicantData=getSharedApplicantData();
+if(!applicantData.full_name||!/^\\d{10}$/.test(applicantData.mobile_number)){
+ toast("Please enter Applicant Full Name and valid 10-digit Mobile Number.");
+ return;
+}
+if(selectedService?.name==="PAN Card Services"&&document.getElementById("serviceOption")?.value==="New PAN Application"&&!applicantData.father_name){
+ toast("Please enter Father's / Guardian's Name for a new PAN application.");
+ return;
+}
 let details=document.getElementById("serviceDetails").value.trim();
+details+=(details?"\\n\\n":"")+"Applicant Information:\\n"+Object.entries(applicantData).filter(([,v])=>v).map(([k,v])=>k+": "+v).join("\\n");
 details+=(details?"\\n\\n":"")+"Applicant Address:\\n"+addressText;
 const officialFormData=collectOfficialFormData();
 if(Object.keys(officialFormData).length) details+=(details?"\n\n":"")+"Official Form Data:\n"+Object.entries(officialFormData).map(([k,v])=>k+": "+v).join("\n");
