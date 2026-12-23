@@ -1872,12 +1872,12 @@ showPage("request");
 // DOCUMENT UPLOAD FIELDS: one clearly named file input per document
 const DOCUMENT_FIELDS = {
   "PAN Card Services": {
-    "New PAN Application":["Aadhaar Card (if using e-KYC)","Date of Birth Proof","Recent Photograph","Signature (if requested)"],
-    "PAN Correction":["Existing PAN Card / e-PAN","Proof for Name / DOB / Address Correction"],
+    "New PAN Application":["Applicant Aadhaar Card (only if using e-KYC)","Father Aadhaar Card (optional, only if requested and with consent)","Mother Aadhaar Card (optional, only if requested and with consent)","Date of Birth Proof","Recent Photograph","Signature (if requested)"],
+    "PAN Correction":["Existing PAN Card / e-PAN","Father Aadhaar Card (optional, only if requested and with consent)","Mother Aadhaar Card (optional, only if requested and with consent)","Proof for Name / DOB / Address Correction"],
     "PAN Reprint":["Existing PAN Card / e-PAN (if available)"]
   },
   "Voter ID Services": {
-    "New Voter Registration":["Recent Passport-size Photograph","Age Proof","Current Address Proof"],
+    "New Voter Registration":["Recent Passport-size Photograph","Age Proof","Current Address Proof","Father / Mother / Relative Voter ID (EPIC) copy — optional if available"],
     "Voter ID Correction":["Existing Voter ID / EPIC","Proof Supporting the Correction"],
     "Address Change":["Existing Voter ID / EPIC","New Address Proof"],
     "Voter Status Assistance":["Voter ID / EPIC or Application Reference (optional)"]
@@ -1904,6 +1904,7 @@ const OFFICIAL_FORM_FIELDS={
   "New PAN Application":[
    ["full_name","Applicant Full Name","text",true],
    ["father_name","Father's Full Name","text",true],
+   ["mother_name","Mother's Full Name (optional)","text",false],
    ["date_of_birth","Date of Birth","date",true],
    ["gender","Gender","select",true,["Male","Female","Transgender"]],
    ["mobile_number","Mobile Number","tel",true],
@@ -1913,6 +1914,8 @@ const OFFICIAL_FORM_FIELDS={
   "PAN Correction":[
    ["pan_number","Existing PAN Number","text",true],
    ["full_name","Applicant Full Name","text",true],
+   ["father_name","Father's Full Name (if applicable)","text",false],
+   ["mother_name","Mother's Full Name (if applicable)","text",false],
    ["date_of_birth","Date of Birth (if correction required)","date",false],
    ["mobile_number","Mobile Number","tel",true],
    ["email_id","Email ID","email",false],
@@ -1932,6 +1935,7 @@ const OFFICIAL_FORM_FIELDS={
    ["name_state_language","Name in Official Language of State","text",false],["first_middle_name","First Name followed by Middle Name (English)","text",true],["surname","Surname (if any)","text",false],
    ["relative_type","Relative type","select",true,["Father","Mother","Husband","Wife","Legal Guardian","Guru"]],
    ["relative_name_state","Relative Name in Official Language of State","text",false],["relative_name_english","Relative Name in English BLOCK LETTERS","text",true],
+   ["relative_epic_number","Father / Mother / Relative Voter ID (EPIC) Number, if available","text",false],
    ["mobile_number","Mobile Number of Self or Relative","tel",false],["email_id","Email ID of Self or Relative","email",false],
    ["aadhaar_choice","Aadhaar detail","select",true,["Aadhaar Number","Unable to furnish — do not have Aadhaar"]],
    ["aadhaar_number","Aadhaar Number (if available)","text",false],["gender","Gender","select",true,["Male","Female","Third Gender"]],
@@ -2365,12 +2369,12 @@ function updateDocumentHelp(){
   if(service==="Order Premium Logo") return;
   const guidance={
     "PAN Card Services":{
-      "New PAN Application":"Aadhaar (if using Aadhaar e-KYC), date-of-birth proof, and a recent photograph/signature if the selected PAN process asks for them.",
-      "PAN Correction":"Existing PAN/e-PAN and proof supporting each requested correction (name, date of birth or address).",
+      "New PAN Application":"Applicant Aadhaar if using e-KYC, date-of-birth proof and photo/signature if requested. Parent Aadhaar copies are optional and should be uploaded only if specifically requested and with the parent’s consent.",
+      "PAN Correction":"Existing PAN/e-PAN and proof supporting each requested correction. Parent Aadhaar copies are optional; upload only if specifically requested and with the parent’s consent.",
       "PAN Reprint":"Existing PAN number or e-PAN details. Additional identity verification may be requested by the official portal."
     },
     "Voter ID Services":{
-      "New Voter Registration":"Recent passport-style photograph, age proof and current ordinary-residence/address proof.",
+      "New Voter Registration":"Recent photograph, age proof and current residence proof. Father/mother/relative EPIC number or copy may be added if available; it is optional unless the official process asks for it.",
       "Voter ID Correction":"Existing EPIC/Voter ID and proof supporting the specific correction.",
       "Address Change":"Existing EPIC/Voter ID and proof of the new ordinary residence.",
       "Voter Status Assistance":"EPIC number or application reference; upload supporting proof only if requested."
