@@ -997,7 +997,7 @@ Already have an account?
 </div>
 <div class="your-applications-toolbar">
   <div id="customerRequestSections" class="customer-request-sections" aria-label="Application status filters">
-    <button type="button" data-request-section="pending"><span class="application-tab-dot"></span><span class="application-tab-label">Pending</span><span class="application-tab-count" data-section-count="pending">0</span></button>
+    <button type="button" data-request-section="pending"><span class="application-tab-dot"></span><span class="application-tab-label">Submitted</span><span class="application-tab-count" data-section-count="pending">0</span></button>
     <button type="button" data-request-section="verification"><span class="application-tab-dot"></span><span class="application-tab-label">Payment Verification</span><span class="application-tab-count" data-section-count="verification">0</span></button>
     <button type="button" data-request-section="approved"><span class="application-tab-dot"></span><span class="application-tab-label">Approved</span><span class="application-tab-count" data-section-count="approved">0</span></button>
     <button type="button" data-request-section="processing"><span class="application-tab-dot"></span><span class="application-tab-label">Processing</span><span class="application-tab-count" data-section-count="processing">0</span></button>
@@ -1880,74 +1880,31 @@ const DOCUMENT_FIELDS = {
 const OFFICIAL_FORM_FIELDS={
  "PAN Card Services":{
   "New PAN Application":[
-   ["first_name","Applicant — First Name","text",true],
-   ["middle_name","Applicant — Middle Name","text",false],
-   ["last_name","Applicant — Last Name","text",true],
-   ["aadhaar_name","Name as per Aadhaar","text",false],
-   ["gender","Gender","select",true,["Male","Female","Transgender"]],
+   ["full_name","Applicant Full Name","text",true],
    ["date_of_birth","Date of Birth","date",true],
-   ["aadhaar_number","Aadhaar Number","text",false],
-   ["res_flat","Residence Address — Flat / Door / Building","text",true],
-   ["res_street","Residence Address — Road / Street / Block / Sector","text",true],
-   ["res_post_office","Residence Address — Post Office","text",true],
-   ["address_state","Residence Address — State / Union Territory","location-state",true],
-   ["address_district","Residence Address — District","location-district",true],
-   ["address_taluk","Residence Address — Sub-district / Taluk","location-subdistrict",true],
-   ["address_village","Residence Address — Village / Town","location-village",true],
-   ["address_hobli","Residence Address — Hobli (if applicable)","text",false],
-   ["address_pincode","Residence Address — PIN Code","text",true],
-   ["office_flat","Office Address — Flat / Door / Building","text",false],
-   ["office_street","Office Address — Road / Street / Block / Sector","text",false],
-   ["office_post_office","Office Address — Post Office","text",false],
-   ["office_locality","Office Address — Area / Locality / Town / City","text",false],
-   ["office_district","Office Address — District","text",false],
-   ["office_state","Office Address — State / Union Territory","text",false],
-   ["office_country","Office Address — Country / Region","select",false,["India"]],
-   ["office_pincode","Office Address — PIN Code","text",false],
-   ["residential_status","Residential Status","select",true,["Resident"]],
-   ["country_code","Mobile Country Code","select",true,["+91"]],
+   ["gender","Gender","select",true,["Male","Female","Transgender"]],
+   ["aadhaar_number","Aadhaar Number (optional)","text",false],
    ["mobile_number","Mobile Number","tel",true],
-   ["email_id","Email ID","email",true],
-   ["landline_std","Landline STD Code (if any)","text",false],
-   ["landline_number","Landline Number (if any)","tel",false],
-   ["income_source","Source of Income — select one or more","multiselect",true,["Salary","Income from Business / Profession","Income from House Property","Capital Gains","Income from Other Sources","No Income"]],
-   ["single_parent","Whether mother / father is a single parent?","select",true,["Yes","No"]],
-   ["father_first","Father's First Name","text",false],
-   ["father_middle","Father's Middle Name","text",false],
-   ["father_last","Father's Last Name","text",false],
-   ["mother_first","Mother's First Name","text",false],
-   ["mother_middle","Mother's Middle Name","text",false],
-   ["mother_last","Mother's Last Name","text",false],
-   ["parent_printed","Name of parent to be printed on PAN card","select",true,["Father","Mother"]],
-   ["communication_address","Address for Communication","select",true,["Residence Address","Office Address"]],
-   ["proof_applicant","Applicant — Documents submitted as proof","multiselect",false,["Proof of Identity","Proof of Address","Proof of Date of Birth"]],
-   ["declaration_name","Declaration — Applicant Name","text",true],
-      ["place","Place","text",true],
-   ["declaration_date","Declaration Date","date",true],
-   ["applicant_photo_left","Applicant Photograph — Left","file",false],
-   ["applicant_photo_right","Applicant Photograph — Right","file",false],
-   ["applicant_signature","Applicant Signature or Thumb Impression","file",false],
-   ["authorized_name","Name below signature (if applicable)","text",false],
-   ["authorized_designation","Designation (if applicable)","text",false]
-
+   ["email_id","Email ID","email",false],
+   ["address_type","Address Area","select",true,["Rural","Urban"]],
+   ["address_line","House / Street / Locality","text",true],
+   ["address_village_town","Village / Town / City","text",true],
+   ["address_district","District","text",true],
+   ["address_state","State / Union Territory","text",true],
+   ["address_pincode","PIN Code","text",true]
   ],
   "PAN Correction":[
-   ["pan_number","Permanent Account Number (PAN)","text",true],["aadhaar_number","Aadhaar Number","text",false],
-   ["first_name","Name — First Name","text",false],["middle_name","Name — Middle Name","text",false],["last_name","Name — Last Name","text",false],
-   ["aadhaar_name","Name as per Aadhaar","text",false],["gender","Gender","select",false,["Male","Female","Transgender"]],["date_of_birth","Date of Birth","date",false],
-   ["address_type","Address type","select",false,["Residence","Office"]],
-   ["flat_building","Flat/Door/Building","text",false],["street","Road/Street/Block/Sector","text",false],["post_office","Post Office","text",false],
-   ["locality","Area/Locality/Town/City","text",false],["district","District","text",false],["state","State/Union Territory","text",false],["country","Country/Region","text",false],["pincode","PIN/ZIP Code","text",false],
-   ["passport_number","Passport Number","text",false],["tin","Taxpayer Identification Number in Country of Residence","text",false],
-   ["mobile_number","Mobile Number","tel",false],["email_id","Email ID","email",false],["landline_country","Landline Country/ISD Code","text",false],["landline_std","Landline Area/STD Code","text",false],["landline_number","Landline Number","tel",false],
-   ["father_first","Father's First Name","text",false],["father_middle","Father's Middle Name","text",false],["father_last","Father's Last Name","text",false],
-   ["mother_first","Mother's First Name","text",false],["mother_middle","Mother's Middle Name","text",false],["mother_last","Mother's Last Name","text",false],
-   ["parent_printed","Name of parent to be printed on PAN card","select",false,["Father","Mother"]],
-   ["proof_identity","Proof of Identity submitted","text",false],["proof_address","Proof of Address submitted","text",false],["proof_dob","Proof of Date of Birth submitted","text",false],
-   ["proof_changes","Documentary proof for other changes","text",false],["copy_pan","Copy of PAN submitted?","select",false,["Yes","No"]],
-   ["declaration_name","Declaration — Applicant Name","text",true],
-   ["place","Place","text",true],["declaration_date","Date","date",true],["applicant_signature","Applicant signature / thumb impression","file",false],
-   ["applicant_photo_left","Recent colour photograph (left box)","file",false],["applicant_photo_right","Recent colour photograph (right box)","file",false]
+   ["pan_number","Existing PAN Number","text",true],
+   ["full_name","Applicant Full Name","text",true],
+   ["mobile_number","Mobile Number","tel",true],
+   ["email_id","Email ID","email",false],
+   ["correction_details","What details need correction?","textarea",true],
+   ["address_type","Address Area","select",false,["Rural","Urban"]],
+   ["address_line","House / Street / Locality","text",false],
+   ["address_village_town","Village / Town / City","text",false],
+   ["address_district","District","text",false],
+   ["address_state","State / Union Territory","text",false],
+   ["address_pincode","PIN Code","text",false]
   ]
  },
  "Voter ID Services":{
@@ -2240,7 +2197,7 @@ function renderOfficialFormFields(){
   communication.addEventListener("change",toggleOfficeFields);
   toggleOfficeFields();
  }
- if(service==="PAN Card Services"&&option==="New PAN Application")setupPanLocationDropdowns();
+ 
 }
 function collectOfficialFormData(){
  const out={};
@@ -2854,7 +2811,7 @@ async function loadRequests(options={}){
     if(status==="rejected")return "rejected";
     return "pending";
   };
-  const sectionDefs=[["pending","Pending"],["verification","Verification"],["approved","Approved"],["processing","Processing"],["completed","Completed"],["rejected","Rejected"]];
+  const sectionDefs=[["pending","Submitted"],["verification","Verification"],["approved","Approved"],["processing","Processing"],["completed","Completed"],["rejected","Rejected"]];
   const countByKey=key=>requests.filter(item=>sectionKey(item)===key).length;
   const setStat=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=String(value);};
   setStat("customerStatTotal",requests.length);
@@ -2863,8 +2820,8 @@ async function loadRequests(options={}){
   setStat("customerStatCompleted",countByKey("completed"));
   setStat("customerStatRejected",countByKey("rejected"));
   const sectionTitle=document.getElementById("customerRequestSectionTitle");
-  const sectionNames={pending:"Pending",verification:"Payment Verification",approved:"Approved",processing:"Processing",completed:"Completed",rejected:"Rejected"};
-  if(sectionTitle)sectionTitle.textContent=(sectionNames[window.oneServicesCustomerRequestSection||"pending"]||"Pending")+" Applications";
+  const sectionNames={pending:"Submitted",verification:"Payment Verification",approved:"Approved",processing:"Processing",completed:"Completed",rejected:"Rejected"};
+  if(sectionTitle)sectionTitle.textContent=(sectionNames[window.oneServicesCustomerRequestSection||"pending"]||"Submitted")+" Applications";
   sectionBar.hidden=false;
   sectionDefs.forEach(([key])=>{
     const count=sectionBar.querySelector('[data-section-count="'+key+'"]');
@@ -2878,7 +2835,7 @@ async function loadRequests(options={}){
       button.addEventListener("click",()=>{
         window.oneServicesCustomerRequestSection=button.dataset.requestSection;
         const title=document.getElementById("customerRequestSectionTitle");
-        if(title)title.textContent=({pending:"Pending",verification:"Payment Verification",approved:"Approved",processing:"Processing",completed:"Completed",rejected:"Rejected"}[button.dataset.requestSection]||"Pending")+" Applications";
+        if(title)title.textContent=({pending:"Submitted",verification:"Payment Verification",approved:"Approved",processing:"Processing",completed:"Completed",rejected:"Rejected"}[button.dataset.requestSection]||"Pending")+" Applications";
         loadRequests();
       });
     }
