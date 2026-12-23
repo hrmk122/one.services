@@ -34,7 +34,26 @@
     .request .actions button{font-size:15px}
     @media(max-width:600px){.request .kv div{font-size:14px}.request .notice{font-size:14px}.request .actions button{font-size:14px}}
 
-  </style>
+  
+/* Compact Admin layout: reduce unused whitespace while keeping existing payment and statistics intact. */
+.admin-service-section{margin:16px 0 8px;padding:0}
+.admin-service-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;border:1px solid #d9e3ef;border-left:4px solid #245b91;border-radius:9px;background:#f3f7fb;color:#173b60;font-weight:750;font-size:15px}
+ .admin-service-heading small{font-size:11px;font-weight:600;color:#64748b;white-space:nowrap}
+.admin-option-heading{font-size:12px;font-weight:700;color:#315477;padding:3px 0 0;margin-bottom:2px}
+.request{padding:13px 15px!important;margin:8px 0 12px!important;gap:7px!important}
+.request h3{font-size:16px!important;margin:0!important}
+.request .kv{gap:7px 12px!important;margin-top:8px!important}
+.request .kv>div{padding:7px 9px!important;min-width:0}
+.request .notice{padding:8px 10px!important;margin:7px 0!important}
+.request .actions{gap:7px!important;margin-top:8px!important}
+.request button{padding:8px 11px!important;font-size:12px!important}
+.request section{padding:10px!important;margin-top:8px!important}
+.request p{margin-bottom:5px!important}
+@media(max-width:700px){.admin-service-heading{font-size:14px}.request{padding:11px!important}.request .kv{grid-template-columns:1fr!important}}
+
+ .deleted-count{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;margin-left:5px;padding:0 6px;border-radius:999px;background:#5145bd;color:#fff;font-size:11px;font-weight:800}.deleted-account-row{padding:13px 15px;border:1px solid #e2e7f1;border-radius:12px;background:#fbfcff;margin-top:9px}.deleted-account-row strong{color:#263d73}.deleted-account-meta{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:6px;color:#64748b;font-size:13px}
+ .service-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}.service-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;width:100%;min-height:88px;padding:15px;border:1px solid #d7e2ef;border-radius:12px;background:#fff;color:#183b5d;box-shadow:0 2px 8px rgba(20,50,80,.06);cursor:pointer}.service-card:hover,.service-card.active{border-color:#245b91;background:#edf5ff;box-shadow:0 4px 14px rgba(20,50,80,.12)}.service-card strong{font-size:15px}.service-card small{color:#64748b;font-size:12px}.service-card .service-count{font-size:21px;font-weight:800;color:#245b91}.admin-service-heading{display:none!important}
+.service-card .service-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}.new-application-badge{display:inline-flex;align-items:center;white-space:nowrap;border-radius:999px;padding:4px 8px;background:#fff0d6;color:#a34b00;font-size:10px;font-weight:800;letter-spacing:.2px;animation:oneNewPulse 1.8s ease-in-out infinite}.service-card.has-new-applications{border-color:#e5a23b;background:#fffaf0}.service-card.has-new-applications:hover,.service-card.has-new-applications.active{border-color:#d88918;background:#fff4df}@keyframes oneNewPulse{0%,100%{box-shadow:0 0 0 0 rgba(229,162,59,.18)}50%{box-shadow:0 0 0 5px rgba(229,162,59,0)}}</style>
 <style id="one-services-cambria-and-progress-clarity">
 body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.material-icons):not(.material-symbols-outlined) {
   font-family: Cambria, Georgia, serif !important;
@@ -42,22 +61,28 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
 </style>
 </head>
 <body>
-<header><img class="admin-logo" src="/assets/one-services-logo-transparent.png" alt="ONE SERVICES Logo" style="width:110px;height:auto;object-fit:contain"><div><h1>ONE SERVICES | Admin Dashboard</h1><small>ONE SERVICES · DIGITAL ASSISTANT PARTNER · Admin access only</small></div><div class="row" style="margin-left:auto"><button id="openHelpDesk" class="secondary hidden" type="button">🤖 Help Desk</button><button id="logoutBtn" class="secondary hidden" type="button">Sign out</button></div></header>
+<header><img class="admin-logo" src="/assets/one-services-logo-transparent.png" alt="ONE SERVICES Logo" style="width:110px;height:auto;object-fit:contain"><div><h1>ONE SERVICES | Admin Dashboard</h1><small>ONE SERVICES · DIGITAL ASSISTANT PARTNER · Admin access only</small></div><div id="adminTopIdentity" class="admin-top-identity hidden"><strong>Madhu H R</strong><span id="adminTopId">Admin ID: Verifying…</span></div><div class="row" style="margin-left:auto"><button id="openHelpDesk" class="secondary hidden" type="button">🤖 Help Desk <span id="helpDeskBadge" aria-label="New Help Desk messages" style="display:none;margin-left:6px;background:#dc2626;color:#fff;border-radius:999px;padding:2px 7px;font-size:12px;font-weight:800"></span></button><button id="logoutBtn" class="secondary hidden" type="button">Sign out</button></div></header>
 <main class="wrap">
   <section id="checking" class="card">Verifying secure admin session…</section>
   <section id="loginRequired" class="card hidden"><h2>Admin sign-in required</h2><p class="muted">Your admin session is missing or expired. Sign in with your Admin ID and password.</p><button type="button" onclick="location.href='/admin-login.html'">Open Admin Login</button></section>
   <section id="dashboard" class="hidden">
-    <div class="card"><div class="row between"><div><h2 style="margin:0">Customer Requests</h2><p class="muted" id="identity" style="margin:5px 0 0"></p></div><button id="refreshBtn" type="button">Refresh requests</button></div><div id="message" class="notice hidden"></div></div>
-    <div class="stats"><div class="stat"><span class="muted">Total Applications</span><b id="allCount">0</b></div><div class="stat"><span class="muted">Completed Applications</span><b id="completedCount">0</b></div><div class="stat"><span class="muted">Customer Documents</span><b>Secure</b></div></div>
+    <div id="dashboardHomeContent"><div class="card"><div class="row between"><div><h2 style="margin:0">Customer Requests</h2><p class="muted" id="identity" style="margin:5px 0 0"></p></div><div class="row"><button id="deletedAccountsBtn" class="secondary" type="button">🗑️ Account Deleted List <span id="deletedAccountsCount" class="deleted-count">0</span></button><button id="refreshBtn" type="button">Refresh requests</button></div></div><div id="message" class="notice hidden"></div></div>
     <div class="card hidden" id="helpDeskInbox"><div class="row between"><div><h2 style="margin:0">🤖 Help Desk Chat</h2><p class="muted" style="margin:5px 0">Live customer messages</p></div><button id="closeHelpDesk" class="secondary" type="button" aria-label="Close Help Desk">✕</button></div><div id="helpDeskInboxRows" style="margin-top:12px;max-height:65vh;overflow:auto"></div></div>
-    <div class="toolbar"><input id="requestSearch" type="search" placeholder="Search by customer, service, mobile, email or request ID…" aria-label="Search applications"><select id="sortRequests" aria-label="Sort applications"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
-    <div class="tabs" id="requestTabs">
+    <div class="toolbar hidden" id="requestToolbar"><input id="requestSearch" type="search" placeholder="Enter Application Reference Number…" aria-label="Search by application reference number"><button id="searchReferenceBtn" type="button">Search</button><select id="sortRequests" aria-label="Sort applications"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
+    <div id="serviceCards" class="service-cards" aria-label="Service application sections"></div>
+    <section id="serviceDetailView" class="hidden"><div class="card"><div class="row between"><div><h2 id="selectedServiceTitle" style="margin:0">Service Applications</h2><p class="muted" style="margin:5px 0 0">Selected service applications and status summary</p></div><button id="backToServices" class="secondary" type="button">← Back to Services</button></div></div><div class="service-stats hidden" id="serviceStats" aria-label="Selected service application statistics"></div>
+    <div class="tabs hidden" id="requestTabs">
 <button type="button" data-filter="pending" class="active">New / Received</button>
 <button type="button" data-filter="accepted">Accepted</button>
 <button type="button" data-filter="processing">Processing</button>
 <button type="button" data-filter="completed">Completed</button>
+<button type="button" data-filter="rejected">Rejected Applications <span id="rejectedCount">0</span></button>
 </div>
     <div id="requests" class="card" style="margin-top:10px"><p class="muted">Loading requests…</p></div>
+    </section>
+
+    </div>
+    <section id="deletedAccountsPanel" class="card hidden"><div class="row between"><div><h2 style="margin:0">🗑️ Account Deleted List</h2><p class="muted" style="margin:5px 0 0">Archived customer details and retained application records.</p></div><button id="closeDeletedAccounts" class="secondary" type="button">← Back to Home</button></div><div id="deletedAccountsRows" style="margin-top:12px"></div></section>
   </section>
 </main>
 <script>
@@ -65,38 +90,128 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
   const FUNCTION_URL = 'https://starter-function-4h5f.fra.appwrite.run';
   const $ = id => document.getElementById(id);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const firstText = (...values) => values.map(v => String(v ?? '').trim()).find(Boolean) || '';
+  const readWorkHistory = note => {
+    const match = String(note || '').match(/\\[\\[WORK_PROGRESS_HISTORY\\]\\]([A-Za-z0-9+/=]+)/);
+    if (!match) return [];
+    try {
+      const bytes = Uint8Array.from(atob(match[1]), c => c.charCodeAt(0));
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      return Array.isArray(parsed) ? parsed : [];
+    } catch { return []; }
+  };
+  const formatHistoryDate = value => {
+    const date = value ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) ? date.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Date unavailable';
+  };
+  const detailValue = (details, labels) => {
+    const text=String(details||'');
+    for(const label of labels){
+      const match=text.match(new RegExp('(?:^|\\n)\\s*'+label+'\\s*[:：-]\\s*([^\\n]+)','i'));
+      if(match&&match[1].trim()) return match[1].trim();
+    }
+    return '';
+  };
+
   function message(text, type='') { const el=$('message'); el.textContent=text; el.className='notice'+(type?' '+type:''); el.classList.remove('hidden'); }
   async function callAdmin(payload) {
     const token=sessionStorage.getItem('oneServicesAdminSession')||'';
     const expires=Number(sessionStorage.getItem('oneServicesAdminSessionExpires')||0);
-    if(!token||Date.now()>expires){sessionStorage.removeItem('oneServicesAdminSession');sessionStorage.removeItem('oneServicesAdminSessionExpires');location.href='/admin-login.html';throw new Error('Admin session expired. Please sign in again.');}
+    if(!token)throw new Error('Admin session is missing. Please sign in again.');
+    // The Appwrite Function is authoritative for token expiry. Do not clear the
+    // browser session or redirect on a failed action; keep the dashboard open
+    // so the admin can read the actual error and retry after re-authentication.
     const response=await fetch(FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Session':token},body:JSON.stringify(payload)});
     let data;try{data=await response.json()}catch{throw new Error('Function returned a non-JSON response (HTTP '+response.status+').')}
-    if(!response.ok||data.ok===false){if(response.status===401){sessionStorage.removeItem('oneServicesAdminSession');sessionStorage.removeItem('oneServicesAdminSessionExpires');location.href='/admin-login.html'}throw new Error(data.message||('Request failed: HTTP '+response.status))}
+    if(!response.ok||data.ok===false){throw new Error(data.message||('Request failed: HTTP '+response.status))}
     return data;
   }
   let allRows=[];
   let activeFilter='pending';
   let searchTerm='';
   let sortOrder='newest';
+  let activeService='all';
+  let hasSelectedService=false;
+  function renderDeletedAccounts(rows) {
+    const deletedRows=rows.filter(r=>r.account_deleted===true||String(r.account_deleted).toLowerCase()==='true');
+    const groups=new Map();
+    deletedRows.forEach(r=>{
+      const details=String(r.details||'');
+      const profile=r.profile&&typeof r.profile==='object'?r.profile:{};
+      const customerId=firstText(r.customer_id,r.user_id,r.customerId);
+      const email=firstText(r.customer_email,r.email,profile.email,detailValue(details,['Customer Email','Email Address','Email']));
+      const name=firstText(r.customer_name,r.full_name,r.name,profile.full_name,profile.name,detailValue(details,['Customer Name','Full Name','Applicant Name','Name']),'Customer');
+      const mobile=firstText(r.customer_mobile,r.mobile,r.phone,profile.mobile,detailValue(details,['Customer Mobile','Mobile Number','Mobile','Phone']));
+      const key=customerId||email||name;
+      if(!groups.has(key))groups.set(key,{customerId,email,name,mobile,rows:[]});
+      groups.get(key).rows.push(r);
+    });
+    const accounts=[...groups.values()];
+    const count=$('deletedAccountsCount'); if(count)count.textContent=String(accounts.length);
+    const host=$('deletedAccountsRows'); if(!host)return;
+    host.innerHTML=accounts.length?accounts.map(a=>'<article class="deleted-account-row"><div class="row between"><strong>'+escapeHtml(a.name)+'</strong><span class="completed-pill">ACCOUNT DELETED</span></div><div class="deleted-account-meta">'+(a.email?'<span>✉ '+escapeHtml(a.email)+'</span>':'')+(a.mobile?'<span>☎ '+escapeHtml(a.mobile)+'</span>':'')+(a.customerId?'<span>Customer ID: '+escapeHtml(a.customerId)+'</span>':'')+'<span>'+a.rows.length+' retained application(s)</span></div><details style="margin-top:9px"><summary style="cursor:pointer;color:#5145bd;font-weight:700">View retained applications</summary><ul style="margin:8px 0 0;padding-left:22px">'+a.rows.map(r=>'<li style="margin:5px 0">'+escapeHtml(firstText(r.service_name,r.service,r.serviceName,r.application_name,'Application'))+' · '+escapeHtml(String(r.status||'pending').toUpperCase())+' · ID: '+escapeHtml(r.$id||r.id||'')+'</li>').join('')+'</ul></details></article>').join(''):'<p class="muted">No deleted customer accounts with retained application records were found.</p>';
+  }
   function renderRows(rows) {
     allRows=rows.slice().sort((a,b)=>{const da=Date.parse(a.$createdAt||a.created_at||a.date||0)||0,db=Date.parse(b.$createdAt||b.created_at||b.date||0)||0;return sortOrder==='oldest'?da-db:db-da;});
     rows=allRows;
-    $('allCount').textContent=rows.length;
-    if($('pendingCount')) $('pendingCount').textContent=rows.filter(r=>(r.status||'pending').toLowerCase()==='pending').length;
-    if($('processingCount')) $('processingCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='processing').length;
-    if($('acceptedCount')) $('acceptedCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='accepted').length;
-    if($('rejectedCount')) $('rejectedCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='rejected').length;
-    if($('completedCount')) $('completedCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='completed').length;
+    renderDeletedAccounts(rows);
     const host=$('requests');
-    const filteredRows=rows.filter(r=>(activeFilter==='all'||(r.status||'pending').toLowerCase()===activeFilter)&&(!searchTerm||JSON.stringify(r).toLowerCase().includes(searchTerm)));
-    $('requestTabs').querySelectorAll('button[data-filter]').forEach(tab=>tab.classList.toggle('active',tab.dataset.filter===activeFilter));
+    const serviceDefinitions=[
+      {name:'Caste & Income Certificates',icon:'📄',match:r=>/caste|income|residence|domicile/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||r.required_service||''))},
+      {name:'Government Applications',icon:'🏛️',match:r=>/government application|govt application/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||''))},
+      {name:'PAN Card Services',icon:'💳',match:r=>/pan/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||r.required_service||''))},
+      {name:'Ration Card Services',icon:'🪪',match:r=>/ration/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||r.required_service||''))},
+      {name:'Voter ID Services',icon:'🗳️',match:r=>/voter|election/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||r.required_service||''))},
+      {name:'Other Application Services',icon:'🎓',description:'Scholarship, student bus pass and education applications.',match:r=>/other application services|scholarship|student bus|education application/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||r.required_service||''))},
+      {name:'Order Premium Logo',icon:'🎨',description:'Order a custom logo, logo with letter pad, or a professional letter pad.',match:r=>/order premium logo|custom logo|letter.?pad/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||r.required_service||''))}
+    ];
+    const serviceCards=$('serviceCards');
+    if(serviceCards){serviceCards.innerHTML=serviceDefinitions.map(def=>{
+      const count=rows.filter(def.match).length;
+      const newCount=rows.filter(r=>def.match(r)&&String(r.status||'pending').toLowerCase()==='pending').length;
+      return '<button type="button" class="service-card '+(activeService===def.name?'active':'')+(newCount?' has-new-applications':'')+'" data-service-card="'+escapeHtml(def.name)+'"><span class="service-card-top"><strong>'+def.icon+' '+escapeHtml(def.name)+'</strong>'+(newCount?'<span class="new-application-badge">🔔 NEW '+newCount+'</span>':'')+'</span><span class="service-count">'+count+'</span><small>'+(def.description||'Click to view applications')+'</small></button>';
+    }).join('');}
+    const selectedDefinition=serviceDefinitions.find(def=>def.name===activeService);
+    const serviceRows=selectedDefinition?rows.filter(selectedDefinition.match):[];
+    const statsHost=$('serviceStats');
+    const toolbar=$('requestToolbar');
+    if(!hasSelectedService){
+      $('serviceCards').classList.remove('hidden');$('serviceDetailView').classList.add('hidden');
+      if(statsHost){statsHost.classList.add('hidden');statsHost.innerHTML='';}
+      $('requestTabs').classList.add('hidden');toolbar?.classList.add('hidden');
+      host.innerHTML='';
+      return;
+    }
+    $('serviceCards').classList.add('hidden');$('serviceDetailView').classList.remove('hidden');
+    $('selectedServiceTitle').textContent=activeService;
+    if(statsHost){
+      const statusCards=[['all','Total Applications'],['pending','New / Received'],['accepted','Accepted'],['processing','Processing'],['completed','Completed'],['rejected','Rejected']];
+      statsHost.innerHTML=statusCards.map(([key,label])=>{
+        const count=key==='all'?serviceRows.length:serviceRows.filter(r=>String(r.status||'pending').toLowerCase()===key).length;
+        return '<button type="button" class="service-stat '+(activeFilter===key?'active':'')+'" data-service-stat="'+key+'"><span>'+label+'</span><strong>'+count+'</strong><small>View applications</small></button>';
+      }).join('');
+      statsHost.classList.remove('hidden');
+    }
+    toolbar?.classList.remove('hidden');
+    $('requestTabs').classList.add('hidden');
+    const filteredRows=serviceRows.filter(r=>(activeFilter==='all'||(r.status||'pending').toLowerCase()===activeFilter)&&(!searchTerm||JSON.stringify(r).toLowerCase().includes(searchTerm)));
+    $('requestTabs')?.querySelectorAll('button[data-filter]').forEach(tab=>tab.classList.toggle('active',tab.dataset.filter===activeFilter));
     if(!filteredRows.length){host.innerHTML='<h3 style="margin-top:0">'+({all:'All Applications',pending:'New Requests',processing:'Processing',accepted:'Accepted Applications',rejected:'Rejected Applications',completed:'Completed Applications'}[activeFilter])+'</h3><p class="muted">No matching applications found.</p>';return;}
-    host.innerHTML='<h3 class="section-heading" style="margin-top:0">'+({all:'All Service Applications',pending:'New Requests',processing:'Applications in Processing',accepted:'Accepted Applications',rejected:'Rejected Applications',completed:'Completed Applications'}[activeFilter])+' <span class="muted" style="font-size:13px;font-weight:500">('+filteredRows.length+')</span></h3>'+filteredRows.map((r,i)=>{
-      const id=r.$id||r.id||'';const serviceTitle=r.service_name||r.service||r.serviceName||r.application_name||'Service Request';const customerName=r.full_name||r.customer_name||r.name||r.customerName||'Customer';const created=r.$createdAt||r.created_at||r.date||'';const excluded=new Set(['$id','$createdAt','$updatedAt','$permissions','$collectionId','$databaseId','$tableId']);
-      const hiddenAdminFields=new Set(['admin_amount','service_charge','application_fee','total_amount','advance_amount','transaction_id','payment_status','utr_verified','admin_note','reference_number','application_status','pdf_url']);
-      const fields=Object.entries(r).filter(([k])=>!excluded.has(k)&&!hiddenAdminFields.has(k)).slice(0,18).map(([k,v])=>`<div><strong>${escapeHtml(k)}</strong>${escapeHtml(typeof v==='object'?JSON.stringify(v):v)}</div>`).join('');
+    const displayRows=filteredRows.slice().sort((a,b)=>{const sa=String(a.service_name||a.service||a.serviceName||a.application_name||'Other Services').localeCompare(String(b.service_name||b.service||b.serviceName||b.application_name||'Other Services'));if(sa)return sa;return String(a.required_service||'').localeCompare(String(b.required_service||''));});
+    host.innerHTML='<h3 class="section-heading" style="margin-top:0">'+({all:'All Service Applications',pending:'New Requests',processing:'Applications in Processing',accepted:'Accepted Applications',rejected:'Rejected Applications',completed:'Completed Applications'}[activeFilter])+' <span class="muted" style="font-size:13px;font-weight:500">('+filteredRows.length+')</span></h3>'+displayRows.map((r,i)=>{
+      const id=r.$id||r.id||'';
       const detailsText=String(r.details??'');
+      const profile=r.profile&&typeof r.profile==='object'?r.profile:{};
+      const referenceNumber=firstText(r.reference_number,r.application_reference,r.application_ref,r.reference_no,r.application_number,detailValue(detailsText,['Reference(?: Number)?','Application Reference(?: Number)?']));
+      const serviceTitle=firstText(r.service_name,r.service,r.serviceName,r.application_name,'Other Services');
+      const customerName=firstText(r.full_name,r.customer_name,r.name,r.customerName,profile.full_name,profile.name,detailValue(detailsText,['Customer Name','Full Name','Applicant Name','Name']),'Customer');
+      const customerMobile=firstText(r.mobile,r.customer_mobile,r.phone,r.phone_number,profile.mobile,profile.phone,detailValue(detailsText,['Customer Mobile','Mobile Number','Mobile','Phone']));
+      const customerEmail=firstText(r.email,r.customer_email,profile.email,detailValue(detailsText,['Customer Email','Email Address','Email']));
+      const created=r.$createdAt||r.created_at||r.date||'';
+      const deletedCustomer=!!r.account_deleted;
+      const excluded=new Set(['$id','$createdAt','$updatedAt','$permissions','$collectionId','$databaseId','$tableId']);
+      const hiddenAdminFields=new Set(['admin_amount','service_charge','application_fee','total_amount','advance_amount','transaction_id','payment_status','utr_verified','admin_note','reference_number','application_status','pdf_url']);
+      const fields=Object.entries(r).filter(([k])=>!excluded.has(k)&&!hiddenAdminFields.has(k)&&k!=='details').map(([k,v])=>`<div><strong>${escapeHtml(k.replace(/_/g,' ').replace(/\b\w/g,ch=>ch.toUpperCase()))}</strong>${escapeHtml(typeof v==='object'?JSON.stringify(v):v)}</div>`).join('')+(detailsText?'<div style="grid-column:1/-1"><strong>Submitted Application Details</strong><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHtml(detailsText.replace(/\n*Uploaded Documents \(private\):[\s\S]*$/i,''))+'</div></div>':'');
       const documentLines=detailsText.split(/\r?\n/).filter(line=>/fileId:\s*[A-Za-z0-9][A-Za-z0-9._-]*/.test(line));
       const status=String(r.status||'pending').toLowerCase();
       const documentsHtml=documentLines.length
@@ -108,31 +223,82 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
               : '<div class="row between" style="gap:8px"><span style="overflow-wrap:anywhere;font-size:13px">'+escapeHtml(match[1])+' · '+escapeHtml(match[2])+'</span><span class="row" style="gap:6px"><button type="button" class="secondary" data-doc-action="view" data-file-id="'+escapeHtml(match[3])+'">View</button><button type="button" data-doc-action="download" data-file-id="'+escapeHtml(match[3])+'">Download</button></span></div>';
           }).join('')+'</div></div>'
         : '';
+      const isPanRequest=/pan/i.test(serviceTitle+' '+String(r.required_service||''));
+      const aoData=(()=>{const raw=String(r.admin_note||'');const m=raw.match(/\\[\\[ADMIN_AO_DETAILS\\]\]([A-Za-z0-9+/=]+)/);if(!m)return {};try{return JSON.parse(atob(m[1]));}catch{return {};}})();
+      const aoPanel=isPanRequest?'<section style="margin-top:12px;padding:13px;border:1px solid #cbdcf0;border-radius:10px;background:#f6faff"><strong>Assessing Officer Details (Admin only)</strong><p class="muted" style="margin:4px 0 8px;font-size:12px">Customer application does not show these fields. Admin can enter verified details here.</p><div class="kv"><div><label>Area Code</label><input data-ao="area" data-id="'+escapeHtml(id)+'" value="'+escapeHtml(aoData.area||'')+'" placeholder="Area Code"></div><div><label>AO Type</label><input data-ao="type" data-id="'+escapeHtml(id)+'" value="'+escapeHtml(aoData.type||'')+'" placeholder="AO Type"></div><div><label>Range Code</label><input data-ao="range" data-id="'+escapeHtml(id)+'" value="'+escapeHtml(aoData.range||'')+'" placeholder="Range Code"></div><div><label>AO Number</label><input data-ao="number" data-id="'+escapeHtml(id)+'" value="'+escapeHtml(aoData.number||'')+'" placeholder="AO Number"></div></div><button type="button" data-save-ao="'+escapeHtml(id)+'">Save AO Details</button></section>':'';
       const paymentStatus=String(r.payment_status||'pending').toLowerCase();
       const utr=String(r.transaction_id||'').trim();
       const actions=[];
+      if(deletedCustomer) actions.push('<button type="button" data-restore-customer="'+escapeHtml(r.customer_id||'')+'">Restore Customer Account</button>');
+      actions.push('<button type="button" class="secondary" data-progress-report="'+escapeHtml(id)+'">Application Progress PDF</button>');
       if(status==='completed') actions.push('<button type="button" data-export-record="'+escapeHtml(id)+'">Download Complete Application Record (PDF)</button>');
       if(status==='pending') actions.push('<button type="button" data-stage="accepted" data-id="'+escapeHtml(id)+'">Accept Application</button>');
       if(status==='accepted') actions.push('<button type="button" class="secondary" data-verify-payment data-id="'+escapeHtml(id)+'" data-utr="'+escapeHtml(utr)+'" '+(utr?'':'disabled title="Customer UTR not submitted yet"')+'>Verify UTR</button>');
       if(status==='accepted'&&paymentStatus==='verified') actions.push('<button type="button" data-stage="processing" data-id="'+escapeHtml(id)+'">Move to Processing</button>');
       if(status==='processing') actions.push('<label style="min-width:220px">Final application PDF<input type="file" accept="application/pdf,.pdf" data-final-pdf data-id="'+escapeHtml(id)+'"></label><button type="button" data-upload-final data-id="'+escapeHtml(id)+'">Upload Final PDF & Complete</button>');
       if(status==='pending'||status==='accepted') actions.push('<button type="button" class="danger" data-stage="rejected" data-id="'+escapeHtml(id)+'">Reject</button>');
+      const rejectionReason=firstText(r.rejection_reason,r.reject_reason,detailValue(detailsText,['Rejection Reason','Reason for Rejection']));
+      const customerPanel='<section class="customer-summary"><div><small>Customer Name</small><strong>'+escapeHtml(customerName)+'</strong></div><div><small>Mobile Number</small><strong>'+escapeHtml(customerMobile||'Not available')+'</strong></div><div><small>Email Address</small><strong>'+escapeHtml(customerEmail||'Not available')+'</strong></div><div><small>Customer ID</small><strong>'+escapeHtml(firstText(r.customer_id,profile.$id,profile.id,'Not available'))+'</strong></div></section>';
+      const rejectionPanel=status==='rejected'?'<div class="rejection-panel"><strong>Rejection Reason</strong><p>'+escapeHtml(rejectionReason||'Reason not recorded in this application record.')+'</p></div>':'';
       const paymentLabel=paymentStatus==='verified'?'Payment Verified':paymentStatus==='submitted'?'UTR Submitted – Verification Pending':'Awaiting Payment / UTR';
       const serviceCharge=Number(r.service_charge||0),applicationFee=Number(r.application_fee||0),totalAmount=Number(r.total_amount||0);
       const amountPanel=status==='accepted' ? '<div class="kv" style="background:#f0f7ff;border:1px solid #cfe2f7;padding:12px"><div><strong>Service Charge (₹)</strong><input type="number" min="0" step="0.01" data-service-charge="'+escapeHtml(id)+'" value="'+(r.service_charge??'')+'" placeholder="0"></div><div><strong>Application Charge (₹)</strong><input type="number" min="0" step="0.01" data-application-charge="'+escapeHtml(id)+'" value="'+(r.application_fee??'')+'" placeholder="0"></div><div><strong>Total Amount (₹)</strong><input type="number" readonly data-total-amount="'+escapeHtml(id)+'" value="'+(r.total_amount??(serviceCharge+applicationFee||''))+'" placeholder="Auto calculated"></div><div style="grid-column:1/-1"><button type="button" data-save-amount="'+escapeHtml(id)+'">Submit Amount to Customer</button></div></div>' : '';
-      return '<article class="request"><div class="row between"><h3>'+escapeHtml(serviceTitle)+'</h3><span class="completed-pill">'+escapeHtml(status.toUpperCase())+'</span></div><div class="muted" style="font-size:13px;margin:2px 0 6px">'+escapeHtml(customerName)+' · '+escapeHtml(created?new Date(created).toLocaleString('en-IN'):'Date not available')+'</div><div class="muted" style="font-size:12px">Request ID: '+escapeHtml(id)+'</div><div class="kv">'+fields+'</div>'+amountPanel+'<div class="notice">Payment: '+escapeHtml(paymentLabel)+(utr?' · UTR: '+escapeHtml(utr):'')+'</div>'+documentsHtml+'<div class="actions">'+actions.join('')+'</div></article>';
+      const previousService=i>0?String(displayRows[i-1].service_name||displayRows[i-1].service||displayRows[i-1].serviceName||displayRows[i-1].application_name||'Other Services'):'';
+      const serviceSectionStart=serviceTitle!==previousService?'<div class="admin-service-section"><div class="admin-service-heading"><span>'+escapeHtml(serviceTitle)+'</span><small>'+displayRows.filter(x=>String(x.service_name||x.service||x.serviceName||x.application_name||'Other Services')===serviceTitle).length+' applications</small></div></div>':'';
+      const optionTitle=String(r.required_service||r.application_type||r.service_type||'').trim();
+      const optionHeading=optionTitle?'<div class="admin-option-heading">'+escapeHtml(optionTitle)+'</div>':'';
+      return serviceSectionStart+'<article class="request">'+optionHeading+'<div class="row between"><h3>'+escapeHtml(serviceTitle)+'</h3><span class="completed-pill">'+escapeHtml(status.toUpperCase())+'</span></div><div class="muted" style="font-size:13px;margin:2px 0 6px">'+escapeHtml(customerName)+(deletedCustomer?' · ACCOUNT DELETED':'')+' · '+escapeHtml(created?new Date(created).toLocaleString('en-IN'):'Date not available')+'</div><div class="muted" style="font-size:12px">Application Reference Number: <strong>'+escapeHtml(referenceNumber||'Not assigned')+'</strong> · Request ID: '+escapeHtml(id)+'</div><div class="kv">'+customerPanel+fields+'</div>'+rejectionPanel+aoPanel+amountPanel+'<div class="notice">Payment: '+escapeHtml(paymentLabel)+(utr?' · UTR: '+escapeHtml(utr):'')+'</div>'+(()=>{const history=readWorkHistory(r.admin_note);return '<section style="margin-top:10px;padding:12px;border:1px solid #dce6f3;border-radius:10px;background:#fbfdff"><strong>Work Progress Timeline</strong>'+(history.length?'<ol style="margin:8px 0 0;padding-left:22px">'+history.map(item=>'<li style="margin:6px 0"><b>'+escapeHtml(String(item.to||'').toUpperCase())+'</b> <span class="muted">— '+escapeHtml(formatHistoryDate(item.at))+'</span>'+(item.note?'<div class="muted">'+escapeHtml(item.note)+'</div>':'')+'</li>').join('')+'</ol>':'<p class="muted" style="margin:6px 0 0">No status-change history recorded yet. New status changes will appear here.</p>')+'</section>';})()+documentsHtml+'<div class="actions">'+actions.join('')+'</div></article>';
     }).join('');
+    host.querySelectorAll('button[data-progress-report]').forEach(btn=>btn.addEventListener('click',()=>{
+      const row=allRows.find(item=>String(item.$id||item.id||'')===btn.dataset.progressReport);
+      if(!row){message('Application not found. Refresh and try again.','error');return;}
+      const esc=escapeHtml,id=String(row.$id||row.id||'');
+      const service=row.service_name||row.service||row.serviceName||row.application_name||'';
+      const application=row.required_service||row.application_type||row.service_type||'';
+      const customer=row.full_name||row.customer_name||row.name||row.customerName||'Customer';
+      const status=String(row.status||'pending').toLowerCase(),payment=String(row.payment_status||'pending').toLowerCase();
+      const created=row.$createdAt||row.created_at||row.date||'',updated=row.$updatedAt||row.updated_at||'';
+      const fmt=value=>value?new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Not available';
+      const amount=Number(row.total_amount??row.admin_amount??((Number(row.service_charge)||0)+(Number(row.application_fee)||0)));
+      const details=String(row.details||'').replace(/\n*Uploaded Documents \(private\):[\s\S]*$/i,'').trim();
+      const uploaded=String(row.details||'').split(/\r?\n/).map(line=>{const m=line.match(/^\s*\d+\.\s*(.*?)\s*—\s*(.*?)\s*\|\s*fileId:/);return m?m[2].trim():'';}).filter(Boolean);
+      const stageNames=['Submitted','Accepted','Processing','Completed'];
+      const reached=status==='completed'?4:status==='processing'?3:status==='accepted'?2:1;
+      const steps=stageNames.map((name,index)=>'<div class="step '+(index<reached?'done':'')+'"><span class="dot">'+(index<reached?'✓':String(index+1))+'</span><span>'+name+'</span></div>').join('');
+      const workHistory=readWorkHistory(row.admin_note);
+      const historyHtml=workHistory.length?'<ol>'+workHistory.map(item=>'<li><strong>'+esc(String(item.to||'').toUpperCase())+'</strong> — '+esc(fmt(item.at))+(item.note?' · '+esc(item.note):'')+'</li>').join('')+'</ol>':'<p>No timestamped status changes have been recorded yet. Future changes will appear here.</p>';
+      const win=window.open('','_blank','width=920,height=760');
+      if(!win){message('Allow pop-ups to create the Progress PDF.','error');return;}
+      const logo='/assets/one-services-logo-transparent.png';
+      const docList=uploaded.length?uploaded.map(name=>'<li>'+esc(name)+'</li>').join(''):'<li>No uploaded document names recorded</li>';
+      win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Application Progress - '+esc(id)+'</title><style>body{font:14px Arial,sans-serif;color:#1d2b45;margin:32px;line-height:1.5}header{display:flex;align-items:center;gap:18px;border-bottom:2px solid #334b83;padding-bottom:16px}header img{width:82px;height:82px;object-fit:contain}h1{font-size:22px;color:#263d73;margin:0}h2{font-size:16px;color:#263d73;margin:24px 0 9px}.meta{color:#66748c;margin:4px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.field{padding:9px 0;border-bottom:1px solid #e5e9f1;overflow-wrap:anywhere}.field small{display:block;color:#718099;font-size:11px}.status{display:inline-block;padding:5px 11px;border-radius:20px;background:#eef0ff;color:#424b9b;font-weight:700;text-transform:uppercase}.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}.step{display:flex;align-items:center;gap:7px;color:#8792a5;font-size:12px}.dot{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#edf0f5;color:#7a8495;font-weight:700;flex:none}.step.done{color:#166b4b;font-weight:700}.step.done .dot{background:#dff5e9;color:#166b4b}.rejected{padding:10px 12px;background:#fff1f1;border:1px solid #f2cccc;border-radius:8px;color:#9e2929}.amount{font-size:18px;font-weight:700;color:#263d73;margin-top:14px}ul{line-height:1.8}button{margin-top:24px;padding:11px 18px;background:#344b88;color:#fff;border:0;border-radius:7px}@media(max-width:600px){body{margin:16px}.grid{grid-template-columns:1fr}.timeline{grid-template-columns:1fr 1fr}}@media print{button{display:none}@page{size:A4;margin:15mm}}</style></head><body><header><img src="'+logo+'" alt="ONE SERVICES"><div><h1>ONE SERVICES</h1><div class="meta">Application Progress Report</div><div class="meta">Generated: '+esc(fmt(new Date().toISOString()))+'</div></div></header><h2>Application Overview</h2><div class="grid"><div class="field"><small>Customer</small><strong>'+esc(customer)+'</strong></div><div class="field"><small>Application ID</small><strong>'+esc(id)+'</strong></div><div class="field"><small>Service</small><strong>'+esc(service)+'</strong></div><div class="field"><small>Selected Application</small><strong>'+esc(application)+'</strong></div><div class="field"><small>Reference Number</small><strong>'+esc(firstText(row.reference_number,row.application_reference,row.application_ref,row.reference_no,row.application_number,detailValue(row.details,['Reference(?: Number)?','Application Reference(?: Number)?']),'Not assigned'))+'</strong></div><div class="field"><small>Current Status</small><span class="status">'+esc(status)+'</span></div><div class="field"><small>Submitted</small><strong>'+esc(fmt(created))+'</strong></div><div class="field"><small>Last Updated</small><strong>'+esc(fmt(updated))+'</strong></div></div><h2>Application Progress</h2><div class="timeline">'+steps+'</div><h2>Timestamped Work History</h2>'+historyHtml+(status==='rejected'?'<div class="rejected"><strong>Rejection reason:</strong> '+esc(firstText(row.rejection_reason,row.reject_reason,detailValue(row.details,['Rejection Reason','Reason for Rejection']),'Reason not recorded in this application record.'))+'</div>':'')+'<h2>Payment Summary</h2><div class="grid"><div class="field"><small>Payment Status</small><strong>'+esc(payment)+'</strong></div><div class="field"><small>UTR / Transaction ID</small><strong>'+esc(row.transaction_id||'Not submitted')+'</strong></div></div><div class="amount">Total Amount: ₹'+amount.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div><h2>Submitted Details</h2><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(details||'No additional details recorded.')+'</div><h2>Uploaded Document Names</h2><ul>'+docList+'</ul><p class="meta">This report shows the latest recorded application status. It is not a timestamped audit history of every status change.</p><button onclick="window.print()">Print / Save as PDF</button></body></html>');
+      win.document.close();setTimeout(()=>win.print(),500);
+    }));
     host.querySelectorAll('button[data-export-record]').forEach(btn=>btn.addEventListener('click',()=>{
       const row=allRows.find(item=>String(item.$id||item.id||'')===btn.dataset.exportRecord);
       if(!row){message('Application record not found. Refresh and try again.','error');return;}
-      const excluded=new Set(['$permissions','$collectionId','$databaseId','$tableId']);
-      const entries=Object.entries(row).filter(([key])=>!excluded.has(key));
-      const rowsHtml=entries.map(([key,value])=>'<tr><th>'+escapeHtml(key)+'</th><td>'+escapeHtml(value===null?'—':typeof value==='object'?JSON.stringify(value):String(value))+'</td></tr>').join('');
-      const docText=String(row.details||'').split(/\\r?\\n/).filter(line=>/fileId:\\s*[A-Za-z0-9][A-Za-z0-9._-]*/.test(line)).join('\\n')||'No uploaded document details recorded.';
+      const customerName=row.full_name||row.customer_name||row.name||row.customerName||'Customer';
+      const mobile=row.mobile||row.customer_mobile||row.phone||'';
+      const email=row.email||row.customer_email||'';
+      const address=row.address||row.customer_address||'';
+      const service=row.service_name||row.service||row.serviceName||row.application_name||'';
+      const application=row.required_service||row.application_type||row.service_type||'';
+      const amount=Number(row.total_amount ?? row.admin_amount ?? ((Number(row.service_charge)||0)+(Number(row.application_fee)||0)));
+      const created=row.$createdAt||row.created_at||row.date||'';
+      const dateTime=created?new Date(created).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Not available';
+      const details=String(row.details||'');
+      const uploaded=details.split(/\\r?\\n/).map(line=>{
+        const m=line.match(/^\\s*\\d+\\.\\s*(.*?)\\s*—\\s*(.*?)\\s*\\|\\s*fileId:/);
+        return m?m[2].trim():'';
+      }).filter(Boolean);
+      const esc=escapeHtml;
+      const logo='/assets/one-services-logo-transparent.png';
       const win=window.open('','_blank','width=900,height=700');
       if(!win){message('Allow pop-ups to create the PDF record.','error');return;}
-      win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>ONE SERVICES Application Record</title><style>body{font:13px Arial,sans-serif;color:#172033;margin:28px}h1{color:#174c7e}p{color:#526176}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #d8e0ea;padding:9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{width:28%;background:#f1f5f9}.note{background:#eef6ff;padding:12px;margin-top:18px}@media print{button{display:none}@page{size:A4;margin:14mm}}</style></head><body><h1>ONE SERVICES</h1><h2>Complete Application Record</h2><p>Generated for internal records and safety. This report contains the application data currently stored in ONE SERVICES.</p><table>'+rowsHtml+'</table><h3>Uploaded document details</h3><pre style="white-space:pre-wrap;font:12px Arial">'+escapeHtml(docText)+'</pre><div class="note">Keep this report securely. It may contain customer personal information. Generated: '+escapeHtml(new Date().toLocaleString('en-IN'))+'</div><p><button onclick="window.print()">Print / Save as PDF</button></p><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');
+      const docNames=uploaded.length?uploaded.map(name=>'<li>'+esc(name)+'</li>').join(''):'<li>None</li>';
+      win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Completed Application - '+esc(row.$id||row.id||'')+'</title><style>body{font:14px Arial,sans-serif;color:#172033;margin:30px}header{display:flex;align-items:center;gap:18px;border-bottom:2px solid #1d4770;padding-bottom:16px}header img{width:90px;height:90px;object-fit:contain}h1{font-size:22px;color:#174c7e;margin:0}h2{font-size:18px;margin:24px 0 10px;color:#174c7e}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.field{padding:10px 0;border-bottom:1px solid #e1e7ef}.field small{display:block;color:#64748b;font-size:11px;margin-bottom:4px}.field strong{overflow-wrap:anywhere}.amount{font-size:20px;color:#174c7e;font-weight:700;margin:18px 0}.docs{line-height:1.8}button{margin-top:22px;padding:11px 18px;background:#174c7e;color:white;border:0;border-radius:7px}@media print{button{display:none}@page{size:A4;margin:15mm}}</style></head><body><header><img src="'+logo+'" alt="ONE SERVICES"><div><h1>ONE SERVICES</h1><p>Completed Application Record</p></div></header><h2>Customer Details</h2><div class="grid"><div class="field"><small>Customer Name</small><strong>'+esc(customerName)+'</strong></div><div class="field"><small>Mobile</small><strong>'+esc(mobile)+'</strong></div><div class="field"><small>Email</small><strong>'+esc(email)+'</strong></div>'+(address?'<div class="field"><small>Address</small><strong>'+esc(address)+'</strong></div>':'')+'</div><h2>Application Details</h2><div class="grid"><div class="field"><small>Application / Service</small><strong>'+esc(service)+'</strong></div><div class="field"><small>Selected Application</small><strong>'+esc(application)+'</strong></div><div class="field"><small>Application ID</small><strong>'+esc(row.$id||row.id||'')+'</strong></div><div class="field"><small>Date &amp; Time</small><strong>'+esc(dateTime)+'</strong></div></div><div class="amount">Amount: ₹'+amount.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div><h2>Uploaded Document Names</h2><ul class="docs">'+docNames+'</ul><button onclick="window.print()">Print / Save as PDF</button></body></html>');
       win.document.close();
+      setTimeout(()=>win.print(),500);
     }));
     host.querySelectorAll('button[data-doc-action][data-file-id]').forEach(btn=>btn.addEventListener('click',async()=>{
       const fileId=btn.dataset.fileId;
@@ -150,7 +316,13 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
       finally{btn.disabled=false;btn.textContent=original;}
     }));
     host.querySelectorAll('input[data-service-charge],input[data-application-charge]').forEach(input=>input.addEventListener('input',()=>{const id=input.dataset.serviceCharge||input.dataset.applicationCharge;const sc=Number(host.querySelector('input[data-service-charge="'+CSS.escape(id)+'"]')?.value||0);const af=Number(host.querySelector('input[data-application-charge="'+CSS.escape(id)+'"]')?.value||0);const total=host.querySelector('input[data-total-amount="'+CSS.escape(id)+'"]');if(total)total.value=(sc+af).toFixed(2);}));
+    host.querySelectorAll('button[data-save-ao]').forEach(btn=>btn.addEventListener('click',async()=>{const id=btn.dataset.saveAo;const values={};for(const input of host.querySelectorAll('input[data-ao][data-id="'+CSS.escape(id)+'"]'))values[input.dataset.ao]=input.value.trim();if(Object.values(values).some(v=>v.length>80)){message('AO fields must be 80 characters or fewer.','error');return;}btn.disabled=true;try{await callAdmin({action:'admin_save_ao_details',rowId:id,ao:values});message('Assessing Officer details saved for Admin.','success');await loadRequests();}catch(e){message(e.message||'Could not save AO details.','error');btn.disabled=false;}}));
     host.querySelectorAll('button[data-save-amount]').forEach(btn=>btn.addEventListener('click',async()=>{const id=btn.dataset.saveAmount;const scInput=host.querySelector('input[data-service-charge="'+CSS.escape(id)+'"]'),afInput=host.querySelector('input[data-application-charge="'+CSS.escape(id)+'"]');const service_charge=Number(scInput?.value),application_fee=Number(afInput?.value);if(!scInput?.value.trim()||!afInput?.value.trim()||!Number.isFinite(service_charge)||!Number.isFinite(application_fee)||service_charge<0||application_fee<0){message('Enter valid Service Charge and Application Charge.','error');return;}const total_amount=service_charge+application_fee;btn.disabled=true;try{await callAdmin({action:'update_request',rowId:id,status:allRows.find(r=>String(r.$id||r.id||'')===id)?.status||'pending',service_charge,application_fee,total_amount});message('Charges saved. Total: ₹'+total_amount.toFixed(2),'success');await loadRequests();}catch(e){message(e.message,'error');btn.disabled=false;}}));
+    host.querySelectorAll('button[data-restore-customer]').forEach(btn=>btn.addEventListener('click',async()=>{
+      const userId=btn.dataset.restoreCustomer;if(!userId||!confirm('Restore this customer account? They will be able to sign in again.'))return;btn.disabled=true;
+      try{await callAdmin({action:'admin_restore_customer',userId});message('Customer account restored.','success');await loadRequests();}
+      catch(e){message(e.message||'Could not restore account.','error');btn.disabled=false;}
+    }));
     host.querySelectorAll('button[data-verify-payment]').forEach(btn=>btn.addEventListener('click',async()=>{
       const rowId=btn.dataset.id,utr=(btn.dataset.utr||'').trim();
       if(!utr){message('Customer has not submitted a UTR yet.','error');return;}
@@ -161,9 +333,14 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
     }));
     host.querySelectorAll('button[data-stage]').forEach(btn=>btn.addEventListener('click',async()=>{
       const rowId=btn.dataset.id,status=btn.dataset.stage;
+      let rejection_reason='';
+      if(status==='rejected'){
+        rejection_reason=String(prompt('Enter the reason for rejecting this application. This reason will be shown to the customer and sent by email:')||'').trim();
+        if(!rejection_reason){message('Rejection reason is required. Application was not rejected.','error');return;}
+      }
       if(!confirm('Update application status to '+status.toUpperCase()+'?'))return;
       btn.disabled=true;
-      try{await callAdmin({action:'update_request',rowId,status});message('Application status updated.','success');await loadRequests();}
+      try{await callAdmin({action:'update_request',rowId,status,...(status==='rejected'?{rejection_reason}:{})});message('Application status updated.','success');await loadRequests();}
       catch(e){message(e.message,'error');btn.disabled=false;}
     }));
     host.querySelectorAll('button[data-upload-final]').forEach(btn=>btn.addEventListener('click',async()=>{
@@ -177,17 +354,36 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
       catch(e){message(e.message,'error');btn.disabled=false;btn.textContent=old;}
     }));
   }
-async function loadHelpDeskInbox(){const h=$('helpDeskInboxRows');if(!h)return;try{const d=await callAdmin({action:'admin_list_helpdesk'}),rows=Array.isArray(d.rows)?d.rows:[];h.innerHTML=rows.length?rows.map(x=>'<article class="request" style="background:#efeae2"><div class="row between"><h3>'+escapeHtml(x.subject||'Help Desk message')+'</h3><span>'+escapeHtml(x.status||'open')+'</span></div><p class="muted">'+escapeHtml(x.customer_name||'Customer')+' · '+escapeHtml(x.customer_email||'')+'</p><div style="display:flex;flex-direction:column;gap:8px"><div style="align-self:flex-start;max-width:88%;background:#fff;padding:11px 13px;border-radius:12px 12px 12px 2px;white-space:pre-wrap">'+escapeHtml(x.message||'')+'<small style="display:block;text-align:right;color:#64748b">'+escapeHtml(x.$createdAt?new Date(x.$createdAt).toLocaleString('en-IN'):'')+'</small></div>'+(x.admin_reply?'<div style="align-self:flex-end;max-width:88%;background:#d9fdd3;padding:11px 13px;border-radius:12px 12px 2px 12px;white-space:pre-wrap">'+escapeHtml(x.admin_reply)+'<small style="display:block;text-align:right;color:#55715b">'+escapeHtml(x.replied_at?new Date(x.replied_at).toLocaleString('en-IN'):'')+'</small></div>':'')+'</div><label>Reply</label><textarea id="reply-'+escapeHtml(x.$id)+'" rows="2" maxlength="5000" placeholder="Type a reply…"></textarea><button type="button" data-helpdesk-reply="'+escapeHtml(x.$id)+'">➤ Send Reply</button></article>').join(''):'<p class="muted">No customer messages yet.</p>';h.querySelectorAll('[data-helpdesk-reply]').forEach(b=>b.addEventListener('click',async()=>{const rowId=b.dataset.helpdeskReply,reply=$('reply-'+rowId).value.trim();if(!reply){message('Enter a reply first.','error');return;}b.disabled=true;try{await callAdmin({action:'admin_reply_helpdesk',rowId,reply});await loadHelpDeskInbox();}catch(e){message(e.message,'error');b.disabled=false;}}));}catch(e){h.textContent=e.message||'Could not load inbox.';}}
+async function loadHelpDeskInbox(silent=false){const h=$('helpDeskInboxRows');if(!h)return;try{const d=await callAdmin({action:'admin_list_helpdesk'}),rows=Array.isArray(d.rows)?d.rows:[];const pending=rows.filter(x=>String(x.sender_type||'customer').toLowerCase()==='customer'&&x.admin_seen!==true).length;const badge=$('helpDeskBadge');if(badge){badge.textContent=String(pending);badge.style.display=pending?'inline-block':'none';}if(silent&&h.contains(document.activeElement))return;h.innerHTML=rows.length?rows.map(x=>'<article class="request" style="background:#efeae2"><div class="row between"><h3>'+escapeHtml(x.subject||'Help Desk message')+'</h3><span>'+escapeHtml(x.status||'open')+'</span></div><p class="muted">'+escapeHtml(x.customer_name||'Customer')+' · '+escapeHtml(x.customer_email||'')+'</p><div style="display:flex;flex-direction:column;gap:8px"><div style="align-self:flex-start;max-width:88%;background:#fff;padding:11px 13px;border-radius:12px 12px 12px 2px;white-space:pre-wrap">'+escapeHtml(x.message||'')+'<small style="display:block;text-align:right;color:#64748b">'+escapeHtml(x.$createdAt?new Date(x.$createdAt).toLocaleString('en-IN'):'')+'</small></div>'+(x.admin_reply?'<div style="align-self:flex-end;max-width:88%;background:#d9fdd3;padding:11px 13px;border-radius:12px 12px 2px 12px;white-space:pre-wrap">'+escapeHtml(x.admin_reply)+'<small style="display:block;text-align:right;color:#55715b">'+escapeHtml(x.replied_at?new Date(x.replied_at).toLocaleString('en-IN'):'')+'</small></div>':'')+'</div><label>Reply</label><textarea id="reply-'+escapeHtml(x.$id)+'" rows="2" maxlength="5000" placeholder="Type a reply…"></textarea><button type="button" data-helpdesk-reply="'+escapeHtml(x.$id)+'">➤ Send Reply</button></article>').join(''):'<p class="muted">No customer messages yet.</p>';h.querySelectorAll('[data-helpdesk-reply]').forEach(b=>b.addEventListener('click',async()=>{const rowId=b.dataset.helpdeskReply,reply=$('reply-'+rowId).value.trim();if(!reply){message('Enter a reply first.','error');return;}b.disabled=true;try{await callAdmin({action:'admin_reply_helpdesk',rowId,reply});await loadHelpDeskInbox();}catch(e){message(e.message,'error');b.disabled=false;}}));}catch(e){if(!silent)h.textContent=e.message||'Could not load inbox.';}}
   async function loadRequests(silent=false){if(silent){const host=$('requests'),active=host?.contains(document.activeElement),hasChosenPdf=!!host?.querySelector('input[data-final-pdf]')&&Array.from(host.querySelectorAll('input[data-final-pdf]')).some(input=>input.files&&input.files.length);if(active||hasChosenPdf)return;}if(!silent)$('requests').innerHTML='<p class="muted">Loading requests…</p>';try{const data=await callAdmin({action:'list_requests'});renderRows(Array.isArray(data.rows)?data.rows:[])}catch(e){if(!silent){$('requests').innerHTML='';message(e.message+' Check the Appwrite Function logs and table permissions if this continues.','error')}}}
-  $('requestTabs').addEventListener('click',event=>{const tab=event.target.closest('button[data-filter]');if(!tab)return;activeFilter=tab.dataset.filter;renderRows(allRows)});
-  $('requestSearch').addEventListener('input',event=>{searchTerm=event.target.value.trim().toLowerCase();renderRows(allRows)});
+  $('deletedAccountsBtn')?.addEventListener('click',()=>{$('dashboardHomeContent').classList.add('hidden');$('deletedAccountsPanel').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});});
+  $('closeDeletedAccounts')?.addEventListener('click',()=>{$('deletedAccountsPanel').classList.add('hidden');$('dashboardHomeContent').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});});
+  $('requestTabs')?.addEventListener('click',event=>{const tab=event.target.closest('button[data-filter]');if(!tab)return;activeFilter=tab.dataset.filter;renderRows(allRows)});
+  $('serviceStats')?.addEventListener('click',event=>{const card=event.target.closest('button[data-service-stat]');if(!card)return;activeFilter=card.dataset.serviceStat;renderRows(allRows);$('requests').scrollIntoView({behavior:'smooth',block:'start'});});
+  $('requestSearch').addEventListener('input',event=>{searchTerm=event.target.value.trim().toLowerCase();renderRows(allRows)});$('searchReferenceBtn').addEventListener('click',()=>{const raw=$('requestSearch').value.trim();if(!raw){message('Enter an Application Reference Number to search.','error');return;}searchTerm=raw.toLowerCase();activeFilter='all';renderRows(allRows);const matches=allRows.filter(r=>[r.reference_number,r.application_reference,r.application_ref,r.reference_no,r.application_number,r.$id,r.id].some(v=>String(v||'').trim().toLowerCase()===searchTerm));if(matches.length){message(matches.length+' matching application(s) found.','success');}else{message('No application found with this reference number. Check the number and try again.','error');}});
   $('sortRequests').addEventListener('change',event=>{sortOrder=event.target.value;renderRows(allRows)});
-  $('refreshBtn').addEventListener('click',async event=>{event.preventDefault();const button=$('refreshBtn');if(button.disabled)return;button.disabled=true;button.textContent='Refreshing…';try{await loadRequests();}finally{button.disabled=false;button.textContent='Refresh requests';}});$('openHelpDesk')?.addEventListener('click',()=>{$('helpDeskInbox').classList.remove('hidden');loadHelpDeskInbox();});$('closeHelpDesk')?.addEventListener('click',()=>$('helpDeskInbox').classList.add('hidden'));
+  $('serviceCards')?.addEventListener('click',event=>{const card=event.target.closest('button[data-service-card]');if(!card)return;activeService=card.dataset.serviceCard||'all';hasSelectedService=true;activeFilter='all';searchTerm='';$('requestSearch').value='';renderRows(allRows);window.scrollTo({top:0,behavior:'smooth'});});
+  $('backToServices')?.addEventListener('click',()=>{hasSelectedService=false;activeService='all';activeFilter='pending';searchTerm='';$('requestSearch').value='';renderRows(allRows);window.scrollTo({top:0,behavior:'smooth'});});
+  $('refreshBtn').addEventListener('click',async event=>{event.preventDefault();const button=$('refreshBtn');if(button.disabled)return;button.disabled=true;button.textContent='Refreshing…';try{await loadRequests();}finally{button.disabled=false;button.textContent='Refresh requests';}});$('openHelpDesk')?.addEventListener('click',async()=>{$('helpDeskInbox').classList.remove('hidden');try{await callAdmin({action:'admin_mark_helpdesk_seen'});}catch(e){message(e.message||'Could not mark Help Desk messages as read.','error');}await loadHelpDeskInbox();});$('closeHelpDesk')?.addEventListener('click',()=>$('helpDeskInbox').classList.add('hidden'));
   $('logoutBtn').addEventListener('click',()=>{sessionStorage.removeItem('oneServicesAdminSession');sessionStorage.removeItem('oneServicesAdminSessionExpires');location.href='/admin-login.html'});
-  (async()=>{try{const check=await callAdmin({action:'verify_session'});$('checking').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');$('identity').textContent='Signed in as '+(check.adminId||'Administrator');await loadRequests();$('openHelpDesk').classList.remove('hidden');window.oneServicesAdminHelpDeskPoll=setInterval(()=>{if(!$('helpDeskInbox').classList.contains('hidden'))loadHelpDeskInbox();},3000);window.oneServicesAdminStatusPoll=setInterval(()=>loadRequests(true),3000)}catch(e){$('checking').classList.add('hidden');$('loginRequired').classList.remove('hidden');message(e.message||'Admin verification failed.','error')}})();
+  (async()=>{try{const check=await callAdmin({action:'verify_session'});$('checking').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');const verifiedAdminId=String(check.adminId||'Administrator');$('identity').textContent='Madhu H R · Admin ID: '+verifiedAdminId;$('adminTopId').textContent='Admin ID: '+verifiedAdminId;$('adminTopIdentity').classList.remove('hidden');await loadRequests();$('openHelpDesk').classList.remove('hidden');window.oneServicesAdminHelpDeskPoll=setInterval(()=>loadHelpDeskInbox(true),5000);loadHelpDeskInbox(true);window.oneServicesAdminStatusPoll=setInterval(()=>loadRequests(true),3000);}catch(e){$('checking').classList.add('hidden');$('loginRequired').classList.remove('hidden');message(e.message||'Admin verification failed.','error')}})();
 })();
 </script>
-<style id="one-services-admin-visual-refresh">
+<style id="one-services-admin-top-identity">.admin-top-identity{margin-left:auto;display:flex;flex-direction:column;gap:3px;padding:8px 14px;border:1px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.12);color:#fff;min-width:150px}.admin-top-identity strong{font-size:15px;letter-spacing:.2px}.admin-top-identity span{font-size:11px;opacity:.88}.admin-top-identity.hidden{display:none!important}@media(max-width:620px){.admin-top-identity{margin-left:0;order:3;width:100%}}</style>\n<style id="one-services-admin-visual-refresh">
+/* Clickable statistics and refined premium dashboard components */
+.stat-action{font:inherit;text-align:left;color:inherit;cursor:pointer;display:block;width:100%;appearance:none;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.stat-action:hover,.stat-action:focus-visible{transform:translateY(-2px);border-color:#9ba8e8;box-shadow:0 12px 26px rgba(47,62,135,.12);outline:none}
+.stat-top{display:flex;align-items:center;gap:9px;min-height:24px}
+.stat-icon{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#eef0ff;color:#5145bd;font-weight:800;font-size:17px}
+.stat-hint{margin-left:auto;color:#5145bd;font-size:11px;font-weight:700;white-space:nowrap}
+.stat-action b,.stat-info b{margin-top:10px}
+.stat-action small,.stat-info small{display:block;margin-top:5px;color:#7b879b;font-size:12px;font-weight:500}
+.stat-info{display:block;text-align:left}
+.service-card{border-radius:15px;min-height:104px;padding:17px;background:linear-gradient(145deg,#fff,#fafbff);border-color:#e2e7f2}
+.service-card .service-count{font-size:25px;color:#5145bd}
+.service-card.active{border-color:#8279d5;background:linear-gradient(145deg,#f3f1ff,#edf4ff)}
+.service-card:focus-visible{outline:3px solid #c9c4ff;outline-offset:2px}
+#message{position:sticky;top:10px;z-index:5}
 /* Admin dashboard visual refresh only — existing controls and data flow retained */
 body{background:linear-gradient(135deg,#f5f7ff 0%,#f7f9fc 48%,#f1f5fb 100%);color:#1b2c49}
 body>header{background:linear-gradient(112deg,#17264a 0%,#344a83 58%,#5b50bd 100%);box-shadow:0 10px 28px rgba(27,42,83,.17);padding-top:17px;padding-bottom:17px}
@@ -232,4 +428,22 @@ button.danger{background:#fff0f0;color:#ad3434}
  #requests.card{padding:12px}
 }
 </style>
-</body></html>
+<style id="one-services-admin-data-clarity">
+.customer-summary{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:12px!important;background:#f0f4ff!important;border:1px solid #dfe6fa!important;border-radius:11px}
+.customer-summary>div{min-width:0;overflow-wrap:anywhere}
+.customer-summary small{display:block;color:#66748d;font-size:11px;font-weight:700;margin-bottom:4px}
+.customer-summary strong{font-size:13px;color:#263d73}
+.rejection-panel{margin:10px 0;padding:12px 14px;border:1px solid #f1caca;border-left:4px solid #c0392b;border-radius:10px;background:#fff6f6;color:#8f2525}
+.rejection-panel p{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.customer-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.customer-summary{grid-template-columns:1fr}}
+
+/* Service-first dashboard: show scoped stats only after a service is selected. */
+.service-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px;margin:14px 0}
+.service-stat{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:105px;padding:14px 16px;border:1px solid #e0e6f1;border-radius:13px;background:linear-gradient(145deg,#fff,#f7f8ff);color:#344766;text-align:left;cursor:pointer}
+.service-stat span{font-size:12px;font-weight:700;color:#697994}
+.service-stat strong{font-size:25px;color:#5145bd;line-height:1.1}
+.service-stat small{font-size:11px;color:#8290a6}
+.service-stat.active{border-color:#8279d5;background:#f0efff;box-shadow:0 4px 14px rgba(81,69,189,.10)}
+.service-stat:focus-visible{outline:3px solid #c9c4ff;outline-offset:2px}
+</style></body></html>
