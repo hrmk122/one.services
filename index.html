@@ -998,7 +998,7 @@ Already have an account?
 <div class="your-applications-toolbar">
   <div id="customerRequestSections" class="customer-request-sections" aria-label="Application status filters">
     <button type="button" data-request-section="pending"><span class="application-tab-dot"></span><span class="application-tab-label">Pending</span><span class="application-tab-count" data-section-count="pending">0</span></button>
-    <button type="button" data-request-section="verification"><span class="application-tab-dot"></span><span class="application-tab-label">Verification</span><span class="application-tab-count" data-section-count="verification">0</span></button>
+    <button type="button" data-request-section="verification"><span class="application-tab-dot"></span><span class="application-tab-label">Payment Verification</span><span class="application-tab-count" data-section-count="verification">0</span></button>
     <button type="button" data-request-section="approved"><span class="application-tab-dot"></span><span class="application-tab-label">Approved</span><span class="application-tab-count" data-section-count="approved">0</span></button>
     <button type="button" data-request-section="processing"><span class="application-tab-dot"></span><span class="application-tab-label">Processing</span><span class="application-tab-count" data-section-count="processing">0</span></button>
     <button type="button" data-request-section="completed"><span class="application-tab-dot"></span><span class="application-tab-label">Completed</span><span class="application-tab-count" data-section-count="completed">0</span></button>
@@ -2863,7 +2863,7 @@ async function loadRequests(options={}){
   setStat("customerStatCompleted",countByKey("completed"));
   setStat("customerStatRejected",countByKey("rejected"));
   const sectionTitle=document.getElementById("customerRequestSectionTitle");
-  const sectionNames={pending:"Pending",verification:"Verification",approved:"Approved",processing:"Processing",completed:"Completed",rejected:"Rejected"};
+  const sectionNames={pending:"Pending",verification:"Payment Verification",approved:"Approved",processing:"Processing",completed:"Completed",rejected:"Rejected"};
   if(sectionTitle)sectionTitle.textContent=(sectionNames[window.oneServicesCustomerRequestSection||"pending"]||"Pending")+" Applications";
   sectionBar.hidden=false;
   sectionDefs.forEach(([key])=>{
@@ -2878,7 +2878,7 @@ async function loadRequests(options={}){
       button.addEventListener("click",()=>{
         window.oneServicesCustomerRequestSection=button.dataset.requestSection;
         const title=document.getElementById("customerRequestSectionTitle");
-        if(title)title.textContent=({pending:"Pending",verification:"Verification",approved:"Approved",processing:"Processing",completed:"Completed",rejected:"Rejected"}[button.dataset.requestSection]||"Pending")+" Applications";
+        if(title)title.textContent=({pending:"Pending",verification:"Payment Verification",approved:"Approved",processing:"Processing",completed:"Completed",rejected:"Rejected"}[button.dataset.requestSection]||"Pending")+" Applications";
         loadRequests();
       });
     }
