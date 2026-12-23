@@ -119,10 +119,10 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
     allRows=rows.slice().sort((a,b)=>{const da=Date.parse(a.$createdAt||a.created_at||a.date||0)||0,db=Date.parse(b.$createdAt||b.created_at||b.date||0)||0;return sortOrder==='oldest'?da-db:db-da;});
     rows=allRows;
     const host=$('requests');
-    const serviceNames=[...new Set([...rows.map(r=>String(r.service_name||r.service||r.serviceName||r.application_name||'Other Services').trim()).filter(Boolean),'Other Application Services','Order Premium Logo'])].sort((a,b)=>a.localeCompare(b));
-    if(!serviceNames.includes(activeService)) activeService='all';
+    const serviceNames=['All Services'];
+    activeService='all';
     const serviceCards=$('serviceCards');
-    if(serviceCards){serviceCards.innerHTML=serviceNames.map(name=>{const count=rows.filter(r=>String(r.service_name||r.service||r.serviceName||r.application_name||'Other Services').trim()===name).length;return '<button type="button" class="service-card '+(activeService===name?'active':'')+'" data-service-card="'+escapeHtml(name)+'"><strong>'+escapeHtml(name)+'</strong><span class="service-count">'+count+'</span><small>Click to view applications</small></button>';}).join('');}
+    if(serviceCards){serviceCards.innerHTML='<button type="button" class="service-card '+(hasSelectedService?'active':'')+'" data-service-card="all"><strong>All Services</strong><span class="service-count">'+rows.length+'</span><small>Click to view all applications</small></button>';}
     const serviceRows=rows.filter(r=>activeService==='all'||String(r.service_name||r.service||r.serviceName||r.application_name||'Other Services').trim()===activeService);
     const statsHost=$('serviceStats');
     const toolbar=$('requestToolbar');
