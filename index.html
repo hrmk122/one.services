@@ -1303,7 +1303,7 @@ options:["New PAN Application","PAN Correction","PAN Reprint"]
 name:"Voter ID Services",
 icon:"🗳️",
 description:"New voter registration and corrections.",
-options:["New Voter Registration","Voter ID Correction","Address Change","Voter Status Assistance"]
+options:["New Voter Registration","Voter ID Correction"]
 },
 {
 name:"Caste & Income Certificates",
@@ -1928,10 +1928,8 @@ const DOCUMENT_FIELDS = {
     "PAN Reprint":["Existing PAN Card / e-PAN (if available)"]
   },
   "Voter ID Services": {
-    "New Voter Registration":["Recent Passport-size Photograph","Age Proof","Current Address Proof","Father / Mother / Relative Voter ID (EPIC) copy — optional if available"],
-    "Voter ID Correction":["Existing Voter ID / EPIC","Proof Supporting the Correction"],
-    "Address Change":["Existing Voter ID / EPIC","New Address Proof"],
-    "Voter Status Assistance":["Voter ID / EPIC or Application Reference (optional)"]
+    "New Voter Registration":["Father / Mother Voter ID (EPIC) Card","Recent Passport-size Photograph","Age Proof","Current Address Proof"],
+    "Voter ID Correction":["Existing Voter ID / EPIC","Father / Mother Voter ID (EPIC) Card","Proof Supporting the Correction"]
   },
   "Caste & Income Certificates": {
     "Caste Certificate":["Aadhaar Card","Residence Proof","School / Study Record","Family Caste Proof (if available)","Family Tree / Self-declaration (if portal asks)"],
@@ -1949,7 +1947,7 @@ const DOCUMENT_FIELDS = {
   "Other Application Services":["Application / Scheme Notice","Student ID (if applicable)","Study / Marks Certificate (if applicable)","Aadhaar / Income / Caste Certificate (only if required)"],
   "Order Premium Logo":[]
 };
-// Service-specific data collection for official PAN and Election Commission forms.
+// Service-specific information fields for PAN and Voter ID assistance.
 const OFFICIAL_FORM_FIELDS={
  "PAN Card Services":{
   "New PAN Application":[
@@ -2430,12 +2428,21 @@ function updateDocumentHelp(){
       "PAN Reprint":"Existing PAN number or e-PAN details. Additional identity verification may be requested by the official portal."
     },
     "Voter ID Services":{
-      "New Voter Registration":"Recent photograph, age proof and current residence proof. Father/mother/relative EPIC number or copy may be added if available; it is optional unless the official process asks for it.",
-      "Voter ID Correction":"Existing EPIC/Voter ID and proof supporting the specific correction.",
-      "Address Change":"Existing EPIC/Voter ID and proof of the new ordinary residence.",
-      "Voter Status Assistance":"EPIC number or application reference; upload supporting proof only if requested."
-    },
-    "Caste & Income Certificates":{
+   "New Voter Registration":[
+    ["relative_type","Father / Mother / Guardian","select",true,["Father","Mother","Legal Guardian"]],
+    ["relative_name","Father / Mother / Guardian Full Name","text",true],
+    ["mobile_number","Mobile Number","tel",true],["email_id","Email ID (optional)","email",false],
+    ["date_of_birth","Date of Birth","date",true],["gender","Gender","select",true,["Male","Female","Other"]],
+    ["age_proof_type","Age Proof Type","select",true,["Birth Certificate","School Certificate","Aadhaar Card","PAN Card","Driving Licence","Passport","Other"]]
+   ],
+   "Voter ID Correction":[
+    ["epic_number","Existing Voter ID (EPIC) Number","text",true],
+    ["correction_type","What needs to be corrected?","select",true,["Name","Date of Birth / Age","Gender","Father / Mother / Relative Name","Address","Photograph","Other"]],
+    ["correct_details","Correct Information / Details","textarea",true],
+    ["mobile_number","Mobile Number","tel",true],["email_id","Email ID (optional)","email",false]
+   ]
+  },
+  "Caste & Income Certificates":{
       "Caste Certificate":"Aadhaar, residence/family details, school or study records, parents'/family caste proof if available, and any self-declaration or family-tree proof requested by the Karnataka portal.",
       "Income Certificate":"Aadhaar, residence proof, ration card/family details and income evidence or self-declaration as requested by the Karnataka portal.",
       "Caste and Income Certificate":"Aadhaar, residence proof, ration card/family details, school/study records, caste proof if available, and income evidence/self-declaration.",
@@ -2542,8 +2549,23 @@ function validateParentAadhaarChoice(){
   return true;
 }
 
+function validateParentVoterIdUpload(){
+  const service=selectedService?.name||"";
+  const option=document.getElementById("serviceOption")?.value||"";
+  if(service!=="Voter ID Services"||!["New Voter Registration","Voter ID Correction"].includes(option))return true;
+  const hasParentVoterId=[...document.querySelectorAll(".document-upload-input")].some(input=>{
+    const label=String(input.dataset.documentLabel||"").toLowerCase();
+    return label.includes("father / mother voter id")&&input.files&&input.files.length>0;
+  });
+  if(!hasParentVoterId){
+    toast("Father / Mother Voter ID (EPIC) Card upload is compulsory. Please upload the document.");
+    return false;
+  }
+  return true;
+}
+
 function showCustomerApplicationPreview(){
-  if(!validateParentAadhaarChoice())return;
+  if(!validateParentAadhaarChoice()||!validateParentVoterIdUpload())return;
   const isLogo=selectedService?.name==="Order Premium Logo";
   const type=isLogo?document.getElementById("logoServiceType").value:document.getElementById("serviceOption").value;
   if(!selectedService||!type){toast(isLogo?"Select which type of logo you need.":"Select your required service.");return;}
