@@ -66,11 +66,11 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
   <section id="loginRequired" class="card hidden"><h2>Admin sign-in required</h2><p class="muted">Your admin session is missing or expired. Sign in with your Admin ID and password.</p><button type="button" onclick="location.href='/admin-login.html'">Open Admin Login</button></section>
   <section id="dashboard" class="hidden">
     <div class="card"><div class="row between"><div><h2 style="margin:0">Customer Requests</h2><p class="muted" id="identity" style="margin:5px 0 0"></p></div><button id="refreshBtn" type="button">Refresh requests</button><button id="releaseNareshEmailBtn" class="danger" type="button">Release deleted customer email</button></div><div id="message" class="notice hidden"></div></div>
-    <div class="stats"><button type="button" class="stat stat-action" data-stat-filter="all" aria-label="View all applications"><span class="stat-top"><span class="stat-icon">▦</span><span class="muted">Total Applications</span><span class="stat-hint">View all →</span></span><b id="allCount">0</b><small>All customer applications</small></button><button type="button" class="stat stat-action" data-stat-filter="completed" aria-label="View completed applications"><span class="stat-top"><span class="stat-icon">✓</span><span class="muted">Completed Applications</span><span class="stat-hint">View completed →</span></span><b id="completedCount">0</b><small>Successfully completed</small></button><div class="stat stat-info"><span class="stat-top"><span class="stat-icon">⌑</span><span class="muted">Customer Documents</span></span><b>Secure</b><small>Stored in protected document storage</small></div></div>
     <div class="card hidden" id="helpDeskInbox"><div class="row between"><div><h2 style="margin:0">🤖 Help Desk Chat</h2><p class="muted" style="margin:5px 0">Live customer messages</p></div><button id="closeHelpDesk" class="secondary" type="button" aria-label="Close Help Desk">✕</button></div><div id="helpDeskInboxRows" style="margin-top:12px;max-height:65vh;overflow:auto"></div></div>
-    <div class="toolbar"><input id="requestSearch" type="search" placeholder="Enter Application Reference Number…" aria-label="Search by application reference number"><button id="searchReferenceBtn" type="button">Search</button><select id="sortRequests" aria-label="Sort applications"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
+    <div class="toolbar hidden" id="requestToolbar"><input id="requestSearch" type="search" placeholder="Enter Application Reference Number…" aria-label="Search by application reference number"><button id="searchReferenceBtn" type="button">Search</button><select id="sortRequests" aria-label="Sort applications"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
     <div id="serviceCards" class="service-cards" aria-label="Service application sections"></div>
-    <div class="tabs" id="requestTabs">
+    <div class="service-stats hidden" id="serviceStats" aria-label="Selected service application statistics"></div>
+    <div class="tabs hidden" id="requestTabs">
 <button type="button" data-filter="pending" class="active">New / Received</button>
 <button type="button" data-filter="accepted">Accepted</button>
 <button type="button" data-filter="processing">Processing</button>
@@ -114,22 +114,36 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
   let searchTerm='';
   let sortOrder='newest';
   let activeService='all';
+  let hasSelectedService=false;
   function renderRows(rows) {
     allRows=rows.slice().sort((a,b)=>{const da=Date.parse(a.$createdAt||a.created_at||a.date||0)||0,db=Date.parse(b.$createdAt||b.created_at||b.date||0)||0;return sortOrder==='oldest'?da-db:db-da;});
     rows=allRows;
-    $('allCount').textContent=rows.length;
-    if($('pendingCount')) $('pendingCount').textContent=rows.filter(r=>(r.status||'pending').toLowerCase()==='pending').length;
-    if($('processingCount')) $('processingCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='processing').length;
-    if($('acceptedCount')) $('acceptedCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='accepted').length;
-    if($('rejectedCount')) $('rejectedCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='rejected').length;
-    if($('completedCount')) $('completedCount').textContent=rows.filter(r=>(r.status||'').toLowerCase()==='completed').length;
     const host=$('requests');
     const serviceNames=[...new Set(rows.map(r=>String(r.service_name||r.service||r.serviceName||r.application_name||'Other Services').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
     if(!serviceNames.includes(activeService)) activeService='all';
     const serviceCards=$('serviceCards');
     if(serviceCards){serviceCards.innerHTML='<button type="button" class="service-card '+(activeService==='all'?'active':'')+'" data-service-card="all"><strong>All Services</strong><span class="service-count">'+rows.length+'</span><small>View all applications</small></button>'+serviceNames.map(name=>{const count=rows.filter(r=>String(r.service_name||r.service||r.serviceName||r.application_name||'Other Services').trim()===name).length;return '<button type="button" class="service-card '+(activeService===name?'active':'')+'" data-service-card="'+escapeHtml(name)+'"><strong>'+escapeHtml(name)+'</strong><span class="service-count">'+count+'</span><small>Click to view applications</small></button>';}).join('');}
-    const filteredRows=rows.filter(r=>(activeFilter==='all'||(r.status||'pending').toLowerCase()===activeFilter)&&(activeService==='all'||String(r.service_name||r.service||r.serviceName||r.application_name||'Other Services').trim()===activeService)&&(!searchTerm||JSON.stringify(r).toLowerCase().includes(searchTerm)));
-    $('requestTabs').querySelectorAll('button[data-filter]').forEach(tab=>tab.classList.toggle('active',tab.dataset.filter===activeFilter));
+    const serviceRows=rows.filter(r=>activeService==='all'||String(r.service_name||r.service||r.serviceName||r.application_name||'Other Services').trim()===activeService);
+    const statsHost=$('serviceStats');
+    const toolbar=$('requestToolbar');
+    if(!hasSelectedService){
+      if(statsHost){statsHost.classList.add('hidden');statsHost.innerHTML='';}
+      $('requestTabs').classList.add('hidden');toolbar?.classList.add('hidden');
+      host.innerHTML='<p class="muted">Select a service above to view its applications and statistics.</p>';
+      return;
+    }
+    if(statsHost){
+      const statusCards=[['all','Total Applications'],['pending','New / Received'],['accepted','Accepted'],['processing','Processing'],['completed','Completed'],['rejected','Rejected']];
+      statsHost.innerHTML=statusCards.map(([key,label])=>{
+        const count=key==='all'?serviceRows.length:serviceRows.filter(r=>String(r.status||'pending').toLowerCase()===key).length;
+        return '<button type="button" class="service-stat '+(activeFilter===key?'active':'')+'" data-service-stat="'+key+'"><span>'+label+'</span><strong>'+count+'</strong><small>View applications</small></button>';
+      }).join('');
+      statsHost.classList.remove('hidden');
+    }
+    toolbar?.classList.remove('hidden');
+    $('requestTabs').classList.add('hidden');
+    const filteredRows=serviceRows.filter(r=>(activeFilter==='all'||(r.status||'pending').toLowerCase()===activeFilter)&&(!searchTerm||JSON.stringify(r).toLowerCase().includes(searchTerm)));
+    $('requestTabs')?.querySelectorAll('button[data-filter]').forEach(tab=>tab.classList.toggle('active',tab.dataset.filter===activeFilter));
     if(!filteredRows.length){host.innerHTML='<h3 style="margin-top:0">'+({all:'All Applications',pending:'New Requests',processing:'Processing',accepted:'Accepted Applications',rejected:'Rejected Applications',completed:'Completed Applications'}[activeFilter])+'</h3><p class="muted">No matching applications found.</p>';return;}
     const displayRows=filteredRows.slice().sort((a,b)=>{const sa=String(a.service_name||a.service||a.serviceName||a.application_name||'Other Services').localeCompare(String(b.service_name||b.service||b.serviceName||b.application_name||'Other Services'));if(sa)return sa;return String(a.required_service||'').localeCompare(String(b.required_service||''));});
     host.innerHTML='<h3 class="section-heading" style="margin-top:0">'+({all:'All Service Applications',pending:'New Requests',processing:'Applications in Processing',accepted:'Accepted Applications',rejected:'Rejected Applications',completed:'Completed Applications'}[activeFilter])+' <span class="muted" style="font-size:13px;font-weight:500">('+filteredRows.length+')</span></h3>'+displayRows.map((r,i)=>{
@@ -297,15 +311,11 @@ async function loadHelpDeskInbox(silent=false){const h=$('helpDeskInboxRows');if
       button.textContent='Email released';
     }catch(e){message(e.message||'Could not release the archived customer email. No data should be changed unless the safety checks passed.','error');button.disabled=false;button.textContent='Release deleted customer email';}
   });
-  document.querySelectorAll('button[data-stat-filter]').forEach(card=>card.addEventListener('click',()=>{
-    activeFilter=card.dataset.statFilter==='completed'?'completed':'all';
-    activeService='all';searchTerm='';$('requestSearch').value='';
-    renderRows(allRows);$('requests').scrollIntoView({behavior:'smooth',block:'start'});
-  }));
-  $('requestTabs').addEventListener('click',event=>{const tab=event.target.closest('button[data-filter]');if(!tab)return;activeFilter=tab.dataset.filter;renderRows(allRows)});
+  $('requestTabs')?.addEventListener('click',event=>{const tab=event.target.closest('button[data-filter]');if(!tab)return;activeFilter=tab.dataset.filter;renderRows(allRows)});
+  $('serviceStats')?.addEventListener('click',event=>{const card=event.target.closest('button[data-service-stat]');if(!card)return;activeFilter=card.dataset.serviceStat;renderRows(allRows);$('requests').scrollIntoView({behavior:'smooth',block:'start'});});
   $('requestSearch').addEventListener('input',event=>{searchTerm=event.target.value.trim().toLowerCase();renderRows(allRows)});$('searchReferenceBtn').addEventListener('click',()=>{const raw=$('requestSearch').value.trim();if(!raw){message('Enter an Application Reference Number to search.','error');return;}searchTerm=raw.toLowerCase();activeFilter='all';renderRows(allRows);const matches=allRows.filter(r=>[r.reference_number,r.application_reference,r.application_ref,r.reference_no,r.application_number,r.$id,r.id].some(v=>String(v||'').trim().toLowerCase()===searchTerm));if(matches.length){message(matches.length+' matching application(s) found.','success');}else{message('No application found with this reference number. Check the number and try again.','error');}});
   $('sortRequests').addEventListener('change',event=>{sortOrder=event.target.value;renderRows(allRows)});
-  $('serviceCards')?.addEventListener('click',event=>{const card=event.target.closest('button[data-service-card]');if(!card)return;activeService=card.dataset.serviceCard||'all';renderRows(allRows);$('requests').scrollIntoView({behavior:'smooth',block:'start'});});
+  $('serviceCards')?.addEventListener('click',event=>{const card=event.target.closest('button[data-service-card]');if(!card)return;activeService=card.dataset.serviceCard||'all';hasSelectedService=true;activeFilter='all';searchTerm='';$('requestSearch').value='';renderRows(allRows);$('serviceStats').scrollIntoView({behavior:'smooth',block:'start'});});
   $('refreshBtn').addEventListener('click',async event=>{event.preventDefault();const button=$('refreshBtn');if(button.disabled)return;button.disabled=true;button.textContent='Refreshing…';try{await loadRequests();}finally{button.disabled=false;button.textContent='Refresh requests';}});$('openHelpDesk')?.addEventListener('click',async()=>{$('helpDeskInbox').classList.remove('hidden');try{await callAdmin({action:'admin_mark_helpdesk_seen'});}catch(e){message(e.message||'Could not mark Help Desk messages as read.','error');}await loadHelpDeskInbox();});$('closeHelpDesk')?.addEventListener('click',()=>$('helpDeskInbox').classList.add('hidden'));
   $('logoutBtn').addEventListener('click',()=>{sessionStorage.removeItem('oneServicesAdminSession');sessionStorage.removeItem('oneServicesAdminSessionExpires');location.href='/admin-login.html'});
   (async()=>{try{const check=await callAdmin({action:'verify_session'});$('checking').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');$('identity').textContent='Signed in as '+(check.adminId||'Administrator');await loadRequests();$('openHelpDesk').classList.remove('hidden');window.oneServicesAdminHelpDeskPoll=setInterval(()=>loadHelpDeskInbox(true),5000);loadHelpDeskInbox(true);window.oneServicesAdminStatusPoll=setInterval(()=>loadRequests(true),3000);}catch(e){$('checking').classList.add('hidden');$('loginRequired').classList.remove('hidden');message(e.message||'Admin verification failed.','error')}})();
@@ -379,4 +389,13 @@ button.danger{background:#fff0f0;color:#ad3434}
 .rejection-panel p{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:760px){.customer-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.customer-summary{grid-template-columns:1fr}}
+
+/* Service-first dashboard: show scoped stats only after a service is selected. */
+.service-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px;margin:14px 0}
+.service-stat{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:105px;padding:14px 16px;border:1px solid #e0e6f1;border-radius:13px;background:linear-gradient(145deg,#fff,#f7f8ff);color:#344766;text-align:left;cursor:pointer}
+.service-stat span{font-size:12px;font-weight:700;color:#697994}
+.service-stat strong{font-size:25px;color:#5145bd;line-height:1.1}
+.service-stat small{font-size:11px;color:#8290a6}
+.service-stat.active{border-color:#8279d5;background:#f0efff;box-shadow:0 4px 14px rgba(81,69,189,.10)}
+.service-stat:focus-visible{outline:3px solid #c9c4ff;outline-offset:2px}
 </style></body></html>
