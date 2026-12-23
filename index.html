@@ -1827,6 +1827,7 @@ return;
 selectedService=SERVICES.find(s=>s.name===name);
 
 if(!selectedService)return;
+["sharedApplicantName","sharedApplicantDob","sharedApplicantGender","sharedApplicantFather","sharedApplicantMother","sharedApplicantMobile","sharedApplicantEmail","serviceAddressState","serviceAddressDistrict","serviceAddressTaluk","serviceAddressType","serviceAddressVillage","serviceAddressCity","serviceAddressWard","serviceAddressLocality","serviceAddressPincode"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
 setupServiceAddressDropdowns();
 
 document.getElementById("requestHeading").textContent=
@@ -2428,6 +2429,8 @@ function showSelectedServiceFields(){
  if(address)address.classList.toggle("hidden",!hasChoice);
  const applicant=document.getElementById("sharedApplicantSection");
  if(applicant)applicant.classList.toggle("hidden",!hasChoice);
+ ["sharedApplicantName","sharedApplicantMobile"].forEach(id=>{const el=document.getElementById(id);if(el)el.required=hasChoice;});
+ ["serviceAddressState","serviceAddressDistrict","serviceAddressTaluk","serviceAddressType","serviceAddressLocality","serviceAddressPincode"].forEach(id=>{const el=document.getElementById(id);if(el)el.required=hasChoice;});
  if(docs)docs.classList.toggle("hidden",!hasChoice||isLogo);
  if(detailsLabel)detailsLabel.classList.toggle("hidden",!hasChoice||isLogo);
  if(details)details.classList.toggle("hidden",!hasChoice||isLogo);
