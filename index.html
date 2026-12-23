@@ -108,7 +108,9 @@ background:#e5f2ff;display:flex;justify-content:space-between;
 align-items:center;gap:15px;flex-wrap:wrap;
 }
 .auth-card{max-width:490px;margin:20px auto}
-.auth-card.wide{max-width:620px}
+.auth-card.wide{max-width:1100px;width:100%}
+#requestPage .auth-card.wide{padding:30px 34px}
+@media(max-width:700px){#requestPage .auth-card.wide{padding:20px 16px}}
 .auth-card h2{color:var(--navy)}
 .auth-icon{font-size:42px;margin-bottom:8px}
 label{display:block;font-size:14px;font-weight:bold;margin:14px 0 5px}
@@ -131,7 +133,7 @@ display:flex;gap:9px;align-items:flex-start;margin-top:17px;font-size:13px;
 }
 .policy-check input{width:18px;margin-top:5px}
 .notice{
-background:#fff4d8;color:#74520a;
+background:#f7f9fc;color:#40536a;
 padding:13px;border-radius:9px;font-size:13px;margin:16px 0;
 }
 .dashboard-top,.between{
@@ -449,6 +451,82 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
  #dashboardPage .dashboard-top>div:last-child button{flex:1}
 }
 
+/* Official application fields: spacious, readable and responsive on desktop/tablet/mobile */
+#officialFormFieldsSection{
+  display:block;width:100%;box-sizing:border-box;padding:20px 22px!important;
+  border:1px solid #d8e5f0!important;border-radius:12px!important;
+  background:#f8fbff!important;color:#20384e!important;
+}
+#officialFormFieldsSection #officialFormFieldsTitle{display:block;color:#173d5c;font-size:17px;margin-bottom:5px}
+#officialFormFieldsSection #officialFormFieldsHelp{color:#617487}
+#officialFormFields.official-form-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px 18px;width:100%;align-items:start;
+}
+#officialFormFields.official-form-grid > div{min-width:0}
+#officialFormFields.official-form-grid label{
+  display:block;min-height:22px;margin:0 0 6px!important;color:#29445c;
+  font-size:13px;line-height:1.45;
+}
+#officialFormFields.official-form-grid input,
+#officialFormFields.official-form-grid select,
+#officialFormFields.official-form-grid textarea{
+  width:100%!important;min-width:0;min-height:43px;padding:10px 11px!important;
+  border:1px solid #cbd8e5!important;border-radius:8px!important;
+  background:#fff;color:#20384e;font:inherit;box-sizing:border-box!important;
+}
+#officialFormFields.official-form-grid select[multiple]{min-height:112px}
+#officialFormFields.official-form-grid input[type="file"]{padding:8px!important}
+#officialFormFields.official-form-grid input:focus,
+#officialFormFields.official-form-grid select:focus,
+#officialFormFields.official-form-grid textarea:focus{
+  outline:2px solid #9bd4ff;outline-offset:1px;border-color:#0878d1!important;
+}
+@media(max-width:900px){
+  #officialFormFields.official-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+}
+@media(max-width:600px){
+  #officialFormFieldsSection{padding:15px 13px!important}
+  #officialFormFields.official-form-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  #officialFormFields.official-form-grid label{min-height:0}
+}
+
+/* Unified service form layout: horizontal fields and neutral professional panels */
+#sharedApplicantSection,#officialFormFieldsSection,#serviceAddressSection,#documentUploadSection{
+  display:block;box-sizing:border-box;width:100%;padding:18px 20px!important;
+  margin:14px 0!important;border:1px solid #d9e3ec!important;border-radius:12px!important;
+  background:#f7f9fc!important;color:#20384e!important;
+}
+#sharedApplicantSection>strong,#officialFormFieldsSection #officialFormFieldsTitle,#serviceAddressSection>strong,#documentUploadSection>strong{
+  display:block;color:#173d5c;font-size:16px;margin-bottom:5px;
+}
+#sharedApplicantSection>p,#officialFormFieldsSection #officialFormFieldsHelp,#serviceAddressSection>p,#documentUploadSection>p{color:#617487}
+#sharedApplicantSection .official-form-grid,#serviceAddressSection .official-form-grid,#officialFormFields.official-form-grid{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:14px 16px!important;width:100%;align-items:end;
+}
+#sharedApplicantSection .official-form-grid>div,#serviceAddressSection .official-form-grid>div,#officialFormFields.official-form-grid>div{min-width:0}
+#sharedApplicantSection label,#serviceAddressSection label,#officialFormFields.official-form-grid label{
+  display:block;min-height:20px;margin:0 0 5px!important;color:#29445c;font-size:13px;line-height:1.4;
+}
+#sharedApplicantSection input,#sharedApplicantSection select,
+#serviceAddressSection input,#serviceAddressSection select,
+#officialFormFields.official-form-grid input,#officialFormFields.official-form-grid select,#officialFormFields.official-form-grid textarea{
+  width:100%!important;min-width:0;min-height:42px;padding:9px 10px!important;
+  border:1px solid #cbd8e5!important;border-radius:8px!important;background:#fff!important;
+  color:#20384e!important;box-sizing:border-box!important;font:inherit;
+}
+#sharedApplicantSection input:focus,#sharedApplicantSection select:focus,
+#serviceAddressSection input:focus,#serviceAddressSection select:focus{
+  outline:2px solid #9bd4ff;outline-offset:1px;
+}
+@media(max-width:900px){
+ #sharedApplicantSection .official-form-grid,#serviceAddressSection .official-form-grid,#officialFormFields.official-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+}
+@media(max-width:600px){
+ #sharedApplicantSection,#officialFormFieldsSection,#serviceAddressSection,#documentUploadSection{padding:14px 12px!important}
+ #sharedApplicantSection .official-form-grid,#serviceAddressSection .official-form-grid,#officialFormFields.official-form-grid{grid-template-columns:1fr!important}
+}
 </style>
 
 
@@ -547,7 +625,8 @@ function googleTranslateElementInit(){
 <h1>Welcome to <span>ONE SERVICES</span></h1>
 <p>SLN Madhu H R Digital Assistant Partner</p>
 <div class="actions">
-<button class="btn gold" onclick="showPage('services')">Explore Services</button>
+
+<button class="btn lightbtn" id="homePageRefreshBtn" type="button" onclick="window.location.reload()">↻ Refresh</button>
 <button class="btn lightbtn" onclick="showPage('login')">Customer Login</button> <a class="btn gold" href="admin-login.html" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Admin Login</a>
 </div>
 </div>
@@ -595,6 +674,15 @@ function googleTranslateElementInit(){
 <div class="panel">
 <h2>SLN MADHU H R Online Service Center</h2>
 <p>We provide assistance for selected online applications, government-related application processes, educational applications and digital services.</p>
+<h3>Security Information</h3>
+<ul>
+<li>Check that the website address is correct and uses HTTPS before entering personal information.</li>
+<li>Use a strong, unique password and never share your password or email/SMS OTP with anyone.</li>
+<li>Never disclose your UPI PIN, ATM PIN, card CVV or banking password to anyone.</li>
+<li>Use a trusted, updated device; avoid public Wi-Fi for sensitive activity and sign out from shared devices.</li>
+<li>Upload only documents needed for your requested service and check the recipient before sharing files.</li>
+<li>Contact the service center promptly if you notice suspicious account activity or believe your information has been exposed.</li>
+</ul>
 <div class="notice">This is an independent service center. We are not an official government portal. Application approval is controlled by the relevant authority.</div>
 </div>
 </section>
@@ -608,6 +696,7 @@ function googleTranslateElementInit(){
 <p>View our services without logging in.</p>
 </div>
 <div class="service-grid" id="allServices"></div>
+<div class="notice">Security reminder: Never share your password, email/SMS OTP, UPI PIN, ATM PIN or card CVV with anyone. Upload only documents required for the service you selected. Check the website address before signing in.</div>
 <div class="notice">Please log in to submit a service request.</div>
 <button class="btn primary" onclick="showPage('login')">Login to Continue</button>
 </section>
@@ -655,7 +744,7 @@ New customer?
 <div class="auth-card wide">
 <div class="auth-icon">👤</div>
 <h2>Create New Account</h2>
-<p class="muted">Register with your email address, create a password and verify your email using a six-digit OTP.</p>
+
 
 <form id="registerForm">
 
@@ -784,16 +873,17 @@ Already have an account?
 <div class="profile-detail"><span>Name</span><strong id="profileName"></strong></div>
 <div class="profile-detail"><span>Email ID</span><strong id="profileEmail"></strong></div>
 <div class="profile-detail"><span>Mobile Number</span><strong id="profileMobile"></strong></div>
+<button class="btn danger" type="button" onclick="deleteMyAccount()">Delete My Account</button>
 <button class="btn danger profile-logout" type="button" onclick="logout()">Logout</button>
 </div>
 
 <div class="panel section" id="customerHelpDesk"><div id="helpDeskChat" class="hidden" style="margin-top:0;border:1px solid #d7e3dc;border-radius:16px;overflow:hidden;background:#efeae2"><div style="display:flex;align-items:center;gap:11px;padding:13px 15px;background:#075e54;color:white"><div style="font-size:25px">🤖</div><div style="flex:1"><strong style="display:block">ONE SERVICES Help Desk</strong><small>Customer Support · Live chat</small></div><button id="closeCustomerHelpDesk" type="button" aria-label="Close Help Desk" style="border:0;background:transparent;color:white;font-size:25px;padding:2px 8px;cursor:pointer">✕</button></div><div id="customerHelpDeskMessages" aria-live="polite" style="height:340px;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px;background-color:#efeae2;background-image:radial-gradient(#d8d2c8 0.6px,transparent 0.6px);background-size:12px 12px"></div><form id="customerHelpDeskForm" style="display:flex;align-items:end;gap:8px;padding:10px;background:#f7f7f7"><input id="helpDeskSubject" type="hidden" value="Help Desk Support"><textarea id="helpDeskMessage" rows="1" maxlength="5000" required placeholder="Type a message..." style="flex:1;resize:vertical;min-height:44px;max-height:110px;margin:0;border-radius:22px;padding:12px 15px"></textarea><button class="btn primary" type="submit" style="min-width:76px;border-radius:22px">➤ Send</button></form><p id="helpDeskStatus" class="muted" role="status" style="margin:0;padding:0 14px 9px;background:#f7f7f7"></p></div></div>
 
-<div class="section-title">
-<h2>What Services Can We Provide?</h2>
-<p>Select a service to submit your request.</p>
+<div class="section-title hidden" id="dashboardServicesSection">
+<h2>New Applications</h2>
+<p>Select any service below to start a new application.</p>
 </div>
-<div class="service-grid" id="dashboardServices" aria-label="Available customer services"></div>
+<div class="service-grid hidden" id="dashboardServices" aria-label="Available customer services"></div>
 
 
 
@@ -907,8 +997,7 @@ Already have an account?
 #myServiceRequestsPanel #requestHistory .request-meta{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px 14px!important}
 #myServiceRequestsPanel #requestHistory .request-field{min-width:0!important;padding:7px 9px!important;border:1px solid #edf1f5!important;border-radius:5px!important;background:#fafbfd!important}
 #myServiceRequestsPanel #requestHistory .request-field small{color:#718398!important;font-size:9px!important}
-#myServiceRequestsPanel #requestHistory .request-field strong{color:#1e3e58!important;font-size:12px!important}
-#myServiceRequestsPanel #requestHistory .request-payment-status{padding:6px 10px!important;border-radius:5px!important;font-size:12px!important}
+#myServiceRequestsPanel #requestHistory .request-field strong{color:#1e3e58!important;font-size:12px!important}#myServiceRequestsPanel #requestHistory .request-payment-status{padding:6px 10px!important;border-radius:5px!important;font-size:12px!important}
 #myServiceRequestsPanel #requestHistory .payment-box{border:1px solid #dce5ed!important;border-radius:8px!important;background:#f8fafc!important}
 @media(max-width:700px){
  #myServiceRequestsPanel #requestHistory{padding:10px!important}
@@ -918,20 +1007,50 @@ Already have an account?
 }
 @media(max-width:390px){#myServiceRequestsPanel #requestHistory .request-meta{grid-template-columns:1fr!important}}
 </style>
+
+
+<style id="customer-application-counts-compact">#dashboardPage #customerRequestSections .application-tab-count{display:none!important}</style>
+<style id="customer-application-stats-style">
+#dashboardPage .customer-application-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 16px}
+#dashboardPage .customer-stat-card{min-width:0;padding:16px 18px;border:1px solid #e1e8ef;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(24,48,72,.045);display:flex;flex-direction:column;gap:8px}
+#dashboardPage .customer-stat-label{font-size:13px;color:#687788;font-weight:600}
+#dashboardPage .customer-stat-card strong{font-size:26px;line-height:1.1;color:#25384b;font-weight:700;font-variant-numeric:tabular-nums}
+#dashboardPage .customer-stat-card.total{border-top:3px solid #0878bd}
+#dashboardPage .customer-stat-card.pending{border-top:3px solid #e59a26}
+#dashboardPage .customer-stat-card.processing{border-top:3px solid #1595ad}
+#dashboardPage .customer-stat-card.completed{border-top:3px solid #20a05a}
+#dashboardPage .customer-stat-card.rejected{border-top:3px solid #d83a42}
+@media(max-width:850px){#dashboardPage .customer-application-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){#dashboardPage .customer-application-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#dashboardPage .customer-stat-card{padding:13px}#dashboardPage .customer-stat-card strong{font-size:23px}}
+</style>
 <div class="panel section" id="myServiceRequestsPanel">
-<div class="my-applications-heading" id="requestHistoryToggle" aria-label="My applications and status">
-  <div class="my-applications-title">MY APPLICATIONS</div>
-  <div class="my-applications-subtitle">TRACK AND MANAGE YOUR SERVICE REQUESTS</div>
-  <button id="customerRequestRefreshBtn" class="btn secondary" type="button" style="margin-left:auto;white-space:nowrap">↻ Refresh</button>
+<div class="my-applications-heading" id="requestHistoryToggle" aria-label="Your application and status">
+  <div class="your-applications-breadcrumb">Home / My Application</div>
+  <div class="your-applications-heading-row">
+    <div><div class="my-applications-title">My Application</div><div class="my-applications-subtitle">Check application status and view your submitted service details.</div></div>
+    <div class="my-application-actions"><button id="customerNewApplicationsBtn" class="btn primary" type="button">＋ New Applications</button><button id="customerDashboardRefreshBtn" class="btn secondary" type="button" onclick="refreshCustomerApplications()">↻ Refresh Applications</button></div>
+  </div>
 </div>
-<div id="customerRequestSections" class="customer-request-sections" aria-label="Application sections">
-  <button type="button" data-request-section="submitted"><span class="application-tab-label">Submitted</span><span class="application-tab-count" data-section-count="submitted">0</span></button>
-  <button type="button" data-request-section="payment"><span class="application-tab-label">Payment Verify</span><span class="application-tab-count" data-section-count="payment">0</span></button>
-  <button type="button" data-request-section="processing"><span class="application-tab-label">Processing</span><span class="application-tab-count" data-section-count="processing">0</span></button>
-  <button type="button" data-request-section="completed"><span class="application-tab-label">Completed</span><span class="application-tab-count" data-section-count="completed">0</span></button>
+<div class="your-applications-toolbar">
+  <div id="customerRequestSections" class="customer-request-sections" aria-label="Application status filters">
+    <button type="button" data-request-section="pending"><span class="application-tab-dot"></span><span class="application-tab-label">Submitted</span><span class="application-tab-count" data-section-count="pending">0</span></button>
+    <button type="button" data-request-section="verification"><span class="application-tab-dot"></span><span class="application-tab-label">Payment Verification</span><span class="application-tab-count" data-section-count="verification">0</span></button>
+    <button type="button" data-request-section="approved"><span class="application-tab-dot"></span><span class="application-tab-label">Approved</span><span class="application-tab-count" data-section-count="approved">0</span></button>
+    <button type="button" data-request-section="processing"><span class="application-tab-dot"></span><span class="application-tab-label">Processing</span><span class="application-tab-count" data-section-count="processing">0</span></button>
+    <button type="button" data-request-section="completed"><span class="application-tab-dot"></span><span class="application-tab-label">Completed</span><span class="application-tab-count" data-section-count="completed">0</span></button>
+    <button type="button" data-request-section="rejected"><span class="application-tab-dot"></span><span class="application-tab-label">Rejected</span><span class="application-tab-count" data-section-count="rejected">0</span></button>
+  </div>
 </div>
-<div id="requestHistory" hidden style="margin-top:15px"></div>
+<div id="customerRequestSectionTitle" class="customer-request-section-title">Pending Applications</div><div id="requestHistory" hidden style="margin-top:15px"></div>
 </div>
+<section id="customerApplicationStats" class="customer-application-stats" aria-label="Application statistics">
+  <div class="customer-stat-card total"><span class="customer-stat-label">Total Applications</span><strong id="customerStatTotal">0</strong></div>
+  <div class="customer-stat-card pending"><span class="customer-stat-label">Pending</span><strong id="customerStatPending">0</strong></div>
+  <div class="customer-stat-card processing"><span class="customer-stat-label">Processing</span><strong id="customerStatProcessing">0</strong></div>
+  <div class="customer-stat-card completed"><span class="customer-stat-label">Completed</span><strong id="customerStatCompleted">0</strong></div>
+  <div class="customer-stat-card rejected"><span class="customer-stat-label">Rejected</span><strong id="customerStatRejected">0</strong></div>
+</section>
+
 
 </section>
 
@@ -985,8 +1104,6 @@ Already have an account?
   <textarea id="logoDescription" rows="4" placeholder="Describe your company and the logo you need"></textarea>
   <label>Preferred Color</label>
   <input id="preferredColor" maxlength="100" placeholder="Example: Blue and gold">
-  <label>Full Address with PIN Code *</label>
-  <textarea id="logoAddress" rows="3" placeholder="Enter full address and PIN code"></textarea>
   <label>Mobile 1 *</label>
   <input id="logoMobile1" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number">
   <label>Mobile 2</label>
@@ -996,6 +1113,54 @@ Already have an account?
   <label>Alternative Email</label>
   <input id="logoAltEmail" type="email" placeholder="Optional alternative email">
 </div>
+
+
+<section id="sharedApplicantSection" class="notice hidden" style="margin:16px 0">
+<strong>Applicant Information</strong>
+<p style="margin:7px 0">Common applicant details for all services.</p>
+<div class="official-form-grid">
+<div><label for="sharedApplicantName">Applicant Full Name *</label><input id="sharedApplicantName" type="text" maxlength="120" required placeholder="Enter full name"></div>
+<div><label for="sharedApplicantDob">Date of Birth</label><input id="sharedApplicantDob" type="date"></div>
+<div><label for="sharedApplicantGender">Gender</label><select id="sharedApplicantGender"><option value="">Select Gender</option><option>Male</option><option>Female</option><option>Transgender</option><option>Other</option></select></div>
+<div><label for="sharedApplicantMobile">Mobile Number *</label><input id="sharedApplicantMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required placeholder="10-digit mobile number"></div>
+<div><label for="sharedApplicantEmail">Email ID</label><input id="sharedApplicantEmail" type="email" maxlength="150" placeholder="Email address (optional)"></div>
+<div id="applicantAadhaarFields" class="hidden" style="grid-column:1/-1">
+ <div class="official-form-grid">
+  <div><label for="sharedApplicantAadhaar">Aadhaar Number *</label><input id="sharedApplicantAadhaar" type="text" inputmode="numeric" maxlength="12" pattern="[0-9]{12}" placeholder="Enter 12-digit Aadhaar number"></div>
+  <div><label for="sharedApplicantAadhaarFile">Masked Aadhaar Card Upload *</label><input id="sharedApplicantAadhaarFile" class="document-upload-input" data-document-label="Applicant Masked Aadhaar Card" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></div>
+ </div>
+ <small>Upload a masked Aadhaar copy where the first 8 digits are hidden. Aadhaar is requested only for services whose ONE SERVICES checklist requires it.</small>
+</div>
+</div>
+</section>
+<section id="serviceParentsSection" class="notice hidden" style="margin:16px 0">
+<strong>Parents Details</strong>
+<p style="margin:7px 0">Enter father and mother details.</p>
+<div class="official-form-grid">
+<div><label for="sharedApplicantFather">Father's / Guardian's Name</label><input id="sharedApplicantFather" type="text" maxlength="120"></div>
+<div><label for="sharedApplicantMother">Mother's Name</label><input id="sharedApplicantMother" type="text" maxlength="120"></div>
+</div>
+</section>
+<section id="officialFormFieldsSection" class="notice hidden" style="margin:16px 0">
+<strong id="officialFormFieldsTitle">Official application details</strong>
+<p id="officialFormFieldsHelp" style="margin:7px 0">Enter the details required for the selected official form.</p>
+<div id="officialFormFields" class="official-form-grid"></div>
+</section>
+<section id="serviceAddressSection" class="notice hidden" style="margin:16px 0">
+<strong>Applicant Address</strong>
+<p style="margin:7px 0">Select your location in order. Choose Rural or Urban to show the correct place fields.</p>
+<div class="official-form-grid">
+<div><label for="serviceAddressState">State *</label><select id="serviceAddressState" required><option value="">Loading States…</option></select></div>
+<div><label for="serviceAddressDistrict">District *</label><select id="serviceAddressDistrict" required disabled><option value="">Select State first</option></select></div>
+<div><label for="serviceAddressTaluk">Sub-District / Taluk *</label><select id="serviceAddressTaluk" required disabled><option value="">Select District first</option></select></div>
+<div><label for="serviceAddressType">Address Type *</label><select id="serviceAddressType" required><option value="">Select Rural / Urban</option><option value="Rural">Rural</option><option value="Urban">Urban</option></select></div>
+<div id="serviceAddressVillageWrap" hidden><label for="serviceAddressVillage">Village *</label><select id="serviceAddressVillage"><option value="">Select Taluk first</option></select></div>
+<div id="serviceAddressCityWrap" hidden><label for="serviceAddressCity">City / Town *</label><input id="serviceAddressCity" maxlength="120" placeholder="Enter City / Town"></div>
+<div id="serviceAddressWardWrap" hidden><label for="serviceAddressWard">Ward Number *</label><input id="serviceAddressWard" maxlength="30" placeholder="Enter Ward Number"></div>
+<div><label for="serviceAddressLocality">House / Street / Locality *</label><input id="serviceAddressLocality" maxlength="200" placeholder="House number, street, locality" required></div>
+<div><label for="serviceAddressPincode">PIN Code *</label><input id="serviceAddressPincode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit PIN Code" required></div>
+</div>
+</section>
 
 <section id="documentUploadSection" class="notice" style="margin:16px 0">
 <strong>Required document checklist</strong>
@@ -1018,9 +1183,18 @@ Already have an account?
 Do not enter passwords, OTPs, bank PINs or unnecessary sensitive identity information here.
 </div>
 
-<button class="btn primary full" type="submit">Submit Request</button>
+<button class="btn primary full" type="submit">Preview Application</button>
 </form>
 
+<section id="applicationPreviewPanel" class="panel hidden" style="margin-top:18px;border:1px solid #b9d2e8">
+<h3 style="color:#123b60">Application Preview</h3>
+<p class="muted" style="margin:6px 0 12px">Please verify the selected service, entered details and uploaded document names before confirming.</p>
+<div id="applicationPreviewContent"></div>
+<div class="actions" style="margin-top:16px">
+<button class="btn secondary" type="button" id="editApplicationBtn">← Edit Application</button>
+<button class="btn primary" type="button" id="confirmApplicationBtn">Confirm &amp; Submit</button>
+</div>
+</section>
 <div id="notifyOwner" class="success-box hidden" role="status" aria-live="polite">
 <h3>Request Submitted Successfully!</h3>
 <p id="requestConfirmation">Your service request has been received successfully. Please check your customer dashboard for updates.</p>
@@ -1040,12 +1214,15 @@ Do not enter passwords, OTPs, bank PINs or unnecessary sensitive identity inform
 <h3>2. Use of Information</h3>
 <p>Information is used for account management, service requests and customer communication.</p>
 <h3>3. Data Security</h3>
-<p>Account and service request information is stored in Appwrite. Database access is restricted using row-level security policies. Please keep your account password private.</p>
-<h3>4. Information Sharing</h3>
-<p>Information may be shared when necessary for a requested service or where legally required.</p>
-<h3>5. Contact</h3>
-<p>Email: oneservicessln@gmail.com</p>
-<p>WhatsApp: +91 9180334054</p>
+<p>We take reasonable steps to protect personal information and use secure connections where available. Access to account information, service records and uploaded documents should be limited to authorised persons. No online service can guarantee complete security. Keep your password confidential, use a strong unique password, protect your email account and sign out after using a shared device.</p>
+<h3>4. Document and Payment Safety</h3>
+<p>Submit only documents needed for your requested service. Never provide your UPI PIN, ATM PIN, card CVV, banking password or one-time password (OTP). Payment reference details you submit for verification may be retained with the related service request.</p>
+<h3>5. Information Sharing</h3>
+<p>Information may be shared when necessary for a requested service or where legally required. External websites or service providers may have their own privacy and security practices.</p>
+<h3>6. Your Responsibility</h3>
+<p>Keep your contact details accurate. Do not share your login credentials or OTP with anyone. Notify us promptly if you suspect unauthorised access or misuse of your information.</p>
+<h3>7. Policy Updates</h3>
+<p>This policy may be updated when necessary. The latest version will be published on this page.</p>
 <button class="btn primary" onclick="showPage('home')">Back to Home</button>
 </div>
 </section>
@@ -1064,6 +1241,11 @@ Do not enter passwords, OTPs, bank PINs or unnecessary sensitive identity inform
 <li>Customers must not share passwords, OTPs or bank PINs.</li>
 <li>Service availability may depend on external government portals.</li>
 <li>Customers must have permission to submit another person's information.</li>
+<li>Use a strong, unique password and keep your email account and device secure.</li>
+<li>Never disclose your password, email/SMS OTP, UPI PIN, ATM PIN, card CVV or banking credentials to anyone, including anyone claiming to be support staff.</li>
+<li>Check the website address and HTTPS connection before signing in or entering personal details. Avoid sensitive activity on public or shared devices.</li>
+<li>Upload only genuine documents required for the selected service. Do not share unrelated or unnecessary personal information.</li>
+<li>Sign out after using a shared device and promptly report suspected unauthorised access or suspicious activity.</li>
 </ol>
 <button class="btn primary" onclick="showPage('home')">Back to Home</button>
 </div>
@@ -1091,6 +1273,19 @@ Do not enter passwords, OTPs, bank PINs or unnecessary sensitive identity inform
 
 <div id="toast" class="toast"></div>
 
+<script>
+/* Keep page navigation available even if the Appwrite SDK or the main app script fails to load. */
+window.showPage = function(name){
+  document.querySelectorAll(".page").forEach(function(page){page.classList.add("hidden");});
+  var target=document.getElementById(name+"Page");
+  if(target) target.classList.remove("hidden");
+  var brand=document.getElementById("homeOnlyBrand");
+  var footer=document.getElementById("homeOnlyFooter");
+  if(brand) brand.classList.toggle("hidden",name!=="home");
+  if(footer) footer.classList.toggle("hidden",name!=="home");
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+</script>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.4.0"></script>
 <script>
 // Appwrite Web SDK 29.4.0. This is a public client configuration; never add an Appwrite API key here.
@@ -1120,7 +1315,7 @@ options:["New PAN Application","PAN Correction","PAN Reprint"]
 name:"Voter ID Services",
 icon:"🗳️",
 description:"New voter registration and corrections.",
-options:["New Voter Registration","Voter ID Correction","Address Change","Voter Status Assistance"]
+options:["New Voter Registration","Voter ID Correction"]
 },
 {
 name:"Caste & Income Certificates",
@@ -1272,6 +1467,19 @@ async function ensureProfile(authUser,extra={}){
   return {id:userId,name:profileData.full_name,mobile:profileData.mobile,email:profileData.email,role:profileData.role};
 }
 
+// A deleted customer must never enter the dashboard, even if an old Appwrite
+// Function deployment failed to disable the Auth account.
+async function ensureActiveCustomerProfile(authUser){
+  const profile=await ensureProfile(authUser);
+  if(String(profile.role||"").toLowerCase()==="deleted_customer"){
+    clearCustomerSessionMarker();
+    try{await account.deleteSession({sessionId:"current"});}catch(_){}
+    currentUser=null;
+    throw new Error("This account has been permanently deleted and cannot be used to log in. Contact ONE SERVICES Admin if you believe this is a mistake.");
+  }
+  return profile;
+}
+
 async function getRequests(){
   if(!currentUser) return [];
   const response=await tablesDB.listRows({
@@ -1294,7 +1502,7 @@ async function getRequests(){
       totalAmount!==null && Number(totalAmount)>0 &&
       Math.abs(Number(totalAmount)-(Number(serviceCharge)+Number(applicationFee)))<0.01;
     const paymentStatus=["pending","submitted","verified"].includes(storedPayment) ? storedPayment : (storedPayment==="unpaid" ? "pending" : (paymentMatch?paymentMatch[1].toLowerCase():(amountAssigned?"pending":"not_set")));
-    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",amount:amountAssigned?totalAmount:null,serviceCharge:amountAssigned?serviceCharge:null,applicationFee:amountAssigned?applicationFee:null,paymentStatus,pdfUrl:row.pdf_url||"",transactionId:row.transaction_id||"",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
+    return {id:match?match[1]:String(row.id || row.$id),rowId:row.$id || row.id,userId:row.customer_id,service:row.service_name,type:row.required_service,details:row.details || "",status:row.status || "pending",adminNote:String(row.admin_note||row.rejection_reason||row.rejectionReason||"").replace(/\\[\\[ADMIN_AO_DETAILS\\]\\][A-Za-z0-9+/=]*/g,"").trim(),amount:amountAssigned?totalAmount:null,serviceCharge:amountAssigned?serviceCharge:null,applicationFee:amountAssigned?applicationFee:null,paymentStatus,pdfUrl:row.pdf_url||"",transactionId:row.transaction_id||"",date:row.$createdAt?new Date(row.$createdAt).toLocaleString():""};
   });
 }
 
@@ -1339,6 +1547,21 @@ loadRequests();
 
 // SERVICE DISPLAY
 
+
+function bindCustomerApplicationActions(){
+  const newButton=document.getElementById("customerNewApplicationsBtn");
+  if(newButton&&!newButton.dataset.bound){
+    newButton.dataset.bound="1";
+    newButton.addEventListener("click",()=>{
+      const section=document.getElementById("dashboardServicesSection");
+      const services=document.getElementById("dashboardServices");
+      if(section)section.classList.remove("hidden");
+      if(services)services.classList.remove("hidden");
+      if(section){section.scrollIntoView({behavior:"smooth",block:"start"});}
+    });
+  }
+}
+
 function makeServiceCard(service,mode){
 
 const card=document.createElement("div");
@@ -1354,21 +1577,22 @@ heading.textContent=service.name;
 const description=document.createElement("p");
 description.textContent=service.description;
 
-const button=document.createElement("button");
 
-button.textContent=mode==="dashboard"
-?"Apply for Service →"
-:"View Details";
-
-button.onclick=()=>{
-if(mode==="dashboard"){
-openService(service.name);
+if(mode!=="home"){
+  const button=document.createElement("button");
+  button.type="button";
+  button.textContent=mode==="dashboard"?"Apply for Service →":"Login to Apply";
+  button.onclick=()=>{
+    if(mode==="dashboard"){
+      openService(service.name);
+    }else{
+      showPage("login");
+    }
+  };
+  card.append(icon,heading,description,button);
 }else{
-showPage("services");
+  card.append(icon,heading,description);
 }
-};
-
-card.append(icon,heading,description,button);
 
 return card;
 }
@@ -1376,7 +1600,7 @@ return card;
 function renderServices(){
 
 document.getElementById("homeServices").replaceChildren(
-...SERVICES.map(s=>makeServiceCard(s,"public"))
+...SERVICES.map(s=>makeServiceCard(s,"home"))
 );
 
 document.getElementById("allServices").replaceChildren(
@@ -1415,7 +1639,7 @@ document.getElementById("registerForm").addEventListener("submit",async function
     this.reset();
     document.getElementById("registrationOtp").value="";
     showPage("verifyEmail");
-    toast("Account created. Check your email for the six-digit verification code.");
+    
   }catch(err){
     console.error("Appwrite registration error:",err);
     toast(appwriteErrorMessage(err,"Could not create account. Check the email and Appwrite configuration."));
@@ -1443,7 +1667,7 @@ async function verifyRegistrationOtp(){
     saveOtpState("oneServicesPendingName",null);
     saveOtpState("oneServicesPendingMobile",null);
     updateDashboard();
-    toast("Email verified. Your account is ready!");
+    toast("Account successfully created");
     showPage("dashboard");
   }catch(err){
     console.error("Appwrite email verification error:",err);
@@ -1471,25 +1695,39 @@ document.getElementById("loginForm").addEventListener("submit",async function(e)
   const email=document.getElementById("loginMobile").value.trim().toLowerCase();
   const password=document.getElementById("loginPassword").value;
   try{
+    if(!await checkDeletedCustomerEmail(email)){throw new Error("This account was permanently deleted. Please use Create Account to register again.");}
     await clearCurrentAppwriteSession();
     await account.createEmailPasswordSession({email,password});
     markCustomerSession();
-    currentUser=await ensureProfile(await account.get());
+    currentUser=await ensureActiveCustomerProfile(await account.get());
     updateDashboard();
     this.reset();
-    toast("Login successful!");
+    toast("Login successful");
     showPage("dashboard");
   }catch(err){
     console.error("Appwrite password login error:",err);
-    toast(appwriteErrorMessage(err,"Login failed. Check your email and password."));
+    const authType=String(err&&err.type||"").toLowerCase();
+    const authMessage=String(err&&err.message||"");
+    const notFound=/user_not_found|user_invalid_credentials|user_unauthorized/i.test(authType)||/user not found|invalid credentials|user with the requested/i.test(authMessage);
+    toast(notFound?"This email or number does not exist.":appwriteErrorMessage(err,"Login failed. Check your email and password."));
   }
 });
 
 // EMAIL OTP LOGIN
+async function checkDeletedCustomerEmail(email){
+  const response=await fetch('https://starter-function-4h5f.fra.appwrite.run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'customer_check_deleted_email',email:String(email||'').trim().toLowerCase()})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||data.ok===false){
+    if(response.status===403||data.deletedAccount)return false;
+    throw new Error(data.message||'Could not verify account status. Please try again.');
+  }
+  return true;
+}
 async function sendLoginOtp(){
   const email=document.getElementById("loginMobile").value.trim().toLowerCase();
   if(!email){toast("Enter your email address first.");return;}
   try{
+    if(!await checkDeletedCustomerEmail(email)){toast("This account was permanently deleted. Please use Create Account to register again; login OTP is not available for deleted accounts.");return;}
     const token=await account.createEmailToken({userId:Appwrite.ID.unique(),email});
     if(!token || !token.userId){throw new Error("Appwrite did not return a login user ID. Please request a new code.");}
     otpLoginUserId=token.userId;
@@ -1497,7 +1735,13 @@ async function sendLoginOtp(){
     document.getElementById("loginOtpSection").classList.remove("hidden");
     document.getElementById("loginOtp").value="";
     toast("If the email can sign in, a six-digit OTP has been sent.");
-  }catch(err){console.error("Appwrite email OTP error:",err);toast(appwriteErrorMessage(err,"Could not send login OTP."));}
+  }catch(err){
+    console.error("Appwrite email OTP error:",err);
+    const authType=String(err&&err.type||"").toLowerCase();
+    const authMessage=String(err&&err.message||"");
+    const notFound=/user_not_found|user_invalid_credentials|user_unauthorized/i.test(authType)||/user not found|invalid credentials|user with the requested/i.test(authMessage);
+    toast(notFound?"This email or number does not exist.":appwriteErrorMessage(err,"Could not send login OTP."));
+  }
 }
 
 async function verifyLoginOtp(){
@@ -1505,6 +1749,8 @@ async function verifyLoginOtp(){
   if(!otpLoginUserId){toast("Request a login OTP first.");return;}
   if(!/^[0-9]{6}$/.test(secret)){toast("Enter the six-digit OTP.");return;}
   try{
+    const loginEmail=document.getElementById("loginMobile").value.trim().toLowerCase();
+    if(!await checkDeletedCustomerEmail(loginEmail)){throw new Error("This account was permanently deleted. The login OTP cannot be used. Please use Create Account to register again.");}
     await clearCurrentAppwriteSession();
     await account.createSession({userId:otpLoginUserId,secret});
     markCustomerSession();
@@ -1518,7 +1764,7 @@ async function verifyLoginOtp(){
   }catch(err){console.error("Appwrite OTP login error:",err);toast(appwriteErrorMessage(err,"OTP is invalid or expired."));}
 }
 
-const HELP_DESK_API_URL='https://starter-function-4h5f.fra.appwrite.run';async function callCustomerHelpDesk(p){const jwt=await account.createJWT();const r=await fetch(HELP_DESK_API_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Appwrite-User-JWT':jwt.jwt},body:JSON.stringify({...p,user_jwt:jwt.jwt})});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok===false)throw new Error(d.message||'Help Desk request failed.');return d;}function helpDeskEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}async function loadCustomerHelpDesk(){const h=document.getElementById('customerHelpDeskMessages');if(!h||!currentUser)return;const nearBottom=h.scrollHeight-h.scrollTop-h.clientHeight<70;try{const d=await callCustomerHelpDesk({action:'customer_list_helpdesk'}),rows=Array.isArray(d.rows)?d.rows:[];h.innerHTML=rows.length?rows.map(x=>'<div style="display:flex;flex-direction:column;gap:7px"><div style="align-self:flex-end;max-width:85%;background:#d9fdd3;color:#173b22;padding:9px 12px;border-radius:12px 12px 2px 12px;box-shadow:0 1px 1px #0002"><div style="font-size:11px;font-weight:700;margin-bottom:4px">You · '+helpDeskEsc(x.subject||'Help Desk')+'</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+helpDeskEsc(x.message)+'</div><small style="display:block;text-align:right;color:#55715b;margin-top:5px">'+helpDeskEsc(x.$createdAt?new Date(x.$createdAt).toLocaleString('en-IN'):'')+'</small></div>'+(x.admin_reply?'<div style="align-self:flex-start;max-width:85%;background:#fff;color:#263238;padding:9px 12px;border-radius:12px 12px 12px 2px;box-shadow:0 1px 1px #0002"><div style="font-size:11px;font-weight:700;color:#075e54;margin-bottom:4px">ONE SERVICES Support</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+helpDeskEsc(x.admin_reply)+'</div><small style="display:block;text-align:right;color:#718096;margin-top:5px">'+helpDeskEsc(x.replied_at?new Date(x.replied_at).toLocaleString('en-IN'):'')+'</small></div>':'<small style="align-self:flex-end;color:#64748b">Waiting for support reply</small>')+'</div>').join(''):'<div style="margin:auto;text-align:center;color:#64748b;background:#ffffffd9;padding:12px 16px;border-radius:12px">👋 Hello! Welcome to ONE SERVICES Support.<br>Send us a message to start chatting.</div>';if(nearBottom)h.scrollTop=h.scrollHeight;}catch(e){h.textContent=e.message||'Could not load Help Desk messages.';}}
+const HELP_DESK_API_URL='https://starter-function-4h5f.fra.appwrite.run';async function callCustomerHelpDesk(p){const jwt=await account.createJWT();const r=await fetch(HELP_DESK_API_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Appwrite-User-JWT':jwt.jwt},body:JSON.stringify({...p,user_jwt:jwt.jwt})});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok===false)throw new Error(d.message||'Help Desk request failed.');return d;}function helpDeskEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}async function loadCustomerHelpDesk(){const h=document.getElementById('customerHelpDeskMessages');if(!h||!currentUser)return;const active=document.activeElement;if(active&&h.closest('#customerHelpDesk')?.contains(active)&&/^(INPUT|TEXTAREA)$/.test(active.tagName))return;const nearBottom=h.scrollHeight-h.scrollTop-h.clientHeight<70;try{const d=await callCustomerHelpDesk({action:'customer_list_helpdesk'}),rows=Array.isArray(d.rows)?d.rows:[];h.innerHTML=rows.length?rows.map(x=>'<div style="display:flex;flex-direction:column;gap:7px"><div style="align-self:flex-end;max-width:85%;background:#d9fdd3;color:#173b22;padding:9px 12px;border-radius:12px 12px 2px 12px;box-shadow:0 1px 1px #0002"><div style="font-size:11px;font-weight:700;margin-bottom:4px">You · '+helpDeskEsc(x.subject||'Help Desk')+'</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+helpDeskEsc(x.message)+'</div><small style="display:block;text-align:right;color:#55715b;margin-top:5px">'+helpDeskEsc(x.$createdAt?new Date(x.$createdAt).toLocaleString('en-IN'):'')+'</small></div>'+(x.admin_reply?'<div style="align-self:flex-start;max-width:85%;background:#fff;color:#263238;padding:9px 12px;border-radius:12px 12px 12px 2px;box-shadow:0 1px 1px #0002"><div style="font-size:11px;font-weight:700;color:#075e54;margin-bottom:4px">ONE SERVICES Support</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+helpDeskEsc(x.admin_reply)+'</div><small style="display:block;text-align:right;color:#718096;margin-top:5px">'+helpDeskEsc(x.replied_at?new Date(x.replied_at).toLocaleString('en-IN'):'')+'</small></div>':'<small style="align-self:flex-end;color:#64748b">Waiting for support reply</small>')+'</div>').join(''):'<div style="margin:auto;text-align:center;color:#64748b;background:#ffffffd9;padding:12px 16px;border-radius:12px">👋 Hello! Welcome to ONE SERVICES Support.<br>Send us a message to start chatting.</div>';if(nearBottom)h.scrollTop=h.scrollHeight;}catch(e){h.textContent=e.message||'Could not load Help Desk messages.';}}
 function updateDashboard(){
 
 if(!currentUser)return;
@@ -1543,6 +1789,22 @@ if(window.oneServicesCustomerStatusPoll)clearInterval(window.oneServicesCustomer
 
 }
 
+// CUSTOMER ACCOUNT DELETION
+async function deleteMyAccount(){
+  if(!confirm("Delete your ONE SERVICES account? Login access will be disabled. Your application history, work progress and payment records will remain available to the administrator. Your uploaded source documents will be permanently deleted."))return;
+  if(!confirm("This action cannot be undone by you. Continue?"))return;
+  try{
+    const jwtResult=await account.createJWT();
+    const response=await fetch("https://starter-function-4h5f.fra.appwrite.run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"customer_delete_account",userJwt:jwtResult.jwt})});
+    let data={};try{data=await response.json();}catch{}
+    if(!response.ok||data.ok===false)throw new Error(data.message||"Account deletion failed.");
+    clearCustomerSessionMarker();try{await account.deleteSession({sessionId:"current"});}catch(_){}
+    currentUser=null;if(window.oneServicesCustomerStatusPoll){clearInterval(window.oneServicesCustomerStatusPoll);window.oneServicesCustomerStatusPoll=null;}
+    document.getElementById("loginNav").classList.remove("hidden");document.getElementById("dashboardNav").classList.add("hidden");
+    toast("Account permanently deleted");showPage("home");
+  }catch(err){console.error("Account deletion error:",err);toast(err.message||"Could not delete account. Contact support.");}
+}
+
 // LOGOUT
 async function logout(){
   clearCustomerSessionMarker();
@@ -1551,7 +1813,7 @@ async function logout(){
   if(window.oneServicesCustomerStatusPoll){clearInterval(window.oneServicesCustomerStatusPoll);window.oneServicesCustomerStatusPoll=null;}
   document.getElementById("loginNav").classList.remove("hidden");
   document.getElementById("dashboardNav").classList.add("hidden");
-  toast("Logged out successfully.");
+  toast("Account logged out");
   showPage("home");
 }
 
@@ -1559,7 +1821,10 @@ async function logout(){
 async function sendRecoveryOtp(){
   const email=document.getElementById("recoveryEmail").value.trim().toLowerCase();
   if(!email){toast("Enter your registered email address.");return;}
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){toast("This email is not verified.");return;}
   try{
+    // Confirm the email belongs to an active registered customer before Appwrite sends a reset OTP.
+    if(!await checkDeletedCustomerEmail(email)){toast("This account was permanently deleted. Please contact ONE SERVICES Admin.");return;}
     const token=await account.createRecoveryOTP({email});
     recoveryUserId=token.userId;
     document.getElementById("recoveryOtpSection").classList.remove("hidden");
@@ -1611,6 +1876,8 @@ return;
 selectedService=SERVICES.find(s=>s.name===name);
 
 if(!selectedService)return;
+["sharedApplicantName","sharedApplicantDob","sharedApplicantGender","sharedApplicantFather","sharedApplicantMother","sharedApplicantMobile","sharedApplicantEmail","sharedApplicantAadhaar","sharedApplicantAadhaarFile","serviceAddressState","serviceAddressDistrict","serviceAddressTaluk","serviceAddressType","serviceAddressVillage","serviceAddressCity","serviceAddressWard","serviceAddressLocality","serviceAddressPincode"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+setupServiceAddressDropdowns();
 
 document.getElementById("requestHeading").textContent=
 selectedService.name;
@@ -1634,19 +1901,26 @@ select.appendChild(item);
 });
 
 document.getElementById("serviceDetails").value="";
-updateDocumentHelp();
+document.getElementById("officialFormFieldsSection")?.classList.add("hidden");
+document.getElementById("serviceAddressSection")?.classList.add("hidden");
+document.getElementById("documentUploadSection")?.classList.add("hidden");
+document.getElementById("officialFormFieldsSection")?.classList.add("hidden");
+document.getElementById("additionalDetailsLabel")?.classList.add("hidden");
+document.getElementById("serviceDetails")?.classList.add("hidden");
+document.getElementById("logoOrderFields")?.classList.add("hidden");
+document.getElementById("applicationPreviewPanel")?.classList.add("hidden");
 renderDocumentUploadInputs();
 
 const isLogoOrder = selectedService.name === "Order Premium Logo";
-document.getElementById("logoOrderFields").classList.toggle("hidden", !isLogoOrder);
+document.getElementById("logoOrderFields").classList.add("hidden");
 document.getElementById("requiredServiceField").classList.toggle("hidden", isLogoOrder);
 document.getElementById("serviceOption").required = !isLogoOrder;
 document.getElementById("logoServiceType").value = "";
 document.getElementById("logoPriceDetails").classList.add("hidden");
 document.getElementById("logoPriceDetails").textContent = "";
-document.getElementById("additionalDetailsLabel").classList.toggle("hidden", isLogoOrder);
-document.getElementById("serviceDetails").classList.toggle("hidden", isLogoOrder);
-["logoServiceType","logoCategory","companyName","logoDescription","logoAddress","logoMobile1","logoEmail"].forEach(id => {
+document.getElementById("additionalDetailsLabel").classList.add("hidden");
+document.getElementById("serviceDetails").classList.add("hidden");
+["logoServiceType","logoCategory","companyName","logoDescription","logoMobile1","logoEmail"].forEach(id => {
   document.getElementById(id).required = isLogoOrder;
 });
 
@@ -1661,15 +1935,13 @@ showPage("request");
 // DOCUMENT UPLOAD FIELDS: one clearly named file input per document
 const DOCUMENT_FIELDS = {
   "PAN Card Services": {
-    "New PAN Application":["Aadhaar Card (if using e-KYC)","Date of Birth Proof","Recent Photograph","Signature (if requested)"],
-    "PAN Correction":["Existing PAN Card / e-PAN","Proof for Name / DOB / Address Correction"],
+    "New PAN Application":["Applicant Aadhaar Card (only if using e-KYC)","Father/Mother Aadhaar Card","Date of Birth Proof","Recent Photograph","Signature (if requested)"],
+    "PAN Correction":["Existing PAN Card / e-PAN","Father/Mother Aadhaar Card","Proof for Name / DOB / Address Correction"],
     "PAN Reprint":["Existing PAN Card / e-PAN (if available)"]
   },
   "Voter ID Services": {
-    "New Voter Registration":["Recent Passport-size Photograph","Age Proof","Current Address Proof"],
-    "Voter ID Correction":["Existing Voter ID / EPIC","Proof Supporting the Correction"],
-    "Address Change":["Existing Voter ID / EPIC","New Address Proof"],
-    "Voter Status Assistance":["Voter ID / EPIC or Application Reference (optional)"]
+    "New Voter Registration":["Applicant Photograph","Applicant Age Proof","Father / Mother Voter ID (EPIC) Card"],
+    "Voter ID Correction":["Applicant Existing Voter ID (EPIC) Card"]
   },
   "Caste & Income Certificates": {
     "Caste Certificate":["Aadhaar Card","Residence Proof","School / Study Record","Family Caste Proof (if available)","Family Tree / Self-declaration (if portal asks)"],
@@ -1687,6 +1959,379 @@ const DOCUMENT_FIELDS = {
   "Other Application Services":["Application / Scheme Notice","Student ID (if applicable)","Study / Marks Certificate (if applicable)","Aadhaar / Income / Caste Certificate (only if required)"],
   "Order Premium Logo":[]
 };
+// Service-specific information fields for PAN and Voter ID assistance.
+const OFFICIAL_FORM_FIELDS={
+ "PAN Card Services":{
+  "New PAN Application":[
+   ["full_name","Applicant Full Name","text",true],
+   ["father_name","Father's Full Name","text",true],
+   ["mother_name","Mother's Full Name (optional)","text",false],
+   ["date_of_birth","Date of Birth","date",true],
+   ["gender","Gender","select",true,["Male","Female","Transgender"]],
+   ["mobile_number","Mobile Number","tel",true],
+   ["email_id","Email ID","email",false],
+  ],
+  "PAN Correction":[
+   ["pan_number","Existing PAN Number","text",true],
+   ["full_name","Applicant Full Name","text",true],
+   ["father_name","Father's Full Name (if applicable)","text",false],
+   ["mother_name","Mother's Full Name (if applicable)","text",false],
+   ["date_of_birth","Date of Birth (if correction required)","date",false],
+   ["mobile_number","Mobile Number","tel",true],
+   ["email_id","Email ID","email",false],
+   ["correction_details","What details need correction?","textarea",true]
+  ],
+  "PAN Reprint":[
+   ["pan_number","Existing PAN Number","text",true],
+   ["full_name","Applicant Full Name as per PAN","text",true],
+   ["date_of_birth","Date of Birth","date",true],
+   ["mobile_number","Mobile Number","tel",true],
+   ["email_id","Email ID","email",false]
+  ]
+ },
+ "Voter ID Services":{
+  "New Voter Registration":[],
+  "Voter ID Correction":[]
+ },
+ "Caste & Income Certificates":{
+  "Caste Certificate":[
+   ["applicant_name","Applicant Full Name","text",true],["father_or_guardian","Father / Guardian Name","text",true],["mother_name","Mother Name","text",false],
+   ["date_of_birth","Date of Birth","date",true],["gender","Gender","select",true,["Male","Female","Other"]],   ["category_caste","Caste / Community","text",true],["sub_caste","Sub-caste (if applicable)","text",false],["religion","Religion","text",false],
+   ["aadhaar_number","Aadhaar Number","text",false],["ration_card_number","Ration Card Number (if available)","text",false],
+   ["address","Full Residential Address","textarea",true],["district","District","text",true],["taluk","Taluk","text",true],["village_ward","Village / Ward","text",true],["pincode","PIN Code","text",true],
+   ["purpose","Purpose for Certificate","text",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Income Certificate":[
+   ["applicant_name","Applicant Full Name","text",true],["father_or_guardian","Father / Guardian Name","text",true],["date_of_birth","Date of Birth","date",false],
+   ["aadhaar_number","Aadhaar Number","text",false],["ration_card_number","Ration Card Number (if available)","text",false],
+   ["address","Full Residential Address","textarea",true],["district","District","text",true],["taluk","Taluk","text",true],["village_ward","Village / Ward","text",true],["pincode","PIN Code","text",true],
+   ["family_members","Number of Family Members","number",true],["occupation","Applicant / Family Occupation","text",true],["annual_income","Total Annual Family Income (₹)","number",true],
+   ["income_sources","Sources of Income","textarea",true],["purpose","Purpose for Certificate","text",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Caste and Income Certificate":[
+   ["applicant_name","Applicant Full Name","text",true],["father_or_guardian","Father / Guardian Name","text",true],["mother_name","Mother Name","text",false],
+   ["date_of_birth","Date of Birth","date",true],["gender","Gender","select",true,["Male","Female","Other"]],
+   ["category_caste","Caste / Community","text",true],["sub_caste","Sub-caste (if applicable)","text",false],["religion","Religion","text",false],
+   ["aadhaar_number","Aadhaar Number","text",false],["ration_card_number","Ration Card Number","text",false],
+   ["address","Full Residential Address","textarea",true],["district","District","text",true],["taluk","Taluk","text",true],["village_ward","Village / Ward","text",true],["pincode","PIN Code","text",true],
+   ["family_members","Number of Family Members","number",true],["occupation","Family Occupation","text",true],["annual_income","Total Annual Family Income (₹)","number",true],["income_sources","Sources of Income","textarea",true],
+   ["purpose","Purpose for Certificate","text",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Certificate Renewal":[
+   ["applicant_name","Applicant Full Name","text",true],["certificate_type","Existing Certificate Type","text",true],["certificate_number","Existing Certificate Number","text",true],
+   ["issue_date","Date of Issue","date",false],["expiry_date","Expiry Date (if any)","date",false],["reason_renewal","Reason for Renewal","textarea",true],
+   ["aadhaar_number","Aadhaar Number","text",false],["address","Current Residential Address","textarea",true],["district","District","text",true],["taluk","Taluk","text",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ]
+ },
+ "Government Applications":{
+  "Government Job Application":[
+   ["applicant_name","Full Name as per certificates","text",true],["date_of_birth","Date of Birth","date",true],["gender","Gender","select",true,["Male","Female","Other"]],
+   ["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",true],["address","Full Address","textarea",true],
+   ["post_name","Post / Job Title","text",true],["department","Recruiting Department / Organisation","text",true],["notification_number","Notification Number / Year","text",false],
+   ["qualification","Highest Educational Qualification","text",true],["category","Category / Reservation (if applicable)","text",false],["registration_number","Employment / Candidate Registration Number (if any)","text",false],
+   ["language","Preferred Exam / Communication Language (if asked)","text",false],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Police Recruitment Application":[
+   ["applicant_name","Full Name as per certificates","text",true],["date_of_birth","Date of Birth","date",true],["gender","Gender","select",true,["Male","Female","Other"]],
+   ["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",true],["address","Full Address","textarea",true],
+   ["post_name","Recruitment Post (Constable / SI / Other)","text",true],["notification_number","Notification Number / Year","text",true],["qualification","Educational Qualification","text",true],
+   ["category","Category / Reservation (if applicable)","text",false],["height_cm","Height in cm (if notification asks)","number",false],["chest_cm","Chest measurement in cm (if notification asks)","number",false],
+   [" ಕನ್ನಡ","Kannada Language / Study Eligibility details (if applicable)","textarea",false],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Competitive Exam Application":[
+   ["applicant_name","Full Name as per certificates","text",true],["date_of_birth","Date of Birth","date",true],["gender","Gender","select",true,["Male","Female","Other"]],
+   ["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",true],["address","Full Address","textarea",true],
+   ["exam_name","Name of Competitive Examination","text",true],["exam_year","Exam Year / Session","text",true],["notification_number","Notification / Advertisement Number","text",false],
+   ["qualification","Educational Qualification","text",true],["category","Category / Reservation (if applicable)","text",false],["exam_centre","Preferred Exam Centre (if allowed)","text",false],
+   ["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Other Government Application":[
+   ["applicant_name","Applicant Full Name","text",true],["date_of_birth","Date of Birth (if required)","date",false],["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",false],
+   ["address","Full Address","textarea",true],["scheme_name","Scheme / Application Name","text",true],["department","Department / Portal","text",true],["notification_number","Notification / Reference Number (if any)","text",false],
+   ["eligibility_details","Eligibility Details / Relevant Information","textarea",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ]
+ },
+ "Ration Card Services":{
+  "New Ration Card Assistance":[
+   ["head_name","Head of Family Full Name","text",true],["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",false],
+   ["address","Full Residential Address","textarea",true],["district","District","text",true],["taluk","Taluk","text",true],["village_ward","Village / Ward","text",true],["pincode","PIN Code","text",true],
+   ["family_count","Total Number of Family Members","number",true],["family_details","Each family member: name, relationship, date of birth, gender","textarea",true],
+   ["existing_card","Do you already have a ration card?","select",true,["No","Yes — details below"]],["existing_card_number","Existing Ration Card Number (if yes)","text",false],
+   ["card_category","Requested Card Category (if known)","text",false],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Add Family Member":[
+   ["ration_card_number","Existing Ration Card Number","text",true],["head_name","Head of Family Name","text",true],["mobile_number","Registered Mobile Number","tel",true],
+   ["new_member_name","New Member Full Name","text",true],["relationship","Relationship to Head of Family","text",true],["date_of_birth","New Member Date of Birth","date",true],
+   ["gender","Gender","select",true,["Male","Female","Other"]],["aadhaar_number","New Member Aadhaar Number (if applicable)","text",false],
+   ["reason_addition","Reason for Adding Member","textarea",true],["address","Current Family Address","textarea",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Ration Card Correction":[
+   ["ration_card_number","Ration Card Number","text",true],["head_name","Head of Family Name","text",true],["mobile_number","Registered Mobile Number","tel",true],
+   ["correction_type","What needs correction?","select",true,["Name","Date of Birth","Address","Relationship","Member Details","Other"]],
+   ["existing_details","Existing Incorrect Details","textarea",true],["correct_details","Correct Details to be Updated","textarea",true],
+   ["address","Current Address (if address correction)","textarea",false],["reason","Reason / Supporting Explanation","textarea",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Ration Card Status":[
+   ["ration_card_number","Ration Card Number / Application Reference","text",true],["applicant_name","Applicant / Head of Family Name","text",true],
+   ["registered_mobile","Registered Mobile Number","tel",true],["district","District","text",true],["application_date","Approximate Application Date (if known)","date",false],
+   ["status_query","What status information is required?","textarea",true]
+  ]
+ },
+ "Other Application Services":{
+  "Scholarship Application":[
+   ["student_name","Student Full Name","text",true],["date_of_birth","Date of Birth","date",true],["mobile_number","Student / Parent Mobile Number","tel",true],["email_id","Email ID","email",false],
+   ["institution","School / College Name","text",true],["course","Course / Class / Year","text",true],["admission_number","Admission / Student ID","text",false],["academic_year","Academic Year","text",true],
+   ["scholarship_name","Scholarship / Scheme Name","text",true],["category","Category (only if scheme asks)","text",false],["annual_income","Family Annual Income (₹, if scheme asks)","number",false],
+   ["bank_account_holder","Bank Account Holder Name (only if scheme asks)","text",false],["bank_name","Bank Name (only if scheme asks)","text",false],["ifsc","IFSC (only if scheme asks)","text",false],
+   ["address","Student Residential Address","textarea",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Student Bus Pass":[
+   ["student_name","Student Full Name","text",true],["date_of_birth","Date of Birth","date",true],["mobile_number","Mobile Number","tel",true],
+   ["institution","School / College Name","text",true],["course","Course / Class / Year","text",true],["admission_number","Admission / Student ID","text",true],
+   ["from_location","Travel From (Stop / Village)","text",true],["to_location","Travel To (School / College)","text",true],["route_details","Route / Bus Details (if known)","text",false],
+   ["address","Residential Address","textarea",true],["academic_year","Academic Year","text",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "College Application":[
+   ["student_name","Student Full Name","text",true],["date_of_birth","Date of Birth","date",true],["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",true],
+   ["college_name","College Name","text",true],["course","Course / Programme Applied For","text",true],["academic_year","Admission Academic Year","text",true],
+   ["previous_qualification","Previous Qualification","text",true],["marks","Marks / Percentage / CGPA","text",false],["category","Category (if applicable)","text",false],
+   ["address","Residential Address","textarea",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "University Application":[
+   ["student_name","Student Full Name","text",true],["date_of_birth","Date of Birth","date",true],["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",true],
+   ["university_name","University Name","text",true],["course","Course / Programme / Purpose","text",true],["application_type","Application Type (Admission / Exam / Certificate / Other)","text",true],
+   ["registration_number","University Registration Number (if any)","text",false],["academic_year","Academic Year","text",false],["previous_qualification","Previous Qualification / Details","textarea",false],
+   ["address","Residential Address","textarea",true],["place","Place","text",true],["declaration_date","Date","date",true]
+  ],
+  "Other Online Application":[
+   ["applicant_name","Applicant Full Name","text",true],["mobile_number","Mobile Number","tel",true],["email_id","Email ID","email",false],
+   ["application_name","Application / Service Name","text",true],["department_portal","Department / Website / Portal","text",true],["application_reference","Existing Application / Reference Number (if any)","text",false],
+   ["details","Information required for this application","textarea",true],["address","Address (if required)","textarea",false],["place","Place","text",true],["declaration_date","Date","date",true]
+  ]
+ }
+};
+const PAN_LOCATION_API="https://api.dharun.dev/v1/lgd";
+async function loadPanLocationOptions(url,select,placeholder){
+ select.innerHTML="";select.add(new Option(placeholder,""));select.disabled=true;
+ try{
+  const response=await fetch(url,{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Location list unavailable");
+  const body=await response.json();const rows=Array.isArray(body.data)?body.data:[];
+  rows.forEach(item=>select.add(new Option(item.name||item.village_name||item.district_name||item.subdistrict_name||"Unknown",String(item.lgd_code||item.code||item.id||""))));
+  select.disabled=false;
+ }catch(error){
+  select.disabled=false;
+  select.add(new Option("Could not load list — refresh and try again",""));
+  console.warn("PAN location lookup failed:",error);
+ }
+}
+async function setupPanLocationDropdowns(){
+ const state=document.getElementById("official_address_state");
+ const district=document.getElementById("official_address_district");
+ const taluk=document.getElementById("official_address_taluk");
+ const hobli=document.getElementById("official_address_hobli");
+ const village=document.getElementById("official_address_village");
+ const pin=document.getElementById("official_address_pincode");
+ if(!state||!district||!taluk||!village)return;
+ const findOption=(select,names)=>{
+  const wanted=names.map(v=>String(v||"").trim().toLowerCase()).filter(Boolean);
+  return [...select.options].find(o=>wanted.includes(o.text.trim().toLowerCase()));
+ };
+ const setMatchingOption=(select,names)=>{
+  const match=findOption(select,names);if(!match)return false;
+  select.value=match.value;select.dispatchEvent(new Event("change"));return true;
+ };
+ await loadPanLocationOptions(PAN_LOCATION_API+"/states",state,"Select State / UT");
+ state.addEventListener("change",async()=>{
+  district.innerHTML='<option value="">Select District</option>';taluk.innerHTML='<option value="">Select Taluk / Sub-District</option>';village.innerHTML='<option value="">Select Village / Town</option>';
+  if(hobli)hobli.innerHTML='<option value="">Not applicable / Select if available</option>';
+  if(state.value)await loadPanLocationOptions(PAN_LOCATION_API+"/districts?state="+encodeURIComponent(state.value),district,"Select District");
+ });
+ district.addEventListener("change",async()=>{
+  taluk.innerHTML='<option value="">Select Taluk / Sub-District</option>';village.innerHTML='<option value="">Select Village / Town</option>';
+  if(district.value)await loadPanLocationOptions(PAN_LOCATION_API+"/subdistricts?district="+encodeURIComponent(district.value),taluk,"Select Taluk / Sub-District");
+ });
+ taluk.addEventListener("change",async()=>{
+  village.innerHTML='<option value="">Select Village / Town</option>';
+  if(taluk.value)await loadPanLocationOptions(PAN_LOCATION_API+"/villages?subdistrict="+encodeURIComponent(taluk.value),village,"Select Village / Town");
+ });
+ if(pin){
+  pin.inputMode="numeric";pin.pattern="[0-9]{6}";pin.placeholder="Enter 6-digit PIN Code";
+  let pinLookupTimer;
+  pin.addEventListener("input",()=>{
+   clearTimeout(pinLookupTimer);
+   const code=pin.value.replace(/\\D/g,"").slice(0,6);if(pin.value!==code)pin.value=code;
+   if(code.length!==6)return;
+   pinLookupTimer=setTimeout(async()=>{
+    try{
+     pin.setCustomValidity("");
+     const response=await fetch("https://api.postalpincode.in/pincode/"+encodeURIComponent(code),{headers:{Accept:"application/json"}});
+     if(!response.ok)throw new Error("PIN lookup unavailable");
+     const payload=await response.json();
+     const offices=Array.isArray(payload)&&payload[0]?.Status==="Success"&&Array.isArray(payload[0].PostOffice)?payload[0].PostOffice:[];
+     if(!offices.length){pin.setCustomValidity("Invalid PIN Code or location not found.");pin.reportValidity();return;}
+     const office=offices[0];
+     const stateNames=[office.State],districtNames=[office.District];
+     if(!setMatchingOption(state,stateNames))return;
+     await new Promise(resolve=>setTimeout(resolve,250));
+     if(!setMatchingOption(district,districtNames))return;
+     await new Promise(resolve=>setTimeout(resolve,250));
+     if(office.Block)setMatchingOption(taluk,[office.Block]);
+     await new Promise(resolve=>setTimeout(resolve,250));
+     if(office.Name)setMatchingOption(village,[office.Name]);
+     if(document.getElementById("official_res_post_office")&&!document.getElementById("official_res_post_office").value)document.getElementById("official_res_post_office").value=office.Name||"";
+     pin.setCustomValidity("");
+    }catch(error){console.warn("PIN code lookup failed:",error);}
+   },350);
+  });
+ }
+ if(hobli){
+  hobli.disabled=true;
+  hobli.title="Hobli is not a separate nationwide LGD level; use where a local official list is available.";
+ }
+}
+
+function getSharedApplicantData(){
+ const value=id=>String(document.getElementById(id)?.value||"").trim();
+ const aadhaar=value("sharedApplicantAadhaar").replace(/\\D/g,"");
+ return {full_name:value("sharedApplicantName"),date_of_birth:value("sharedApplicantDob"),gender:value("sharedApplicantGender"),father_name:value("sharedApplicantFather"),mother_name:value("sharedApplicantMother"),mobile_number:value("sharedApplicantMobile"),email_id:value("sharedApplicantEmail"),aadhaar_last4:aadhaar.length===12?aadhaar.slice(-4):""};
+}
+function serviceNeedsApplicantAadhaar(){
+ const service=selectedService?.name||"";
+ const option=document.getElementById("serviceOption")?.value||"";
+ return (service==="PAN Card Services"&&option==="New PAN Application")||
+   (service==="Caste & Income Certificates"&&["Caste Certificate","Income Certificate","Caste and Income Certificate"].includes(option));
+}
+function updateApplicantAadhaarFields(){
+ const wrap=document.getElementById("applicantAadhaarFields");
+ const number=document.getElementById("sharedApplicantAadhaar");
+ const file=document.getElementById("sharedApplicantAadhaarFile");
+ const required=serviceNeedsApplicantAadhaar();
+ if(wrap)wrap.classList.toggle("hidden",!required);
+ if(number)number.required=required;
+ if(file)file.required=required;
+ if(!required){if(number)number.value="";if(file)file.value="";}
+}
+function validateApplicantAadhaar(){
+ if(!serviceNeedsApplicantAadhaar())return true;
+ const number=String(document.getElementById("sharedApplicantAadhaar")?.value||"").replace(/\\s+/g,"");
+ const file=document.getElementById("sharedApplicantAadhaarFile")?.files?.[0];
+ if(!/^[0-9]{12}$/.test(number)){toast("Enter a valid 12-digit Aadhaar Number.");document.getElementById("sharedApplicantAadhaar")?.focus();return false;}
+ if(!file){toast("Upload the applicant's Masked Aadhaar Card.");return false;}
+ if(!["application/pdf","image/jpeg","image/png"].includes(file.type)||file.size>10*1024*1024){toast("Masked Aadhaar Card must be PDF, JPG or PNG and up to 10 MB.");return false;}
+ return true;
+}
+function getServiceAddressData(){
+ const value=id=>String(document.getElementById(id)?.value||"").trim();
+ const type=value("serviceAddressType");
+ return {
+  state:value("serviceAddressState"),district:value("serviceAddressDistrict"),taluk:value("serviceAddressTaluk"),
+  address_type:type,village:type==="Rural"?value("serviceAddressVillage"):"",
+  city:type==="Urban"?value("serviceAddressCity"):"",
+  ward_number:type==="Urban"?value("serviceAddressWard"):"",
+  locality:value("serviceAddressLocality"),pincode:value("serviceAddressPincode")
+ };
+}
+function formatServiceAddress(data=getServiceAddressData()){
+ const place=data.address_type==="Urban"?[data.city,"Ward "+data.ward_number].filter(Boolean).join(", "):data.village;
+ return [data.locality,place,data.taluk,data.district,data.state,data.pincode].filter(Boolean).join(", ");
+}
+async function setupServiceAddressDropdowns(){
+ const state=document.getElementById("serviceAddressState"),district=document.getElementById("serviceAddressDistrict"),taluk=document.getElementById("serviceAddressTaluk"),village=document.getElementById("serviceAddressVillage"),type=document.getElementById("serviceAddressType");
+ if(!state||state.dataset.initialized==="true")return;
+ state.dataset.initialized="true";
+ const reset=(el,label)=>{el.innerHTML="";el.add(new Option(label,""));el.disabled=true;};
+ reset(district,"Select State first");reset(taluk,"Select District first");reset(village,"Select Taluk first");
+ state.addEventListener("change",async()=>{
+  reset(district,"Loading Districts…");reset(taluk,"Select District first");reset(village,"Select Taluk first");
+  if(state.value)await loadPanLocationOptions(PAN_LOCATION_API+"/districts?state="+encodeURIComponent(state.value),district,"Select District");
+ });
+ district.addEventListener("change",async()=>{
+  reset(taluk,"Loading Sub-Districts…");reset(village,"Select Taluk first");
+  if(district.value)await loadPanLocationOptions(PAN_LOCATION_API+"/subdistricts?district="+encodeURIComponent(district.value),taluk,"Select Sub-District / Taluk");
+ });
+ taluk.addEventListener("change",async()=>{
+  reset(village,"Loading Villages…");
+  if(taluk.value)await loadPanLocationOptions(PAN_LOCATION_API+"/villages?subdistrict="+encodeURIComponent(taluk.value),village,"Select Village");
+ });
+ type.addEventListener("change",()=>{
+  const rural=type.value==="Rural",urban=type.value==="Urban";
+  document.getElementById("serviceAddressVillageWrap").hidden=!rural;
+  document.getElementById("serviceAddressCityWrap").hidden=!urban;
+  document.getElementById("serviceAddressWardWrap").hidden=!urban;
+  village.required=rural;
+  document.getElementById("serviceAddressCity").required=urban;
+  document.getElementById("serviceAddressWard").required=urban;
+  if(!rural)village.value="";
+  if(!urban){document.getElementById("serviceAddressCity").value="";document.getElementById("serviceAddressWard").value="";}
+ });
+ loadPanLocationOptions(PAN_LOCATION_API+"/states",state,"Select State / UT");
+}
+
+function renderOfficialFormFields(){
+ setupServiceAddressDropdowns();
+ const section=document.getElementById("officialFormFieldsSection"),host=document.getElementById("officialFormFields");
+ if(!section||!host)return;
+ host.replaceChildren();
+ const service=selectedService?.name;
+ const option=document.getElementById("serviceOption")?.value;
+ const allFields=OFFICIAL_FORM_FIELDS[service]?.[option]||[];
+ const sharedApplicantKeys=new Set(["full_name","applicant_name","student_name","head_name","applicant_name","father_name","father_or_guardian","mother_name","date_of_birth","gender","mobile_number","email_id"]);
+ const sharedAddressKeys=new Set(["address_type","address_line","address_village_town","address_district","address_state","address_pincode","house_number","street","town_village","post_office","pincode","taluk","district","state","address","village_ward","full_address","new_house_number","new_street","new_town_village","new_post_office","new_pincode","new_taluka","new_district","new_state"]);
+ const fields=allFields.filter(([key])=>!sharedAddressKeys.has(key)&&!sharedApplicantKeys.has(key));
+ if(!fields.length){section.classList.add("hidden");return;}
+ const title=document.getElementById("officialFormFieldsTitle");
+ title.textContent=getOfficialFormMapping()+" — Applicant details";
+ fields.forEach(([key,label,type,required,options])=>{
+  const wrap=document.createElement("div");wrap.style.cssText="min-width:0";
+  if(key.startsWith("office_")){wrap.dataset.officeFields="true";wrap.hidden=true;}
+  const lab=document.createElement("label");lab.textContent=label+(required?" *":"");lab.style.cssText="display:block;font-weight:600;margin-bottom:5px";
+  let input;
+  if(type.startsWith("location-")){
+   input=document.createElement("select");input.add(new Option("Loading…",""));input.disabled=true;
+  }else if(type==="file"){
+   input=document.createElement("input");input.type="file";input.accept="image/jpeg,image/png";input.className="official-upload-input";input.dataset.documentLabel=label;input.style.width="100%";
+  }else if(type==="select"||type==="multiselect"){
+   input=document.createElement("select");if(type==="multiselect"){input.multiple=true;input.size=Math.min(5,options.length);}else input.add(new Option("Select "+label,""));options.forEach(v=>input.add(new Option(v,v)));
+  }else if(type==="textarea"){
+   input=document.createElement("textarea");input.rows=3;input.placeholder=label;
+  }else{
+   input=document.createElement("input");input.type=type;input.placeholder=label;
+   if(key==="address_hobli")input.placeholder="Enter Hobli if applicable; otherwise leave blank";
+   if(key==="aadhaar_number")input.maxLength=12;
+   if(key.includes("pincode"))input.maxLength=6;
+  }
+  input.id="official_"+key;input.dataset.officialKey=key;
+  if(required&&type!=="file")input.required=true;
+  input.style.cssText+=(input.style.cssText?";":"")+"width:100%;max-width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box";
+  wrap.append(lab,input);host.append(wrap);
+ });
+ section.classList.remove("hidden");
+ const communication=document.getElementById("official_communication_address");
+ if(communication){
+  const toggleOfficeFields=()=>{
+   const show=communication.value==="Office Address";
+   host.querySelectorAll("[data-office-fields]").forEach(wrap=>{
+    wrap.hidden=!show;
+    const field=wrap.querySelector("[data-official-key]");
+    if(field)field.required=false;
+   });
+  };
+  communication.addEventListener("change",toggleOfficeFields);
+  toggleOfficeFields();
+ }
+ 
+}
+function collectOfficialFormData(){
+ const out={};
+ document.querySelectorAll("#officialFormFields [data-official-key]").forEach(el=>{
+  if(el.type==="file"||el.closest("[data-office-fields]")?.hidden)return;
+  if(el.multiple){const values=[...el.selectedOptions].map(o=>o.value);if(values.length)out[el.dataset.officialKey]=values.join(", ");}
+  else if(String(el.value||"").trim())out[el.dataset.officialKey]=String(el.value).trim();
+ });
+ return out;
+}
+
 function getDocumentFieldNames(){
   const service=selectedService?.name||"";
   const option=document.getElementById("serviceOption")?.value||"";
@@ -1724,7 +2369,7 @@ function renderDocumentUploadInputs(){
   updateDocumentUploadStatus();
 }
 function getSelectedDocuments(){
-  return [...document.querySelectorAll(".document-upload-input")]
+  return [...document.querySelectorAll(".document-upload-input, .official-upload-input")]
     .filter(input=>input.files&&input.files[0])
     .map(input=>({file:input.files[0],label:input.dataset.documentLabel||"Supporting Document"}));
 }
@@ -1773,15 +2418,13 @@ function updateDocumentHelp(){
   if(service==="Order Premium Logo") return;
   const guidance={
     "PAN Card Services":{
-      "New PAN Application":"Aadhaar (if using Aadhaar e-KYC), date-of-birth proof, and a recent photograph/signature if the selected PAN process asks for them.",
-      "PAN Correction":"Existing PAN/e-PAN and proof supporting each requested correction (name, date of birth or address).",
+      "New PAN Application":"Applicant Aadhaar if using e-KYC, date-of-birth proof and photo/signature if requested. Parent Aadhaar copies are optional and should be uploaded only if specifically requested and with the parent’s consent.",
+      "PAN Correction":"Existing PAN/e-PAN and proof supporting each requested correction. Parent Aadhaar copies are optional; upload only if specifically requested and with the parent’s consent.",
       "PAN Reprint":"Existing PAN number or e-PAN details. Additional identity verification may be requested by the official portal."
     },
     "Voter ID Services":{
-      "New Voter Registration":"Recent passport-style photograph, age proof and current ordinary-residence/address proof.",
-      "Voter ID Correction":"Existing EPIC/Voter ID and proof supporting the specific correction.",
-      "Address Change":"Existing EPIC/Voter ID and proof of the new ordinary residence.",
-      "Voter Status Assistance":"EPIC number or application reference; upload supporting proof only if requested."
+      "New Voter Registration":"Upload applicant photograph and age proof, plus the father or mother Voter ID (EPIC) document.",
+      "Voter ID Correction":"Upload only the applicant's existing Voter ID (EPIC) card."
     },
     "Caste & Income Certificates":{
       "Caste Certificate":"Aadhaar, residence/family details, school or study records, parents'/family caste proof if available, and any self-declaration or family-tree proof requested by the Karnataka portal.",
@@ -1804,11 +2447,39 @@ function updateDocumentHelp(){
   help.textContent=text+" Requirements can vary by application and official portal. Upload only what is necessary.";
   renderDocumentUploadInputs();
 }
-document.getElementById("serviceOption").addEventListener("change",updateDocumentHelp);
+function showSelectedServiceFields(){
+ const isLogo=selectedService?.name==="Order Premium Logo";
+ const hasChoice=isLogo?!!document.getElementById("logoServiceType")?.value:!!document.getElementById("serviceOption")?.value;
+ const address=document.getElementById("serviceAddressSection");
+ const docs=document.getElementById("documentUploadSection");
+ const detailsLabel=document.getElementById("additionalDetailsLabel");
+ const details=document.getElementById("serviceDetails");
+ if(address)address.classList.toggle("hidden",!hasChoice);
+ const applicant=document.getElementById("sharedApplicantSection");
+ if(applicant)applicant.classList.toggle("hidden",!hasChoice);
+ const parentSection=document.getElementById("serviceParentsSection");
+ const needsParents=hasChoice&&(
+   selectedService?.name==="Voter ID Services"||
+   (selectedService?.name==="PAN Card Services"&&["New PAN Application","PAN Correction"].includes(document.getElementById("serviceOption")?.value))
+ );
+ if(parentSection)parentSection.classList.toggle("hidden",!needsParents);
+ ["sharedApplicantName","sharedApplicantMobile"].forEach(id=>{const el=document.getElementById(id);if(el)el.required=hasChoice;});
+ ["serviceAddressState","serviceAddressDistrict","serviceAddressTaluk","serviceAddressType","serviceAddressLocality","serviceAddressPincode"].forEach(id=>{const el=document.getElementById(id);if(el)el.required=hasChoice;});
+ updateApplicantAadhaarFields();
+ if(docs)docs.classList.toggle("hidden",!hasChoice||isLogo);
+ if(detailsLabel)detailsLabel.classList.toggle("hidden",!hasChoice||isLogo);
+ if(details)details.classList.toggle("hidden",!hasChoice||isLogo);
+ if(isLogo)document.getElementById("logoOrderFields")?.classList.toggle("hidden",!hasChoice);
+ if(!hasChoice){document.getElementById("officialFormFieldsSection")?.classList.add("hidden");return;}
+ if(!isLogo){updateDocumentHelp();renderOfficialFormFields();}
+ else {document.getElementById("logoOrderFields")?.classList.remove("hidden");}
+}
+document.getElementById("serviceOption").addEventListener("change",showSelectedServiceFields);
 
 // SHOW THE SELECTED LOGO PACKAGE PRICE AND CUSTOMER CHARGES
 
 document.getElementById("logoServiceType").addEventListener("change", function(){
+showSelectedServiceFields();
 const prices = {
   "Logo": { package: "₹899", customer: "₹1,000–₹1,600" },
   "Logo With Letter Pad": { package: "₹999", customer: "₹1,050–₹1,700" },
@@ -1830,11 +2501,117 @@ priceBox.innerHTML =
 priceBox.classList.remove("hidden");
 });
 
+// CUSTOMER APPLICATION PREVIEW — first submit opens preview; only explicit confirmation saves the request.
+window.oneServicesConfirmSubmit=false;
+function escapeApplicationPreview(value){
+  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function getOfficialFormMapping(){
+  const service=String(selectedService?.name||"");
+  const option=String(document.getElementById("serviceOption")?.value||"");
+  const map={
+    "PAN Card Services":{
+      "New PAN Application":"Form 93 — New PAN application (Indian individual)",
+      "PAN Correction":"PAN CR-01 — PAN correction (individual)",
+      "PAN Reprint":"Existing PAN reprint / reissue process"
+    },
+    "Voter ID Services":{
+      "New Voter Registration":"New Voter ID Application — Applicant, Parents and Address Details",
+      "Voter ID Correction":"Voter ID Correction — Applicant and Address Details"
+    }
+  };
+  return map[service]?.[option] || "ONE SERVICES service application — official portal / department form depends on the selected service";
+}
+function validateParentAadhaarChoice(){
+  const service=selectedService?.name||"";
+  const option=document.getElementById("serviceOption")?.value||"";
+  const applies=service==="PAN Card Services"&&(option==="New PAN Application"||option==="PAN Correction");
+  if(!applies)return true;
+  const hasParentAadhaar=[...document.querySelectorAll(".document-upload-input")].some(input=>{
+    const label=String(input.dataset.documentLabel||"").toLowerCase();
+    return label.includes("father/mother aadhaar")&&input.files&&input.files.length>0;
+  });
+  if(!hasParentAadhaar){
+    toast("Upload either Father Aadhaar Card or Mother Aadhaar Card. At least one is required; both are not necessary. Please upload with the document holder's consent.");
+    return false;
+  }
+  return true;
+}
+
+function validateParentVoterIdUpload(){
+  const service=selectedService?.name||"";
+  const option=document.getElementById("serviceOption")?.value||"";
+  if(service!=="Voter ID Services")return true;
+  const hasRequired=[...document.querySelectorAll(".document-upload-input")].some(input=>{
+    const label=String(input.dataset.documentLabel||"").toLowerCase();
+    if(option==="New Voter Registration")return label.includes("father / mother voter id");
+    if(option==="Voter ID Correction")return label.includes("applicant existing voter id");
+    return true;
+  });
+  if(!hasRequired){
+    toast(option==="New Voter Registration"
+      ?"Upload Father / Mother Voter ID (EPIC) Card. This document is compulsory."
+      :"Upload the applicant's Existing Voter ID (EPIC) Card.");
+    return false;
+  }
+  return true;
+}
+
+function showCustomerApplicationPreview(){
+  if(!validateApplicantAadhaar()||!validateParentAadhaarChoice()||!validateParentVoterIdUpload())return;
+  const isLogo=selectedService?.name==="Order Premium Logo";
+  const type=isLogo?document.getElementById("logoServiceType").value:document.getElementById("serviceOption").value;
+  if(!selectedService||!type){toast(isLogo?"Select which type of logo you need.":"Select your required service.");return;}
+  const fields=[["Customer Name",currentUser?.name||""],["Registered Email",currentUser?.email||""],["Registered Mobile",currentUser?.mobile||""]];
+  if(isLogo){
+    [["Logo Type","logoServiceType"],["Category","logoCategory"],["Company Name","companyName"],["Company Tagline","companyTagline"],["Description","logoDescription"],["Preferred Color","preferredColor"],["Mobile 1","logoMobile1"],["Mobile 2","logoMobile2"],["Email","logoEmail"],["Alternative Email","logoAltEmail"]].forEach(([label,id])=>fields.push([label,document.getElementById(id)?.value||""]));
+  }else{
+    fields.push(["Additional Details",document.getElementById("serviceDetails")?.value||""]);
+  }
+  const addressData=getServiceAddressData();
+  if(applicantData.aadhaar_last4)fields.push(["Aadhaar Number","XXXX-XXXX-"+applicantData.aadhaar_last4]);
+  fields.push(["Applicant Address",formatServiceAddress(addressData)]);
+  const docs=getSelectedDocuments();
+  const officialData=collectOfficialFormData();
+  Object.entries(officialData).forEach(([key,value])=>fields.push([key.replace(/_/g," ").replace(/\b\w/g,m=>m.toUpperCase()),value]));
+  const mapping=getOfficialFormMapping();
+  const host=document.getElementById("applicationPreviewContent");
+  const safe=escapeApplicationPreview;
+  host.innerHTML='<div style="padding:12px;background:#f3f8fd;border-radius:9px;margin-bottom:12px"><strong>Service:</strong> '+safe(selectedService.name)+'<br><strong>Selected option:</strong> '+safe(type)+'<br><strong>Mapped form:</strong> '+safe(mapping)+'</div>'+
+    '<h4 style="margin:12px 0 6px">Entered information</h4>'+
+    (fields.some(x=>String(x[1]).trim())?fields.filter(x=>String(x[1]).trim()).map(([label,value])=>'<div style="padding:7px 0;border-bottom:1px solid #e6edf3"><small style="color:#68798a">'+safe(label)+'</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+safe(value)+'</div></div>').join(""):'<p class="muted">No additional details entered.</p>')+
+    '<h4 style="margin:14px 0 6px">Uploaded documents</h4>'+
+    (docs.length?'<ul>'+docs.map(x=>'<li>'+safe(x.label)+' — '+safe(x.file.name)+'</li>').join("")+'</ul>':'<p class="muted">No documents uploaded.</p>')+
+    '<p class="notice" style="margin-top:12px">Check all details carefully. You can go back and edit before final submission. Government application approval and official portal submission are separate from this ONE SERVICES request.</p>';
+  document.getElementById("serviceForm").classList.add("hidden");
+  document.getElementById("applicationPreviewPanel").classList.remove("hidden");
+  document.getElementById("applicationPreviewPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("editApplicationBtn")?.addEventListener("click",()=>{
+  document.getElementById("applicationPreviewPanel").classList.add("hidden");
+  document.getElementById("serviceForm").classList.remove("hidden");
+  document.getElementById("serviceForm").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("confirmApplicationBtn")?.addEventListener("click",()=>{
+  window.oneServicesConfirmSubmit=true;
+  document.getElementById("applicationPreviewPanel").classList.add("hidden");
+  document.getElementById("serviceForm").classList.remove("hidden");
+  document.getElementById("serviceForm").requestSubmit();
+});
+
 // SUBMIT REQUEST
 
 document.getElementById("serviceForm").addEventListener("submit",async function(e){
 
 e.preventDefault();
+
+if(!window.oneServicesConfirmSubmit){
+  showCustomerApplicationPreview();
+  return;
+}
+window.oneServicesConfirmSubmit=false;
+
+if(!validateApplicantAadhaar())return;
 
 if(!currentUser){
 toast("Please login again.");
@@ -1847,7 +2624,28 @@ const type = isLogoOrder
   ? document.getElementById("logoServiceType").value
   : document.getElementById("serviceOption").value;
 
+const addressData=getServiceAddressData();
+const addressText=formatServiceAddress(addressData);
+if(!addressData.state||!addressData.district||!addressData.taluk||!addressData.address_type||!addressData.locality||!addressData.pincode||
+   (addressData.address_type==="Rural"&&!addressData.village)||(addressData.address_type==="Urban"&&(!addressData.city||!addressData.ward_number))){
+ toast("Please complete the Applicant Address fields.");
+ return;
+}
+const applicantData=getSharedApplicantData();
+if(!applicantData.full_name||!/^\\d{10}$/.test(applicantData.mobile_number)){
+ toast("Please enter Applicant Full Name and valid 10-digit Mobile Number.");
+ return;
+}
+if(selectedService?.name==="PAN Card Services"&&document.getElementById("serviceOption")?.value==="New PAN Application"&&!applicantData.father_name){
+ toast("Please enter Father's / Guardian's Name for a new PAN application.");
+ return;
+}
 let details=document.getElementById("serviceDetails").value.trim();
+details+=(details?"\\n\\n":"")+"Applicant Information:\\n"+Object.entries(applicantData).filter(([,v])=>v).map(([k,v])=>k+": "+v).join("\\n");
+if(applicantData.aadhaar_last4)details+=(details?"\\n":"")+"Aadhaar Number: XXXX-XXXX-"+applicantData.aadhaar_last4;
+details+=(details?"\\n\\n":"")+"Applicant Address:\\n"+addressText;
+const officialFormData=collectOfficialFormData();
+if(Object.keys(officialFormData).length) details+=(details?"\n\n":"")+"Official Form Data:\n"+Object.entries(officialFormData).map(([k,v])=>k+": "+v).join("\n");
 
 if(!selectedService || !type){
 toast(isLogoOrder ? "Select which type of logo you need." : "Select your required service.");
@@ -1860,7 +2658,7 @@ if(selectedService.name === "Order Premium Logo"){
   const mobile1 = val("logoMobile1");
   const mobile2 = val("logoMobile2");
   if(!val("logoServiceType") || !val("logoCategory") || !val("companyName") ||
-     !val("logoDescription") || !val("logoAddress") || !mobile1 || !val("logoEmail")){
+     !val("logoDescription") || !addressText || !mobile1 || !val("logoEmail")){
     toast("Please complete all required logo order fields.");
     return;
   }
@@ -1872,7 +2670,7 @@ if(selectedService.name === "Order Premium Logo"){
     serviceType:val("logoServiceType"), category:val("logoCategory"),
     companyName:val("companyName"), tagline:val("companyTagline"),
     description:val("logoDescription"), preferredColor:val("preferredColor"),
-    address:val("logoAddress"), mobile1, mobile2,
+    address:addressText, mobile1, mobile2,
     email:val("logoEmail"), altEmail:val("logoAltEmail"),
     uploadedFileName:upload ? upload.name : "Not uploaded"
   };
@@ -2000,38 +2798,6 @@ function openPaymentAcknowledgement(request){
     @media(max-width:600px){body{padding:10px}.top,main,footer{padding:22px}.grid{grid-template-columns:1fr}}
     @media print{body{padding:0;background:#fff}.sheet{box-shadow:none;border:0;border-radius:0}.actions{display:none}@page{size:A4;margin:14mm}}
   
-/* FINAL OVERRIDE: customer request root and compact cards */
-#myServiceRequestsPanel #requestHistory{
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:1360px!important;
-  margin:0 auto!important;
-  padding:8px 8px!important;
-}
-#myServiceRequestsPanel #requestHistory .request-item{
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:1360px!important;
-  margin:0 auto 6px!important;
-  padding:8px!important;
-}
-#myServiceRequestsPanel #requestHistory .request-head{padding-bottom:5px!important;gap:5px!important}
-#myServiceRequestsPanel #requestHistory .request-section{margin-top:4px!important;padding:5px!important}
-#myServiceRequestsPanel #requestHistory .request-section-heading{margin:0 0 3px!important}
-#myServiceRequestsPanel #requestHistory .request-progress{gap:3px!important}
-#myServiceRequestsPanel #requestHistory .request-step{padding:3px 1px!important}
-#myServiceRequestsPanel #requestHistory .request-step .dot{width:17px!important;height:17px!important;margin-bottom:2px!important}
-#myServiceRequestsPanel #requestHistory .request-meta{gap:4px!important;margin:4px 0!important}
-#myServiceRequestsPanel #requestHistory .request-field{padding:4px 6px!important}
-#myServiceRequestsPanel #requestHistory .request-date{margin-top:4px!important;padding-top:4px!important}
-#myServiceRequestsPanel #requestHistory .payment-box{margin-top:4px!important;padding:6px!important}
-#myServiceRequestsPanel #requestHistory .request-section p{margin:2px 0!important;line-height:1.25!important}
-#myServiceRequestsPanel #requestHistory .final-application-download{margin-top:4px!important;padding:6px 9px!important;min-height:30px!important}
-@media(max-width:600px){
- #myServiceRequestsPanel #requestHistory{padding:8px 4px!important}
- #myServiceRequestsPanel #requestHistory .request-item{padding:6px!important}
- #myServiceRequestsPanel #requestHistory .request-section{padding:4px!important}
-}
 </style>
 
 
@@ -2044,122 +2810,52 @@ function openPaymentAcknowledgement(request){
     
   </section><div class="notice"><strong>Verification:</strong> Payment status is marked as verified in the ONE SERVICES system.<br>ONE SERVICES is an independent digital service centre. This is a service-centre payment receipt, not a government receipt or a GST tax invoice.</div></main><footer>ONE SERVICES · SLN Madhu H R Digital Assistant Partner<br>Thank you for choosing ONE SERVICES. Please retain this receipt for your records.</footer></article><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script>
 
-<style id="one-services-application-list-official-design">
-/* Application List only — clean, accessible, official service-portal presentation */
-#dashboardPage #myServiceRequestsPanel #requestHistory{
-  display:grid!important;
-  grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  align-items:stretch!important;
-  gap:14px!important;
-  width:100%!important;
-  max-width:none!important;
-  margin-top:14px!important;
-  box-sizing:border-box!important;
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory[hidden]{display:none!important}
-#dashboardPage #myServiceRequestsPanel #requestHistory > .request-item{
-  display:flex!important;
-  flex-direction:column!important;
-  width:100%!important;
-  max-width:none!important;
-  min-width:0!important;
-  margin:0!important;
-  padding:15px!important;
-  box-sizing:border-box!important;
-  background:#fff!important;
-  border:1px solid #d7e0e8!important;
-  border-radius:9px!important;
-  box-shadow:0 1px 3px rgba(25,45,65,.045)!important;
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-head{
-  align-items:flex-start!important;
-  gap:9px!important;
-  padding:0 0 11px!important;
-  border-bottom:1px solid #e6ebf0!important;
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading{flex:1 1 150px!important;min-width:0!important}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading strong{
-  color:#1d354b!important;font-size:15px!important;font-weight:700!important;line-height:1.4!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading p{
-  margin:4px 0 0!important;color:#647588!important;font-size:12px!important;line-height:1.4!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-status{
-  flex:0 1 auto!important;max-width:100%!important;padding:5px 8px!important;
-  border:1px solid #d8e4ef!important;border-radius:5px!important;
-  background:#f2f6fa!important;color:#294d6c!important;
-  font-size:11px!important;font-weight:700!important;line-height:1.35!important;
-  white-space:normal!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-section{
-  margin:11px 0 0!important;padding:0 0 10px!important;
-  border:0!important;border-bottom:1px solid #edf0f3!important;
-  border-radius:0!important;background:transparent!important;box-shadow:none!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-section-heading{
-  margin:0 0 7px!important;color:#52677b!important;
-  font-size:10px!important;font-weight:800!important;letter-spacing:.45px!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-progress{
-  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-step,
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.done,
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.current{
-  min-width:0!important;padding:5px 1px!important;border:0!important;
-  border-radius:4px!important;background:#f5f7f9!important;
-  color:#657588!important;outline:0!important;box-shadow:none!important;
-  font-size:10px!important;line-height:1.25!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.done{background:#eef6f0!important;color:#315e43!important}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.current{background:#edf3f9!important;color:#254e72!important}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-step .dot{
-  width:19px!important;height:19px!important;margin:0 auto 4px!important;font-size:10px!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-meta{
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:8px 0 0!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-field{
-  min-width:0!important;padding:7px 8px!important;border:1px solid #e7ebef!important;
-  border-radius:5px!important;background:#fafbfd!important;box-shadow:none!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-field small{
-  margin:0 0 3px!important;color:#718092!important;font-size:9px!important;font-weight:700!important;letter-spacing:.2px!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-field strong{
-  color:#253d53!important;font-size:12px!important;font-weight:700!important;line-height:1.4!important;overflow-wrap:anywhere!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status{
-  display:block!important;margin:0!important;padding:8px 9px!important;
-  border:1px solid #dce8df!important;border-radius:5px!important;
-  background:#f3f8f4!important;color:#315e43!important;font-size:12px!important;line-height:1.4!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status.pending{
-  border-color:#eadfbd!important;background:#fbf7ec!important;color:#765a20!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status.submitted{
-  border-color:#d7e3ef!important;background:#f1f6fb!important;color:#315779!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .payment-box{
-  padding:10px!important;border:1px solid #dce4ec!important;border-radius:6px!important;background:#f8fafc!important
-}
-#dashboardPage #myServiceRequestsPanel #requestHistory .request-date{
-  margin-top:auto!important;padding-top:10px!important;border:0!important;color:#788797!important;font-size:11px!important
-}
-@media(max-width:950px){
-  #dashboardPage #myServiceRequestsPanel #requestHistory{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-}
-@media(max-width:620px){
-  #dashboardPage #myServiceRequestsPanel #requestHistory{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
-  #dashboardPage #myServiceRequestsPanel #requestHistory > .request-item{padding:13px!important}
-}
-</style>
 
-
-
-
-
-
+<script id="one-services-dashboard-requested-adjustments">
+(function(){
+  function applyCustomerDashboardAdjustments(){
+    const stats=document.getElementById("customerApplicationStats");
+    const panel=document.getElementById("myServiceRequestsPanel");
+    if(stats&&panel&&stats.parentElement!==panel.parentElement) panel.insertAdjacentElement("afterend",stats);
+    const refresh=document.getElementById("customerDashboardRefreshBtn");
+    if(refresh&&!refresh.dataset.applicationRefreshBound){
+      refresh.dataset.applicationRefreshBound="1";
+      refresh.textContent="↻ Refresh Applications";
+      refresh.removeAttribute("onclick");
+      refresh.addEventListener("click",async()=>{
+        if(refresh.disabled)return;
+        refresh.disabled=true;refresh.textContent="Refreshing…";
+        try{await loadRequests();toast("Applications refreshed.");}
+        catch(e){toast("Could not refresh applications.");}
+        finally{refresh.disabled=false;refresh.textContent="↻ Refresh Applications";}
+      });
+    }
+    const newButton=document.getElementById("customerNewApplicationsBtn");
+    if(newButton&&!newButton.dataset.toggleBound){
+      newButton.dataset.toggleBound="1";
+      newButton.addEventListener("click",()=>{
+        const section=document.getElementById("dashboardServicesSection");
+        const services=document.getElementById("dashboardServices");
+        const show=!!section&&section.classList.contains("hidden");
+        section?.classList.toggle("hidden",!show);
+        services?.classList.toggle("hidden",!show);
+        if(show)section?.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+    }
+    const form=document.getElementById("serviceForm");
+    if(form&&!form.dataset.hideServicesBound){
+      form.dataset.hideServicesBound="1";
+      form.addEventListener("submit",()=>{
+        document.getElementById("dashboardServicesSection")?.classList.add("hidden");
+        document.getElementById("dashboardServices")?.classList.add("hidden");
+      },true);
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",applyCustomerDashboardAdjustments);
+  else applyCustomerDashboardAdjustments();
+  setTimeout(applyCustomerDashboardAdjustments,700);
+})();
+<\/script>
 
 </body></html>`);
   printWindow.document.close();
@@ -2197,12 +2893,12 @@ function syncCustomerNotifications(requests){
   if(!currentUser)return;
   const data=readCustomerUpdateData(),snapshot={...(data.snapshot||{})},items=Array.isArray(data.items)?data.items:[];
   requests.forEach(request=>{
-    const id=String(request.rowId||request.id),next={status:String(request.status||"pending").toLowerCase(),payment:String(request.paymentStatus||"not_set").toLowerCase()};
+    const id=String(request.rowId||request.id),next={status:String(request.status||"pending").toLowerCase(),payment:String(request.paymentStatus||"not_set").toLowerCase(),rejectionReason:String(request.adminNote||"")};
     const previous=snapshot[id];
     if(previous){
       if(previous.status!==next.status){
         const names={pending:"Pending",accepted:"Accepted",processing:"Processing",completed:"Completed",rejected:"Rejected"};
-        items.unshift({title:"Application status updated",message:(request.service||"Your application")+" is now "+(names[next.status]||next.status)+".",date:new Date().toISOString(),read:false});
+        items.unshift({title:"Application status updated",message:(request.service||"Your application")+" is now "+(names[next.status]||next.status)+"."+(next.status==="rejected"&&next.rejectionReason?" Reason: "+next.rejectionReason:""),date:new Date().toISOString(),read:false});
       }
       if(previous.payment!==next.payment){
         const names={not_set:"Not assigned",pending:"Awaiting payment",submitted:"UTR submitted for verification",verified:"Payment verified"};
@@ -2248,9 +2944,26 @@ async function renderCustomerDocuments(){
         count++;const row=document.createElement("div");row.className="customer-document-item";
         const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
         name.textContent=file.label+" · "+file.name;meta.textContent=(request.service||"Service request")+" · Customer uploaded";
-        info.append(name,meta);const button=document.createElement("button");button.type="button";button.textContent="Download";
-        button.addEventListener("click",async()=>{button.disabled=true;try{const url=storage.getFileDownload({bucketId:DOCUMENTS_BUCKET_ID,fileId:file.fileId});window.open(String(url)," _blank".trim(),"noopener");}catch(e){toast("Could not download this document. Please contact Help Desk.");}finally{button.disabled=false;}});
-        row.append(info,button);host.appendChild(row);
+        info.append(name,meta);const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+        const button=document.createElement("button");button.type="button";button.textContent="Download";
+        button.addEventListener("click",async()=>{button.disabled=true;try{const url=storage.getFileDownload({bucketId:DOCUMENTS_BUCKET_ID,fileId:file.fileId});window.open(String(url),"_blank","noopener");}catch(e){toast("Could not download this document. Please contact Help Desk.");}finally{button.disabled=false;}});
+        actions.appendChild(button);
+        if(["completed","rejected"].includes(String(request.status||"").toLowerCase())){
+          const remove=document.createElement("button");remove.type="button";remove.textContent="Delete permanently";remove.className="danger";
+          remove.addEventListener("click",async()=>{
+            if(!confirm("Permanently delete this uploaded document? Admin will no longer be able to view it. Your account, application history, work progress and payment records will remain."))return;
+            remove.disabled=true;button.disabled=true;
+            try{
+              await customerPaymentApi("customer_delete_uploaded_document",request,{fileId:file.fileId});
+              toast("Uploaded document permanently deleted.");
+              await renderCustomerDocuments();await loadRequests({silent:true});
+            }catch(e){toast(e.message||"Could not delete this document.");remove.disabled=false;button.disabled=false;}
+          });
+          actions.appendChild(remove);
+        }else{
+          meta.textContent+=" · Deletion locked after Admin review/work starts";
+        }
+        row.append(info,actions);host.appendChild(row);
       });
       if(request.pdfUrl&&String(request.paymentStatus).toLowerCase()==="verified"){
         count++;const row=document.createElement("div");row.className="customer-document-item";
@@ -2281,10 +2994,8 @@ function saveHiddenCompletedRequestIds(ids){
 }
 
 async function loadRequests(options={}){
-  if(!currentUser)return;
-  const refreshButton=document.getElementById("customerRequestRefreshBtn");
-  if(refreshButton&&!refreshButton.dataset.bound){refreshButton.dataset.bound="1";refreshButton.addEventListener("click",async()=>{if(refreshButton.disabled)return;const old=refreshButton.textContent;refreshButton.disabled=true;refreshButton.textContent="Refreshing…";try{await loadRequests();toast("Applications refreshed.");}catch(e){toast("Could not refresh applications.");}finally{refreshButton.disabled=false;refreshButton.textContent=old;}});}
-  const box=document.getElementById("requestHistory");
+  bindCustomerApplicationActions();
+  if(!currentUser)return;  const box=document.getElementById("requestHistory");
   const focused=box.contains(document.activeElement);
   // Keep payment inputs intact while a customer is entering a UTR.
   if(options.silent&&focused)return;
@@ -2298,13 +3009,25 @@ async function loadRequests(options={}){
   const sectionKey=request=>{
     const status=String(request.status||"pending").toLowerCase();
     const payment=String(request.paymentStatus||"not_set").toLowerCase();
-    if(status==="pending")return "submitted";
-    if(status==="accepted")return "payment";
-    if(status==="rejected"||status==="processing")return "processing";
+    if(status==="pending")return "pending";
+    if(status==="accepted"&&payment==="submitted")return "verification";
+    if(status==="accepted")return "approved";
+    if(status==="processing")return "processing";
     if(status==="completed")return "completed";
-    return "submitted";
+    if(status==="rejected")return "rejected";
+    return "pending";
   };
-  const sectionDefs=[["submitted","Submitted"],["payment","Payment Verify"],["processing","Processing"],["completed","Completed"]];
+  const sectionDefs=[["pending","Submitted"],["verification","Verification"],["approved","Approved"],["processing","Processing"],["completed","Completed"],["rejected","Rejected"]];
+  const countByKey=key=>requests.filter(item=>sectionKey(item)===key).length;
+  const setStat=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=String(value);};
+  setStat("customerStatTotal",requests.length);
+  setStat("customerStatPending",countByKey("pending"));
+  setStat("customerStatProcessing",countByKey("processing"));
+  setStat("customerStatCompleted",countByKey("completed"));
+  setStat("customerStatRejected",countByKey("rejected"));
+  const sectionTitle=document.getElementById("customerRequestSectionTitle");
+  const sectionNames={pending:"Submitted",verification:"Payment Verification",approved:"Approved",processing:"Processing",completed:"Completed",rejected:"Rejected"};
+  if(sectionTitle)sectionTitle.textContent=(sectionNames[window.oneServicesCustomerRequestSection||"pending"]||"Submitted")+" Applications";
   sectionBar.hidden=false;
   sectionDefs.forEach(([key])=>{
     const count=sectionBar.querySelector('[data-section-count="'+key+'"]');
@@ -2317,18 +3040,21 @@ async function loadRequests(options={}){
       button.dataset.bound="1";
       button.addEventListener("click",()=>{
         window.oneServicesCustomerRequestSection=button.dataset.requestSection;
+        const title=document.getElementById("customerRequestSectionTitle");
+        if(title)title.textContent=({pending:"Submitted",verification:"Payment Verification",approved:"Approved",processing:"Processing",completed:"Completed",rejected:"Rejected"}[button.dataset.requestSection]||"Pending")+" Applications";
         loadRequests();
       });
     }
   });
   box.innerHTML="";
-  if(!requests.length){box.textContent="No applications yet. Your submitted applications will appear here.";return;}
-  if(!window.oneServicesCustomerRequestSection)window.oneServicesCustomerRequestSection="submitted";
+  ;
+  if(!requests.length){if(sectionTitle)sectionTitle.hidden=true;return;}
+  if(!window.oneServicesCustomerRequestSection)window.oneServicesCustomerRequestSection="pending";
   const selectedSection=window.oneServicesCustomerRequestSection;
   box.hidden=false;
-
   const visibleRequests=requests.filter(request=>sectionKey(request)===selectedSection);
-  if(!visibleRequests.length){box.textContent="No applications in this section yet.";return;}
+  if(!visibleRequests.length){if(sectionTitle)sectionTitle.hidden=true;return;}
+  if(sectionTitle)sectionTitle.hidden=false;
   visibleRequests.forEach(request=>{
     const item=document.createElement("article");item.className="request-item container";
     const raw=String(request.status||"pending").toLowerCase();
@@ -2348,7 +3074,7 @@ async function loadRequests(options={}){
     const progressTitle=document.createElement("h4");progressTitle.className="request-section-heading";progressTitle.textContent="① APPLICATION PROGRESS";
     const progress=document.createElement("div");progress.className="request-progress";
     const stages=["Submitted","Payment Verify","Processing","Completed"];const stageIndex=({pending:0,accepted:1,processing:2,completed:3})[raw];
-    if(raw==="rejected"){const msg=document.createElement("p");msg.textContent="Application rejected. Please contact ONE SERVICES for assistance.";msg.style.color="#a52d2d";progressSection.append(progressTitle,msg);}
+    if(raw==="rejected"){const msg=document.createElement("p");msg.textContent="Application rejected.";msg.style.cssText="color:#a52d2d;font-weight:700";const reasonTitle=document.createElement("strong");reasonTitle.textContent="REASON FOR REJECTION";reasonTitle.style.cssText="display:block;color:#7f1d1d;margin-bottom:5px";const reason=document.createElement("p");reason.textContent=String(request.adminNote||"").trim()||"The rejection reason has not been provided. Please contact ONE SERVICES Help Desk.";reason.style.cssText="color:#7f1d1d;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;margin:6px 0 0;white-space:pre-wrap;line-height:1.5";const reasonBox=document.createElement("div");reasonBox.append(reasonTitle,reason);progressSection.append(progressTitle,msg,reasonBox);}
     else{stages.forEach((label,index)=>{const step=document.createElement("div");step.className="request-step";if(stageIndex!==undefined&&(raw==="completed"||index<stageIndex))step.classList.add("done");if(stageIndex===index&&raw!=="completed")step.classList.add("current");const dot=document.createElement("span");dot.className="dot";dot.textContent=stageIndex!==undefined&&(raw==="completed"||index<stageIndex)?"✓":String(index+1);const caption=document.createElement("span");caption.textContent=label;step.append(dot,caption);progress.appendChild(step);});progressSection.append(progressTitle,progress);}
     item.appendChild(progressSection);
     const infoSection=document.createElement("section");infoSection.className="request-section";const infoTitle=document.createElement("h4");infoTitle.className="request-section-heading";infoTitle.textContent="② REQUEST INFORMATION";infoSection.appendChild(infoTitle);
@@ -2497,7 +3223,7 @@ async function restoreLogin(){
       return;
     }
     const authUser=await account.get();
-    currentUser=await ensureProfile(authUser);
+    currentUser=await ensureActiveCustomerProfile(authUser);
     updateDashboard();
     showPage("dashboard");
   }catch(err){
@@ -2559,6 +3285,9 @@ if(customerHelpDeskForm){
     }finally{sendButton.disabled=false;}
   });
 }
+
+// Expose navigation for existing inline onclick handlers.
+window.showPage = showPage;
 
 // INITIALIZE
 renderServices();
@@ -2831,5 +3560,242 @@ showPage("home");
   opacity:.6;cursor:wait;
 }
 </style>
+<style>
+/* FINAL OVERRIDE: customer request root and compact cards */
+#myServiceRequestsPanel #requestHistory{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:1360px!important;
+  margin:0 auto!important;
+  padding:8px 8px!important;
+}
+#myServiceRequestsPanel #requestHistory .request-item{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:1360px!important;
+  margin:0 auto 6px!important;
+  padding:8px!important;
+}
+#myServiceRequestsPanel #requestHistory .request-head{padding-bottom:5px!important;gap:5px!important}
+#myServiceRequestsPanel #requestHistory .request-section{margin-top:4px!important;padding:5px!important}
+#myServiceRequestsPanel #requestHistory .request-section-heading{margin:0 0 3px!important}
+#myServiceRequestsPanel #requestHistory .request-progress{gap:3px!important}
+#myServiceRequestsPanel #requestHistory .request-step{padding:3px 1px!important}
+#myServiceRequestsPanel #requestHistory .request-step .dot{width:17px!important;height:17px!important;margin-bottom:2px!important}
+#myServiceRequestsPanel #requestHistory .request-meta{gap:4px!important;margin:4px 0!important}
+#myServiceRequestsPanel #requestHistory .request-field{padding:4px 6px!important}
+#myServiceRequestsPanel #requestHistory .request-date{margin-top:4px!important;padding-top:4px!important}
+#myServiceRequestsPanel #requestHistory .payment-box{margin-top:4px!important;padding:6px!important}
+#myServiceRequestsPanel #requestHistory .request-section p{margin:2px 0!important;line-height:1.25!important}
+#myServiceRequestsPanel #requestHistory .final-application-download{margin-top:4px!important;padding:6px 9px!important;min-height:30px!important}
+@media(max-width:600px){
+ #myServiceRequestsPanel #requestHistory{padding:8px 4px!important}
+ #myServiceRequestsPanel #requestHistory .request-item{padding:6px!important}
+ #myServiceRequestsPanel #requestHistory .request-section{padding:4px!important}
+}
+</style>
+<style id="one-services-application-list-official-design">
+/* Application List only — clean, accessible, official service-portal presentation */
+#dashboardPage #myServiceRequestsPanel #requestHistory{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:14px!important;
+  width:100%!important;
+  max-width:none!important;
+  margin-top:14px!important;
+  box-sizing:border-box!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory[hidden]{display:none!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory > .request-item{
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:15px!important;
+  box-sizing:border-box!important;
+  background:#fff!important;
+  border:1px solid #d7e0e8!important;
+  border-radius:9px!important;
+  box-shadow:0 1px 3px rgba(25,45,65,.045)!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-head{
+  align-items:flex-start!important;
+  gap:9px!important;
+  padding:0 0 11px!important;
+  border-bottom:1px solid #e6ebf0!important;
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading{flex:1 1 150px!important;min-width:0!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading strong{
+  color:#1d354b!important;font-size:15px!important;font-weight:700!important;line-height:1.4!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-heading p{
+  margin:4px 0 0!important;color:#647588!important;font-size:12px!important;line-height:1.4!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-status{
+  flex:0 1 auto!important;max-width:100%!important;padding:5px 8px!important;
+  border:1px solid #d8e4ef!important;border-radius:5px!important;
+  background:#f2f6fa!important;color:#294d6c!important;
+  font-size:11px!important;font-weight:700!important;line-height:1.35!important;
+  white-space:normal!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-section{
+  margin:11px 0 0!important;padding:0 0 10px!important;
+  border:0!important;border-bottom:1px solid #edf0f3!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-section-heading{
+  margin:0 0 7px!important;color:#52677b!important;
+  font-size:10px!important;font-weight:800!important;letter-spacing:.45px!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-progress{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step,
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.done,
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.current{
+  min-width:0!important;padding:5px 1px!important;border:0!important;
+  border-radius:4px!important;background:#f5f7f9!important;
+  color:#657588!important;outline:0!important;box-shadow:none!important;
+  font-size:10px!important;line-height:1.25!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.done{background:#eef6f0!important;color:#315e43!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step.current{background:#edf3f9!important;color:#254e72!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-step .dot{
+  width:19px!important;height:19px!important;margin:0 auto 4px!important;font-size:10px!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-meta{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:8px 0 0!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-field{
+  min-width:0!important;padding:7px 8px!important;border:1px solid #e7ebef!important;
+  border-radius:5px!important;background:#fafbfd!important;box-shadow:none!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-field small{
+  margin:0 0 3px!important;color:#718092!important;font-size:9px!important;font-weight:700!important;letter-spacing:.2px!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-field strong{
+  color:#253d53!important;font-size:12px!important;font-weight:700!important;line-height:1.4!important;overflow-wrap:anywhere!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status{
+  display:block!important;margin:0!important;padding:8px 9px!important;
+  border:1px solid #dce8df!important;border-radius:5px!important;
+  background:#f3f8f4!important;color:#315e43!important;font-size:12px!important;line-height:1.4!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status.pending{
+  border-color:#eadfbd!important;background:#fbf7ec!important;color:#765a20!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-payment-status.submitted{
+  border-color:#d7e3ef!important;background:#f1f6fb!important;color:#315779!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .payment-box{
+  padding:10px!important;border:1px solid #dce4ec!important;border-radius:6px!important;background:#f8fafc!important
+}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-date{
+  margin-top:auto!important;padding-top:10px!important;border:0!important;color:#788797!important;font-size:11px!important
+}
+@media(max-width:950px){
+  #dashboardPage #myServiceRequestsPanel #requestHistory{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+  #dashboardPage #myServiceRequestsPanel #requestHistory{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  #dashboardPage #myServiceRequestsPanel #requestHistory > .request-item{padding:13px!important}
+}
+</style>
+
+
+
+
+
+
+
+
+<style id="one-services-your-application-reference">
+/* Reference-inspired application status page; scoped only to Your Application */
+#dashboardPage #myServiceRequestsPanel{padding:0!important;overflow:hidden!important;border:1px solid #dce4ec!important;border-radius:13px!important;background:#fff!important;box-shadow:0 4px 16px rgba(24,48,72,.05)!important}
+#dashboardPage #myServiceRequestsPanel .my-application-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dashboardPage #myServiceRequestsPanel .my-application-actions button{margin:0!important;white-space:nowrap}
+#dashboardPage #myServiceRequestsPanel .customer-request-section-title{padding:14px 18px 0;color:#243b53;font-size:17px;font-weight:700}
+@media(max-width:600px){#dashboardPage #myServiceRequestsPanel .my-application-actions{width:100%}#dashboardPage #myServiceRequestsPanel .my-application-actions button{flex:1 1 auto}}
+#dashboardPage #myServiceRequestsPanel .my-applications-heading{padding:18px 22px 12px!important;background:#f4f7fa!important;border-bottom:1px solid #e5ebf0!important}
+#dashboardPage #myServiceRequestsPanel .your-applications-breadcrumb{font-size:13px;color:#77818c;margin-bottom:5px}
+#dashboardPage #myServiceRequestsPanel .your-applications-heading-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#dashboardPage #myServiceRequestsPanel .my-applications-title{font-size:27px!important;letter-spacing:-.45px!important;color:#202b38!important;text-transform:none!important}
+#dashboardPage #myServiceRequestsPanel .my-applications-subtitle{font-size:13px!important;letter-spacing:0!important;color:#707b87!important;font-weight:400!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestRefreshBtn{margin:0!important;white-space:nowrap;border:1px solid #d8e0e8!important;background:#fff!important;color:#273746!important}
+#dashboardPage #myServiceRequestsPanel .your-applications-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 18px;background:#fff;border-bottom:1px solid #e4e9ee}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections{display:flex!important;flex:1 1 auto!important;flex-wrap:nowrap!important;gap:3px!important;padding:0!important;margin:0!important;overflow-x:auto!important;background:#f0f3f6!important;border-radius:10px!important;scrollbar-width:thin}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button{display:inline-flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:45px!important;padding:9px 13px!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;color:#65717d!important;font:600 13px Arial, sans-serif!important;box-shadow:none!important;transform:none!important;white-space:nowrap!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button:before,#dashboardPage #myServiceRequestsPanel #customerRequestSections button:after{display:none!important;content:none!important}
+#dashboardPage #myServiceRequestsPanel #customerRequestSections button.active{background:#fff!important;border-color:#e3e8ed!important;color:#263442!important;box-shadow:0 2px 7px rgba(25,45,65,.08)!important}
+#dashboardPage #myServiceRequestsPanel .application-tab-dot{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#d38a27}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="verification"] .application-tab-dot{background:#1596a8}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="approved"] .application-tab-dot{background:#209b58}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="processing"] .application-tab-dot{background:#e88b27}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="completed"] .application-tab-dot{background:#26945a}
+#dashboardPage #myServiceRequestsPanel button[data-request-section="rejected"] .application-tab-dot{background:#d9363e}
+#dashboardPage #myServiceRequestsPanel .application-tab-count{min-width:19px!important;width:auto!important;height:19px!important;padding:0 5px!important;border:0!important;border-radius:10px!important;background:#e9edf1!important;color:#44515e!important;font-size:11px!important;font-weight:800!important;box-shadow:none!important}
+
+
+
+
+#dashboardPage #myServiceRequestsPanel #requestHistory{margin:0!important;padding:0 18px 16px!important}
+#dashboardPage #myServiceRequestsPanel #requestHistory .request-item{border-radius:8px!important}
+@media(max-width:900px){#dashboardPage #myServiceRequestsPanel .your-applications-toolbar{align-items:stretch;flex-direction:column}}
+@media(max-width:600px){#dashboardPage #myServiceRequestsPanel .my-application-actions{width:100%;display:flex;flex-wrap:wrap}#dashboardPage #myServiceRequestsPanel .my-applications-heading{padding:15px!important}#dashboardPage #myServiceRequestsPanel .my-applications-title{font-size:23px!important}#dashboardPage #myServiceRequestsPanel .your-applications-heading-row{align-items:flex-start}#dashboardPage #myServiceRequestsPanel #requestHistory{padding:0 10px 12px!important}}
+</style>
+
+<style id="one-services-home-service-details-visible">
+/* Detailed service information — home page only */
+#homePage #homeServices .service-card{display:flex;flex-direction:column;align-items:stretch;min-height:100%;padding:24px}
+#homePage #homeServices .service-card p{display:block!important;visibility:visible!important;opacity:1!important;white-space:normal!important;overflow:visible!important;height:auto!important;max-height:none!important;font-size:14px;line-height:1.7;color:#526579;margin:0 0 15px}
+#homePage #homeServices .service-details-heading{display:block!important;margin:0 0 7px;color:#173b5b;font-size:13px;font-weight:800}
+#homePage #homeServices .service-options-list{display:block!important;visibility:visible!important;opacity:1!important;overflow:visible!important;height:auto!important;max-height:none!important;margin:0 0 18px;padding-left:20px;color:#526579;font-size:13px;line-height:1.85}
+#homePage #homeServices .service-options-list li{display:list-item!important;margin:2px 0;white-space:normal}
+#homePage #homeServices .service-card button{margin-top:auto;align-self:flex-start}
+</style>
+<script id="home-services-render-fallback">
+/* Ensure the public Home page always shows its service details. */
+(function(){
+  const target=document.getElementById("homeServices");
+  if(!target || target.children.length) return;
+  const services=[
+    ["🪪","PAN Card Services","New PAN, correction and reprint assistance.",["New PAN Application","PAN Correction","PAN Reprint"]],
+    ["🗳️","Voter ID Services","New voter registration and corrections.",["New Voter Registration","Voter ID Correction","Address Change","Voter Status Assistance"]],
+    ["📜","Caste & Income Certificates","Certificate application assistance.",["Caste Certificate","Income Certificate","Caste and Income Certificate","Certificate Renewal"]],
+    ["🏛️","Government Applications","Government recruitment and exam applications.",["Government Job Application","Police Recruitment Application","Competitive Exam Application","Other Government Application"]],
+    ["🍚","Ration Card Services","Ration card addition and correction.",["New Ration Card Assistance","Add Family Member","Ration Card Correction","Ration Card Status"]],
+    ["🎓","Other Application Services","Scholarship, student bus pass and education applications.",["Scholarship Application","Student Bus Pass","College Application","University Application","Other Online Application"]],
+    ["🎨","Order Premium Logo","Order a custom logo, a logo with a matching letter pad, or a professional letter pad design.",["Logo","Logo With Letter Pad","Only Letter Pad"]]
+  ];
+  services.forEach(([icon,name,description,options])=>{
+    const card=document.createElement("article"); card.className="service-card";
+    const symbol=document.createElement("div"); symbol.className="service-icon"; symbol.textContent=icon;
+    const title=document.createElement("h3"); title.textContent=name;
+    const text=document.createElement("p"); text.textContent=description;
+        card.append(symbol,title,text); target.appendChild(card);
+  });
+})();
+</script>
+
+<script id="one-services-customer-refresh-applications">
+async function refreshCustomerApplications(){
+  const button=document.getElementById("customerDashboardRefreshBtn");
+  if(!currentUser){toast("Please login to refresh applications.");return;}
+  if(button&&button.disabled)return;
+  if(button){button.disabled=true;button.textContent="Refreshing…";}
+  try{
+    await loadRequests();
+    toast("Applications refreshed successfully.");
+  }catch(error){
+    console.error("Application refresh failed:",error);
+    toast("Could not refresh applications. Please try again.");
+  }finally{
+    if(button){button.disabled=false;button.textContent="↻ Refresh Applications";}
+  }
+}
+</script>
 </body>
 </html>
