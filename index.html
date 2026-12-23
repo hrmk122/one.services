@@ -1923,8 +1923,8 @@ showPage("request");
 // DOCUMENT UPLOAD FIELDS: one clearly named file input per document
 const DOCUMENT_FIELDS = {
   "PAN Card Services": {
-    "New PAN Application":["Applicant Aadhaar Card (only if using e-KYC)","Father Aadhaar Card (optional, only if requested and with consent)","Mother Aadhaar Card (optional, only if requested and with consent)","Date of Birth Proof","Recent Photograph","Signature (if requested)"],
-    "PAN Correction":["Existing PAN Card / e-PAN","Father Aadhaar Card (optional, only if requested and with consent)","Mother Aadhaar Card (optional, only if requested and with consent)","Proof for Name / DOB / Address Correction"],
+    "New PAN Application":["Applicant Aadhaar Card (only if using e-KYC)","Father Aadhaar Card (optional — upload either Father or Mother Aadhaar; with consent)","Mother Aadhaar Card (optional — upload either Father or Mother Aadhaar; with consent)","Date of Birth Proof","Recent Photograph","Signature (if requested)"],
+    "PAN Correction":["Existing PAN Card / e-PAN","Father Aadhaar Card (optional — upload either Father or Mother Aadhaar; with consent)","Mother Aadhaar Card (optional — upload either Father or Mother Aadhaar; with consent)","Proof for Name / DOB / Address Correction"],
     "PAN Reprint":["Existing PAN Card / e-PAN (if available)"]
   },
   "Voter ID Services": {
@@ -2526,7 +2526,24 @@ function getOfficialFormMapping(){
   };
   return map[service]?.[option] || "ONE SERVICES service application — official portal / department form depends on the selected service";
 }
+function validateParentAadhaarChoice(){
+  const service=selectedService?.name||"";
+  const option=document.getElementById("serviceOption")?.value||"";
+  const applies=service==="PAN Card Services"&&(option==="New PAN Application"||option==="PAN Correction");
+  if(!applies)return true;
+  const hasParentAadhaar=[...document.querySelectorAll(".document-upload-input")].some(input=>{
+    const label=String(input.dataset.documentLabel||"").toLowerCase();
+    return (label.includes("father aadhaar")||label.includes("mother aadhaar"))&&input.files&&input.files.length>0;
+  });
+  if(!hasParentAadhaar){
+    toast("Upload either Father Aadhaar Card or Mother Aadhaar Card. At least one is required; both are not necessary. Please upload with the document holder's consent.");
+    return false;
+  }
+  return true;
+}
+
 function showCustomerApplicationPreview(){
+  if(!validateParentAadhaarChoice())return;
   const isLogo=selectedService?.name==="Order Premium Logo";
   const type=isLogo?document.getElementById("logoServiceType").value:document.getElementById("serviceOption").value;
   if(!selectedService||!type){toast(isLogo?"Select which type of logo you need.":"Select your required service.");return;}
