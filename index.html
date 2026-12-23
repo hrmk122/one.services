@@ -1814,6 +1814,7 @@ return;
 selectedService=SERVICES.find(s=>s.name===name);
 
 if(!selectedService)return;
+setupServiceAddressDropdowns();
 
 document.getElementById("requestHeading").textContent=
 selectedService.name;
@@ -1850,7 +1851,7 @@ document.getElementById("logoPriceDetails").classList.add("hidden");
 document.getElementById("logoPriceDetails").textContent = "";
 document.getElementById("additionalDetailsLabel").classList.toggle("hidden", isLogoOrder);
 document.getElementById("serviceDetails").classList.toggle("hidden", isLogoOrder);
-["logoServiceType","logoCategory","companyName","logoDescription","logoAddress","logoMobile1","logoEmail"].forEach(id => {
+["logoServiceType","logoCategory","companyName","logoDescription","logoMobile1","logoEmail"].forEach(id => {
   document.getElementById(id).required = isLogoOrder;
 });
 
