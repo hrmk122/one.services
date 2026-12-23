@@ -119,17 +119,22 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
     allRows=rows.slice().sort((a,b)=>{const da=Date.parse(a.$createdAt||a.created_at||a.date||0)||0,db=Date.parse(b.$createdAt||b.created_at||b.date||0)||0;return sortOrder==='oldest'?da-db:db-da;});
     rows=allRows;
     const host=$('requests');
-    const serviceNames=[...new Set(rows.map(r=>String(r.service_name||r.service||r.serviceName||r.application_name||'Other Services').trim()).filter(Boolean))].filter(name=>name!=='All Services');
-    ['Other Application Services','Order Premium Logo'].forEach(name=>{if(!serviceNames.includes(name))serviceNames.push(name);});
-    serviceNames.sort((a,b)=>a.localeCompare(b));
+    const serviceDefinitions=[
+      {name:'Caste & Income Certificates',icon:'📄',match:r=>/caste|income|residence|domicile/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||r.required_service||''))},
+      {name:'Government Applications',icon:'🏛️',match:r=>/government application|govt application/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||''))},
+      {name:'PAN Card Services',icon:'💳',match:r=>/pan/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||r.required_service||''))},
+      {name:'Ration Card Services',icon:'🪪',match:r=>/ration/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||r.required_service||''))},
+      {name:'Voter ID Services',icon:'🗳️',match:r=>/voter|election/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||r.required_service||''))},
+      {name:'Other Application Services',icon:'🎓',description:'Scholarship, student bus pass and education applications.',match:r=>/other application services|scholarship|student bus|education application/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||r.required_service||''))},
+      {name:'Order Premium Logo',icon:'🎨',description:'Order a custom logo, logo with letter pad, or a professional letter pad.',match:r=>/order premium logo|custom logo|letter.?pad/i.test(String(r.service_name||r.service||r.serviceName||r.application_name||r.required_service||''))}
+    ];
     const serviceCards=$('serviceCards');
-    if(serviceCards){serviceCards.innerHTML=serviceNames.map(name=>{
-      const count=rows.filter(r=>String(r.service_name||r.service||r.serviceName||r.application_name||'Other Services').trim()===name).length;
-      const description=name==='Other Application Services'?'Scholarship, student bus pass and education applications.':name==='Order Premium Logo'?'Order a custom logo, logo with letter pad, or a professional letter pad.':'Click to view applications';
-      const icon=name==='Other Application Services'?'🎓':name==='Order Premium Logo'?'🎨':'📁';
-      return '<button type="button" class="service-card '+(activeService===name?'active':'')+'" data-service-card="'+escapeHtml(name)+'"><strong>'+icon+' '+escapeHtml(name)+'</strong><span class="service-count">'+count+'</span><small>'+description+'</small></button>';
+    if(serviceCards){serviceCards.innerHTML=serviceDefinitions.map(def=>{
+      const count=rows.filter(def.match).length;
+      return '<button type="button" class="service-card '+(activeService===def.name?'active':'')+'" data-service-card="'+escapeHtml(def.name)+'"><strong>'+def.icon+' '+escapeHtml(def.name)+'</strong><span class="service-count">'+count+'</span><small>'+(def.description||'Click to view applications')+'</small></button>';
     }).join('');}
-    const serviceRows=rows.filter(r=>activeService==='all'||String(r.service_name||r.service||r.serviceName||r.application_name||'Other Services').trim()===activeService);
+    const selectedDefinition=serviceDefinitions.find(def=>def.name===activeService);
+    const serviceRows=selectedDefinition?rows.filter(selectedDefinition.match):[];
     const statsHost=$('serviceStats');
     const toolbar=$('requestToolbar');
     if(!hasSelectedService){
