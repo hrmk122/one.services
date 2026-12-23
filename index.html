@@ -1923,8 +1923,8 @@ showPage("request");
 // DOCUMENT UPLOAD FIELDS: one clearly named file input per document
 const DOCUMENT_FIELDS = {
   "PAN Card Services": {
-    "New PAN Application":["Applicant Aadhaar Card (only if using e-KYC)","Father Aadhaar Card (optional — upload either Father or Mother Aadhaar; with consent)","Mother Aadhaar Card (optional — upload either Father or Mother Aadhaar; with consent)","Date of Birth Proof","Recent Photograph","Signature (if requested)"],
-    "PAN Correction":["Existing PAN Card / e-PAN","Father Aadhaar Card (optional — upload either Father or Mother Aadhaar; with consent)","Mother Aadhaar Card (optional — upload either Father or Mother Aadhaar; with consent)","Proof for Name / DOB / Address Correction"],
+    "New PAN Application":["Applicant Aadhaar Card (only if using e-KYC)","Father/Mother Aadhaar Card","Date of Birth Proof","Recent Photograph","Signature (if requested)"],
+    "PAN Correction":["Existing PAN Card / e-PAN","Father/Mother Aadhaar Card","Proof for Name / DOB / Address Correction"],
     "PAN Reprint":["Existing PAN Card / e-PAN (if available)"]
   },
   "Voter ID Services": {
@@ -2533,7 +2533,7 @@ function validateParentAadhaarChoice(){
   if(!applies)return true;
   const hasParentAadhaar=[...document.querySelectorAll(".document-upload-input")].some(input=>{
     const label=String(input.dataset.documentLabel||"").toLowerCase();
-    return (label.includes("father aadhaar")||label.includes("mother aadhaar"))&&input.files&&input.files.length>0;
+    return label.includes("father/mother aadhaar")&&input.files&&input.files.length>0;
   });
   if(!hasParentAadhaar){
     toast("Upload either Father Aadhaar Card or Mother Aadhaar Card. At least one is required; both are not necessary. Please upload with the document holder's consent.");
