@@ -1815,7 +1815,6 @@ selectedService=SERVICES.find(s=>s.name===name);
 
 if(!selectedService)return;
 setupServiceAddressDropdowns();
-document.getElementById("serviceAddressSection")?.classList.remove("hidden");
 
 document.getElementById("requestHeading").textContent=
 selectedService.name;
@@ -1840,18 +1839,24 @@ select.appendChild(item);
 
 document.getElementById("serviceDetails").value="";
 document.getElementById("officialFormFieldsSection")?.classList.add("hidden");
-updateDocumentHelp();
+document.getElementById("serviceAddressSection")?.classList.add("hidden");
+document.getElementById("documentUploadSection")?.classList.add("hidden");
+document.getElementById("officialFormFieldsSection")?.classList.add("hidden");
+document.getElementById("additionalDetailsLabel")?.classList.add("hidden");
+document.getElementById("serviceDetails")?.classList.add("hidden");
+document.getElementById("logoOrderFields")?.classList.add("hidden");
+document.getElementById("applicationPreviewPanel")?.classList.add("hidden");
 renderDocumentUploadInputs();
 
 const isLogoOrder = selectedService.name === "Order Premium Logo";
-document.getElementById("logoOrderFields").classList.toggle("hidden", !isLogoOrder);
+document.getElementById("logoOrderFields").classList.add("hidden");
 document.getElementById("requiredServiceField").classList.toggle("hidden", isLogoOrder);
 document.getElementById("serviceOption").required = !isLogoOrder;
 document.getElementById("logoServiceType").value = "";
 document.getElementById("logoPriceDetails").classList.add("hidden");
 document.getElementById("logoPriceDetails").textContent = "";
-document.getElementById("additionalDetailsLabel").classList.toggle("hidden", isLogoOrder);
-document.getElementById("serviceDetails").classList.toggle("hidden", isLogoOrder);
+document.getElementById("additionalDetailsLabel").classList.add("hidden");
+document.getElementById("serviceDetails").classList.add("hidden");
 ["logoServiceType","logoCategory","companyName","logoDescription","logoMobile1","logoEmail"].forEach(id => {
   document.getElementById(id).required = isLogoOrder;
 });
@@ -1898,30 +1903,27 @@ const OFFICIAL_FORM_FIELDS={
  "PAN Card Services":{
   "New PAN Application":[
    ["full_name","Applicant Full Name","text",true],
+   ["father_name","Father's Full Name","text",true],
    ["date_of_birth","Date of Birth","date",true],
    ["gender","Gender","select",true,["Male","Female","Transgender"]],
-   ["aadhaar_number","Aadhaar Number (optional)","text",false],
    ["mobile_number","Mobile Number","tel",true],
    ["email_id","Email ID","email",false],
-   ["address_type","Address Area","select",true,["Rural","Urban"]],
-   ["address_line","House / Street / Locality","text",true],
-   ["address_village_town","Village / Town / City","text",true],
-   ["address_district","District","text",true],
-   ["address_state","State / Union Territory","text",true],
-   ["address_pincode","PIN Code","text",true]
+   ["aadhaar_number","Aadhaar Number (optional)","text",false]
   ],
   "PAN Correction":[
    ["pan_number","Existing PAN Number","text",true],
    ["full_name","Applicant Full Name","text",true],
+   ["date_of_birth","Date of Birth (if correction required)","date",false],
    ["mobile_number","Mobile Number","tel",true],
    ["email_id","Email ID","email",false],
-   ["correction_details","What details need correction?","textarea",true],
-   ["address_type","Address Area","select",false,["Rural","Urban"]],
-   ["address_line","House / Street / Locality","text",false],
-   ["address_village_town","Village / Town / City","text",false],
-   ["address_district","District","text",false],
-   ["address_state","State / Union Territory","text",false],
-   ["address_pincode","PIN Code","text",false]
+   ["correction_details","What details need correction?","textarea",true]
+  ],
+  "PAN Reprint":[
+   ["pan_number","Existing PAN Number","text",true],
+   ["full_name","Applicant Full Name as per PAN","text",true],
+   ["date_of_birth","Date of Birth","date",true],
+   ["mobile_number","Mobile Number","tel",true],
+   ["email_id","Email ID","email",false]
   ]
  },
  "Voter ID Services":{
@@ -2394,11 +2396,28 @@ function updateDocumentHelp(){
   help.textContent=text+" Requirements can vary by application and official portal. Upload only what is necessary.";
   renderDocumentUploadInputs();
 }
-document.getElementById("serviceOption").addEventListener("change",()=>{updateDocumentHelp();renderOfficialFormFields();});
+function showSelectedServiceFields(){
+ const isLogo=selectedService?.name==="Order Premium Logo";
+ const hasChoice=isLogo?!!document.getElementById("logoServiceType")?.value:!!document.getElementById("serviceOption")?.value;
+ const address=document.getElementById("serviceAddressSection");
+ const docs=document.getElementById("documentUploadSection");
+ const detailsLabel=document.getElementById("additionalDetailsLabel");
+ const details=document.getElementById("serviceDetails");
+ if(address)address.classList.toggle("hidden",!hasChoice);
+ if(docs)docs.classList.toggle("hidden",!hasChoice||isLogo);
+ if(detailsLabel)detailsLabel.classList.toggle("hidden",!hasChoice||isLogo);
+ if(details)details.classList.toggle("hidden",!hasChoice||isLogo);
+ if(isLogo)document.getElementById("logoOrderFields")?.classList.toggle("hidden",!hasChoice);
+ if(!hasChoice){document.getElementById("officialFormFieldsSection")?.classList.add("hidden");return;}
+ if(!isLogo){updateDocumentHelp();renderOfficialFormFields();}
+ else {document.getElementById("logoOrderFields")?.classList.remove("hidden");}
+}
+document.getElementById("serviceOption").addEventListener("change",showSelectedServiceFields);
 
 // SHOW THE SELECTED LOGO PACKAGE PRICE AND CUSTOMER CHARGES
 
 document.getElementById("logoServiceType").addEventListener("change", function(){
+showSelectedServiceFields();
 const prices = {
   "Logo": { package: "₹899", customer: "₹1,000–₹1,600" },
   "Logo With Letter Pad": { package: "₹999", customer: "₹1,050–₹1,700" },
