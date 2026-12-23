@@ -149,7 +149,7 @@ export default async ({ req, res, log, error }) => {
 
     if (action === 'customer_check_deleted_email') {
       const email = String(body.email || '').trim().toLowerCase();
-      if (!email || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return json(res, 400, { ok: false, message: 'A valid email address is required.' }, headers);
       }
       if (!API_KEY) return json(res, 500, { ok: false, message: 'Server configuration missing: APPWRITE_API_KEY.' }, headers);
