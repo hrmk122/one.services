@@ -66,7 +66,7 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
   <section id="loginRequired" class="card hidden"><h2>Admin sign-in required</h2><p class="muted">Your admin session is missing or expired. Sign in with your Admin ID and password.</p><button type="button" onclick="location.href='/admin-login.html'">Open Admin Login</button></section>
   <section id="dashboard" class="hidden">
     <div class="card"><div class="row between"><div><h2 style="margin:0">Customer Requests</h2><p class="muted" id="identity" style="margin:5px 0 0"></p></div><button id="refreshBtn" type="button">Refresh requests</button><button id="releaseNareshEmailBtn" class="danger" type="button">Release deleted customer email</button></div><div id="message" class="notice hidden"></div></div>
-    <div class="stats"><div class="stat"><span class="muted">Total Applications</span><b id="allCount">0</b></div><div class="stat"><span class="muted">Completed Applications</span><b id="completedCount">0</b></div><div class="stat"><span class="muted">Customer Documents</span><b>Secure</b></div></div>
+    <div class="stats"><button type="button" class="stat stat-action" data-stat-filter="all" aria-label="View all applications"><span class="stat-top"><span class="stat-icon">▦</span><span class="muted">Total Applications</span><span class="stat-hint">View all →</span></span><b id="allCount">0</b><small>All customer applications</small></button><button type="button" class="stat stat-action" data-stat-filter="completed" aria-label="View completed applications"><span class="stat-top"><span class="stat-icon">✓</span><span class="muted">Completed Applications</span><span class="stat-hint">View completed →</span></span><b id="completedCount">0</b><small>Successfully completed</small></button><div class="stat stat-info"><span class="stat-top"><span class="stat-icon">⌑</span><span class="muted">Customer Documents</span></span><b>Secure</b><small>Stored in protected document storage</small></div></div>
     <div class="card hidden" id="helpDeskInbox"><div class="row between"><div><h2 style="margin:0">🤖 Help Desk Chat</h2><p class="muted" style="margin:5px 0">Live customer messages</p></div><button id="closeHelpDesk" class="secondary" type="button" aria-label="Close Help Desk">✕</button></div><div id="helpDeskInboxRows" style="margin-top:12px;max-height:65vh;overflow:auto"></div></div>
     <div class="toolbar"><input id="requestSearch" type="search" placeholder="Enter Application Reference Number…" aria-label="Search by application reference number"><button id="searchReferenceBtn" type="button">Search</button><select id="sortRequests" aria-label="Sort applications"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
     <div id="serviceCards" class="service-cards" aria-label="Service application sections"></div>
@@ -145,6 +145,7 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
       const utr=String(r.transaction_id||'').trim();
       const actions=[];
       if(deletedCustomer) actions.push('<button type="button" data-restore-customer="'+escapeHtml(r.customer_id||'')+'">Restore Customer Account</button>');
+      actions.push('<button type="button" class="secondary" data-progress-report="'+escapeHtml(id)+'">Application Progress PDF</button>');
       if(status==='completed') actions.push('<button type="button" data-export-record="'+escapeHtml(id)+'">Download Complete Application Record (PDF)</button>');
       if(status==='pending') actions.push('<button type="button" data-stage="accepted" data-id="'+escapeHtml(id)+'">Accept Application</button>');
       if(status==='accepted') actions.push('<button type="button" class="secondary" data-verify-payment data-id="'+escapeHtml(id)+'" data-utr="'+escapeHtml(utr)+'" '+(utr?'':'disabled title="Customer UTR not submitted yet"')+'>Verify UTR</button>');
@@ -160,6 +161,29 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
       const optionHeading=optionTitle?'<div class="admin-option-heading">'+escapeHtml(optionTitle)+'</div>':'';
       return serviceSectionStart+'<article class="request">'+optionHeading+'<div class="row between"><h3>'+escapeHtml(serviceTitle)+'</h3><span class="completed-pill">'+escapeHtml(status.toUpperCase())+'</span></div><div class="muted" style="font-size:13px;margin:2px 0 6px">'+escapeHtml(customerName)+(deletedCustomer?' · ACCOUNT DELETED':'')+' · '+escapeHtml(created?new Date(created).toLocaleString('en-IN'):'Date not available')+'</div><div class="muted" style="font-size:12px">Application Reference Number: <strong>'+escapeHtml(referenceNumber||'Not assigned')+'</strong> · Request ID: '+escapeHtml(id)+'</div><div class="kv">'+fields+'</div>'+aoPanel+amountPanel+'<div class="notice">Payment: '+escapeHtml(paymentLabel)+(utr?' · UTR: '+escapeHtml(utr):'')+'</div>'+documentsHtml+'<div class="actions">'+actions.join('')+'</div></article>';
     }).join('');
+    host.querySelectorAll('button[data-progress-report]').forEach(btn=>btn.addEventListener('click',()=>{
+      const row=allRows.find(item=>String(item.$id||item.id||'')===btn.dataset.progressReport);
+      if(!row){message('Application not found. Refresh and try again.','error');return;}
+      const esc=escapeHtml,id=String(row.$id||row.id||'');
+      const service=row.service_name||row.service||row.serviceName||row.application_name||'';
+      const application=row.required_service||row.application_type||row.service_type||'';
+      const customer=row.full_name||row.customer_name||row.name||row.customerName||'Customer';
+      const status=String(row.status||'pending').toLowerCase(),payment=String(row.payment_status||'pending').toLowerCase();
+      const created=row.$createdAt||row.created_at||row.date||'',updated=row.$updatedAt||row.updated_at||'';
+      const fmt=value=>value?new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Not available';
+      const amount=Number(row.total_amount??row.admin_amount??((Number(row.service_charge)||0)+(Number(row.application_fee)||0)));
+      const details=String(row.details||'').replace(/\n*Uploaded Documents \(private\):[\s\S]*$/i,'').trim();
+      const uploaded=String(row.details||'').split(/\r?\n/).map(line=>{const m=line.match(/^\s*\d+\.\s*(.*?)\s*—\s*(.*?)\s*\|\s*fileId:/);return m?m[2].trim():'';}).filter(Boolean);
+      const stageNames=['Submitted','Accepted','Processing','Completed'];
+      const reached=status==='completed'?4:status==='processing'?3:status==='accepted'?2:1;
+      const steps=stageNames.map((name,index)=>'<div class="step '+(index<reached?'done':'')+'"><span class="dot">'+(index<reached?'✓':String(index+1))+'</span><span>'+name+'</span></div>').join('');
+      const win=window.open('','_blank','width=920,height=760');
+      if(!win){message('Allow pop-ups to create the Progress PDF.','error');return;}
+      const logo='/assets/one-services-logo-transparent.png';
+      const docList=uploaded.length?uploaded.map(name=>'<li>'+esc(name)+'</li>').join(''):'<li>No uploaded document names recorded</li>';
+      win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Application Progress - '+esc(id)+'</title><style>body{font:14px Arial,sans-serif;color:#1d2b45;margin:32px;line-height:1.5}header{display:flex;align-items:center;gap:18px;border-bottom:2px solid #334b83;padding-bottom:16px}header img{width:82px;height:82px;object-fit:contain}h1{font-size:22px;color:#263d73;margin:0}h2{font-size:16px;color:#263d73;margin:24px 0 9px}.meta{color:#66748c;margin:4px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.field{padding:9px 0;border-bottom:1px solid #e5e9f1;overflow-wrap:anywhere}.field small{display:block;color:#718099;font-size:11px}.status{display:inline-block;padding:5px 11px;border-radius:20px;background:#eef0ff;color:#424b9b;font-weight:700;text-transform:uppercase}.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}.step{display:flex;align-items:center;gap:7px;color:#8792a5;font-size:12px}.dot{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#edf0f5;color:#7a8495;font-weight:700;flex:none}.step.done{color:#166b4b;font-weight:700}.step.done .dot{background:#dff5e9;color:#166b4b}.rejected{padding:10px 12px;background:#fff1f1;border:1px solid #f2cccc;border-radius:8px;color:#9e2929}.amount{font-size:18px;font-weight:700;color:#263d73;margin-top:14px}ul{line-height:1.8}button{margin-top:24px;padding:11px 18px;background:#344b88;color:#fff;border:0;border-radius:7px}@media(max-width:600px){body{margin:16px}.grid{grid-template-columns:1fr}.timeline{grid-template-columns:1fr 1fr}}@media print{button{display:none}@page{size:A4;margin:15mm}}</style></head><body><header><img src="'+logo+'" alt="ONE SERVICES"><div><h1>ONE SERVICES</h1><div class="meta">Application Progress Report</div><div class="meta">Generated: '+esc(fmt(new Date().toISOString()))+'</div></div></header><h2>Application Overview</h2><div class="grid"><div class="field"><small>Customer</small><strong>'+esc(customer)+'</strong></div><div class="field"><small>Application ID</small><strong>'+esc(id)+'</strong></div><div class="field"><small>Service</small><strong>'+esc(service)+'</strong></div><div class="field"><small>Selected Application</small><strong>'+esc(application)+'</strong></div><div class="field"><small>Reference Number</small><strong>'+esc(row.reference_number||row.application_reference||row.application_ref||row.reference_no||row.application_number||'Not assigned')+'</strong></div><div class="field"><small>Current Status</small><span class="status">'+esc(status)+'</span></div><div class="field"><small>Submitted</small><strong>'+esc(fmt(created))+'</strong></div><div class="field"><small>Last Updated</small><strong>'+esc(fmt(updated))+'</strong></div></div><h2>Application Progress</h2><div class="timeline">'+steps+'</div>'+(status==='rejected'?'<div class="rejected"><strong>Rejection reason:</strong> '+esc(row.rejection_reason||'Reason not recorded in this application record.')+'</div>':'')+'<h2>Payment Summary</h2><div class="grid"><div class="field"><small>Payment Status</small><strong>'+esc(payment)+'</strong></div><div class="field"><small>UTR / Transaction ID</small><strong>'+esc(row.transaction_id||'Not submitted')+'</strong></div></div><div class="amount">Total Amount: ₹'+amount.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div><h2>Submitted Details</h2><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(details||'No additional details recorded.')+'</div><h2>Uploaded Document Names</h2><ul>'+docList+'</ul><p class="meta">This report shows the latest recorded application status. It is not a timestamped audit history of every status change.</p><button onclick="window.print()">Print / Save as PDF</button></body></html>');
+      win.document.close();setTimeout(()=>win.print(),500);
+    }));
     host.querySelectorAll('button[data-export-record]').forEach(btn=>btn.addEventListener('click',()=>{
       const row=allRows.find(item=>String(item.$id||item.id||'')===btn.dataset.exportRecord);
       if(!row){message('Application record not found. Refresh and try again.','error');return;}
@@ -251,6 +275,11 @@ async function loadHelpDeskInbox(silent=false){const h=$('helpDeskInboxRows');if
       button.textContent='Email released';
     }catch(e){message(e.message||'Could not release the archived customer email. No data should be changed unless the safety checks passed.','error');button.disabled=false;button.textContent='Release deleted customer email';}
   });
+  document.querySelectorAll('button[data-stat-filter]').forEach(card=>card.addEventListener('click',()=>{
+    activeFilter=card.dataset.statFilter==='completed'?'completed':'all';
+    activeService='all';searchTerm='';$('requestSearch').value='';
+    renderRows(allRows);$('requests').scrollIntoView({behavior:'smooth',block:'start'});
+  }));
   $('requestTabs').addEventListener('click',event=>{const tab=event.target.closest('button[data-filter]');if(!tab)return;activeFilter=tab.dataset.filter;renderRows(allRows)});
   $('requestSearch').addEventListener('input',event=>{searchTerm=event.target.value.trim().toLowerCase();renderRows(allRows)});$('searchReferenceBtn').addEventListener('click',()=>{const raw=$('requestSearch').value.trim();if(!raw){message('Enter an Application Reference Number to search.','error');return;}searchTerm=raw.toLowerCase();activeFilter='all';renderRows(allRows);const matches=allRows.filter(r=>[r.reference_number,r.application_reference,r.application_ref,r.reference_no,r.application_number,r.$id,r.id].some(v=>String(v||'').trim().toLowerCase()===searchTerm));if(matches.length){message(matches.length+' matching application(s) found.','success');}else{message('No application found with this reference number. Check the number and try again.','error');}});
   $('sortRequests').addEventListener('change',event=>{sortOrder=event.target.value;renderRows(allRows)});
@@ -261,6 +290,20 @@ async function loadHelpDeskInbox(silent=false){const h=$('helpDeskInboxRows');if
 })();
 </script>
 <style id="one-services-admin-visual-refresh">
+/* Clickable statistics and refined premium dashboard components */
+.stat-action{font:inherit;text-align:left;color:inherit;cursor:pointer;display:block;width:100%;appearance:none;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.stat-action:hover,.stat-action:focus-visible{transform:translateY(-2px);border-color:#9ba8e8;box-shadow:0 12px 26px rgba(47,62,135,.12);outline:none}
+.stat-top{display:flex;align-items:center;gap:9px;min-height:24px}
+.stat-icon{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#eef0ff;color:#5145bd;font-weight:800;font-size:17px}
+.stat-hint{margin-left:auto;color:#5145bd;font-size:11px;font-weight:700;white-space:nowrap}
+.stat-action b,.stat-info b{margin-top:10px}
+.stat-action small,.stat-info small{display:block;margin-top:5px;color:#7b879b;font-size:12px;font-weight:500}
+.stat-info{display:block;text-align:left}
+.service-card{border-radius:15px;min-height:104px;padding:17px;background:linear-gradient(145deg,#fff,#fafbff);border-color:#e2e7f2}
+.service-card .service-count{font-size:25px;color:#5145bd}
+.service-card.active{border-color:#8279d5;background:linear-gradient(145deg,#f3f1ff,#edf4ff)}
+.service-card:focus-visible{outline:3px solid #c9c4ff;outline-offset:2px}
+#message{position:sticky;top:10px;z-index:5}
 /* Admin dashboard visual refresh only — existing controls and data flow retained */
 body{background:linear-gradient(135deg,#f5f7ff 0%,#f7f9fc 48%,#f1f5fb 100%);color:#1b2c49}
 body>header{background:linear-gradient(112deg,#17264a 0%,#344a83 58%,#5b50bd 100%);box-shadow:0 10px 28px rgba(27,42,83,.17);padding-top:17px;padding-bottom:17px}
