@@ -490,6 +490,43 @@ body:has(#homePage:not(.hidden)) #homePage .contact .btn.primary{
   #officialFormFields.official-form-grid{grid-template-columns:minmax(0,1fr);gap:12px}
   #officialFormFields.official-form-grid label{min-height:0}
 }
+
+/* Unified service form layout: horizontal fields and neutral professional panels */
+#sharedApplicantSection,#officialFormFieldsSection,#serviceAddressSection,#documentUploadSection{
+  display:block;box-sizing:border-box;width:100%;padding:18px 20px!important;
+  margin:14px 0!important;border:1px solid #d9e3ec!important;border-radius:12px!important;
+  background:#f7f9fc!important;color:#20384e!important;
+}
+#sharedApplicantSection>strong,#officialFormFieldsSection #officialFormFieldsTitle,#serviceAddressSection>strong,#documentUploadSection>strong{
+  display:block;color:#173d5c;font-size:16px;margin-bottom:5px;
+}
+#sharedApplicantSection>p,#officialFormFieldsSection #officialFormFieldsHelp,#serviceAddressSection>p,#documentUploadSection>p{color:#617487}
+#sharedApplicantSection .official-form-grid,#serviceAddressSection .official-form-grid,#officialFormFields.official-form-grid{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:14px 16px!important;width:100%;align-items:end;
+}
+#sharedApplicantSection .official-form-grid>div,#serviceAddressSection .official-form-grid>div,#officialFormFields.official-form-grid>div{min-width:0}
+#sharedApplicantSection label,#serviceAddressSection label,#officialFormFields.official-form-grid label{
+  display:block;min-height:20px;margin:0 0 5px!important;color:#29445c;font-size:13px;line-height:1.4;
+}
+#sharedApplicantSection input,#sharedApplicantSection select,
+#serviceAddressSection input,#serviceAddressSection select,
+#officialFormFields.official-form-grid input,#officialFormFields.official-form-grid select,#officialFormFields.official-form-grid textarea{
+  width:100%!important;min-width:0;min-height:42px;padding:9px 10px!important;
+  border:1px solid #cbd8e5!important;border-radius:8px!important;background:#fff!important;
+  color:#20384e!important;box-sizing:border-box!important;font:inherit;
+}
+#sharedApplicantSection input:focus,#sharedApplicantSection select:focus,
+#serviceAddressSection input:focus,#serviceAddressSection select:focus{
+  outline:2px solid #9bd4ff;outline-offset:1px;
+}
+@media(max-width:900px){
+ #sharedApplicantSection .official-form-grid,#serviceAddressSection .official-form-grid,#officialFormFields.official-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+}
+@media(max-width:600px){
+ #sharedApplicantSection,#officialFormFieldsSection,#serviceAddressSection,#documentUploadSection{padding:14px 12px!important}
+ #sharedApplicantSection .official-form-grid,#serviceAddressSection .official-form-grid,#officialFormFields.official-form-grid{grid-template-columns:1fr!important}
+}
 </style>
 
 
