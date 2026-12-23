@@ -1123,10 +1123,16 @@ Already have an account?
 <div><label for="sharedApplicantName">Applicant Full Name *</label><input id="sharedApplicantName" type="text" maxlength="120" required placeholder="Enter full name"></div>
 <div><label for="sharedApplicantDob">Date of Birth</label><input id="sharedApplicantDob" type="date"></div>
 <div><label for="sharedApplicantGender">Gender</label><select id="sharedApplicantGender"><option value="">Select Gender</option><option>Male</option><option>Female</option><option>Transgender</option><option>Other</option></select></div>
-<div><label for="sharedApplicantFather">Father's / Guardian's Name</label><input id="sharedApplicantFather" type="text" maxlength="120"></div>
-<div><label for="sharedApplicantMother">Mother's Name</label><input id="sharedApplicantMother" type="text" maxlength="120"></div>
 <div><label for="sharedApplicantMobile">Mobile Number *</label><input id="sharedApplicantMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required placeholder="10-digit mobile number"></div>
 <div><label for="sharedApplicantEmail">Email ID</label><input id="sharedApplicantEmail" type="email" maxlength="150" placeholder="Email address (optional)"></div>
+</div>
+</section>
+<section id="serviceParentsSection" class="notice hidden" style="margin:16px 0">
+<strong>Parents Details</strong>
+<p style="margin:7px 0">Enter father and mother details.</p>
+<div class="official-form-grid">
+<div><label for="sharedApplicantFather">Father's / Guardian's Name</label><input id="sharedApplicantFather" type="text" maxlength="120"></div>
+<div><label for="sharedApplicantMother">Mother's Name</label><input id="sharedApplicantMother" type="text" maxlength="120"></div>
 </div>
 </section>
 <section id="officialFormFieldsSection" class="notice hidden" style="margin:16px 0">
@@ -1928,8 +1934,8 @@ const DOCUMENT_FIELDS = {
     "PAN Reprint":["Existing PAN Card / e-PAN (if available)"]
   },
   "Voter ID Services": {
-    "New Voter Registration":["Father / Mother Voter ID (EPIC) Card","Recent Passport-size Photograph","Age Proof","Current Address Proof"],
-    "Voter ID Correction":["Existing Voter ID / EPIC","Father / Mother Voter ID (EPIC) Card","Proof Supporting the Correction"]
+    "New Voter Registration":["Applicant Photograph","Applicant Age Proof","Father / Mother Voter ID (EPIC) Card"],
+    "Voter ID Correction":["Applicant Existing Voter ID (EPIC) Card"]
   },
   "Caste & Income Certificates": {
     "Caste Certificate":["Aadhaar Card","Residence Proof","School / Study Record","Family Caste Proof (if available)","Family Tree / Self-declaration (if portal asks)"],
@@ -1979,49 +1985,8 @@ const OFFICIAL_FORM_FIELDS={
   ]
  },
  "Voter ID Services":{
-  "New Voter Registration":[
-   ["constituency_number","Assembly / Parliamentary Constituency Number (if known)","text",false],["constituency_name","Assembly / Parliamentary Constituency Name (if known)","text",false],
-   ["name_state_language","Name in Official Language of State","text",false],["first_middle_name","First Name followed by Middle Name (English)","text",true],["surname","Surname (if any)","text",false],
-   ["relative_type","Relative type","select",true,["Father","Mother","Husband","Wife","Legal Guardian","Guru"]],
-   ["relative_name_state","Relative Name in Official Language of State","text",false],["relative_name_english","Relative Name in English BLOCK LETTERS","text",true],
-   ["relative_epic_number","Father / Mother / Relative Voter ID (EPIC) Number, if available","text",false],
-   ["mobile_number","Mobile Number of Self or Relative","tel",false],["email_id","Email ID of Self or Relative","email",false],
-   ["aadhaar_choice","Aadhaar detail","select",true,["Aadhaar Number","Unable to furnish — do not have Aadhaar"]],
-   ["aadhaar_number","Aadhaar Number (if available)","text",false],["gender","Gender","select",true,["Male","Female","Third Gender"]],
-   ["date_of_birth","Date of Birth","date",true],["age_proof","Document for Proof of Date of Birth","select",true,["Birth Certificate","Aadhaar Card","PAN Card","Driving License","Class X/XII Certificate with DOB","Indian Passport","Other"]],
-   ["other_age_proof","Other age proof document (if selected)","text",false],
-   ["house_number","Present House/Building/Apartment No.","text",true],["street","Street/Area/Locality/Mohalla/Road","text",true],
-   ["town_village","Town/Village","text",true],["post_office","Post Office","text",true],["pincode","PIN Code","text",true],
-   ["taluk","Tehsil/Taluqa/Mandal","text",true],["district","District","text",true],["state","State/UT","text",true],
-   ["address_proof","Document for Proof of Residence","select",true,["Water/Electricity/Gas Bill (at least 1 year)","Aadhaar Card","Bank/Post Office Passbook","Indian Passport","Land Owning Records","Registered Rent Lease Deed","Registered Sale Deed","Other"]],
-   ["other_address_proof","Other residence proof (if selected)","text",false],
-   ["disability_category","Category of disability (optional)","select",false,["Locomotive","Visual","Deaf and Dumb","Other","None"]],
-   ["disability_other","Other disability description","text",false],["disability_percentage","Percentage of disability","number",false],
-   ["disability_certificate","Disability certificate attached","select",false,["Yes","No"]],
-   ["family_member_name","Family member already enrolled at current address (if applicable)","text",false],
-   ["family_relationship","Relationship with family member","text",false],["family_epic","Family member EPIC No.","text",false],
-   ["birth_place_village","Place of Birth — Village/Town","text",true],["birth_place_district","Place of Birth — District","text",true],["birth_place_state","Place of Birth — State/UT","text",true],
-   ["residing_since","Ordinarily resident at current address since (month/year)","text",true],["other_age_document","Other age proof document enclosed (if applicable)","text",false],
-   ["place","Place","text",true],["declaration_date","Date","date",true],["applicant_photo","Recent unsigned passport-size colour photograph","file",false],["applicant_signature","Applicant signature / thumb impression","file",false]
-  ],
-  "Voter ID Correction":[
-   ["full_name","Name of Applicant","text",true],["epic_number","EPIC No.","text",true],["aadhaar_choice","Aadhaar detail","select",true,["Aadhaar Number","Unable to furnish — do not have Aadhaar"]],
-   ["aadhaar_number","Aadhaar Number (if available)","text",false],["mobile_number","Mobile No. of Self","tel",false],["relative_mobile","Mobile No. of Father/Mother/Relative (if available)","tel",false],
-   ["email_id","Email ID of Self","email",false],["relative_email","Email ID of Father/Mother/Relative","email",false],
-   ["correction_type","Correction of entries (maximum 4)","textarea",true],["correct_details","Correct particulars to be entered","textarea",true],
-   ["supporting_document","Name of document supporting correction","text",true],["place","Place","text",true],["declaration_date","Date","date",true],["applicant_photo","Recent photograph (only if photo is being changed)","file",false],["applicant_signature","Applicant signature / thumb impression","file",false]
-  ],
-  "Address Change":[
-   ["full_name","Name of Applicant","text",true],["epic_number","EPIC No.","text",true],["aadhaar_choice","Aadhaar detail","select",true,["Aadhaar Number","Unable to furnish — do not have Aadhaar"]],
-   ["aadhaar_number","Aadhaar Number (if available)","text",false],["mobile_number","Mobile No. of Self","tel",false],["relative_mobile","Mobile No. of Father/Mother/Relative (if available)","tel",false],
-   ["email_id","Email ID of Self","email",false],["relative_email","Email ID of Father/Mother/Relative","email",false],
-   ["new_house_number","New House/Building/Apartment No.","text",true],["new_street","New Street/Area/Locality/Mohalla/Road","text",true],
-   ["new_town_village","New Town/Village","text",true],["new_post_office","New Post Office","text",true],["new_pincode","New PIN Code","text",true],
-   ["new_taluka","New Tehsil/Taluqa/Mandal","text",true],["new_district","New District","text",true],["new_state","New State/UT","text",true],
-   ["address_proof","Document for Proof of Residence","select",true,["Water/Electricity/Gas Bill (at least 1 year)","Aadhaar Card","Bank/Post Office Passbook","Indian Passport","Land Owning Records","Registered Rent Lease Deed","Registered Sale Deed","Other"]],
-   ["other_address_proof","Other residence proof (if selected)","text",false],
-   ["place","Place","text",true],["declaration_date","Date","date",true],["applicant_signature","Applicant signature / thumb impression","file",false]
-  ]
+  "New Voter Registration":[],
+  "Voter ID Correction":[]
  },
  "Caste & Income Certificates":{
   "Caste Certificate":[
@@ -2428,21 +2393,10 @@ function updateDocumentHelp(){
       "PAN Reprint":"Existing PAN number or e-PAN details. Additional identity verification may be requested by the official portal."
     },
     "Voter ID Services":{
-   "New Voter Registration":[
-    ["relative_type","Father / Mother / Guardian","select",true,["Father","Mother","Legal Guardian"]],
-    ["relative_name","Father / Mother / Guardian Full Name","text",true],
-    ["mobile_number","Mobile Number","tel",true],["email_id","Email ID (optional)","email",false],
-    ["date_of_birth","Date of Birth","date",true],["gender","Gender","select",true,["Male","Female","Other"]],
-    ["age_proof_type","Age Proof Type","select",true,["Birth Certificate","School Certificate","Aadhaar Card","PAN Card","Driving Licence","Passport","Other"]]
-   ],
-   "Voter ID Correction":[
-    ["epic_number","Existing Voter ID (EPIC) Number","text",true],
-    ["correction_type","What needs to be corrected?","select",true,["Name","Date of Birth / Age","Gender","Father / Mother / Relative Name","Address","Photograph","Other"]],
-    ["correct_details","Correct Information / Details","textarea",true],
-    ["mobile_number","Mobile Number","tel",true],["email_id","Email ID (optional)","email",false]
-   ]
-  },
-  "Caste & Income Certificates":{
+      "New Voter Registration":"Upload applicant photograph and age proof, plus the father or mother Voter ID (EPIC) document.",
+      "Voter ID Correction":"Upload only the applicant's existing Voter ID (EPIC) card."
+    },
+    "Caste & Income Certificates":{
       "Caste Certificate":"Aadhaar, residence/family details, school or study records, parents'/family caste proof if available, and any self-declaration or family-tree proof requested by the Karnataka portal.",
       "Income Certificate":"Aadhaar, residence proof, ration card/family details and income evidence or self-declaration as requested by the Karnataka portal.",
       "Caste and Income Certificate":"Aadhaar, residence proof, ration card/family details, school/study records, caste proof if available, and income evidence/self-declaration.",
@@ -2473,6 +2427,12 @@ function showSelectedServiceFields(){
  if(address)address.classList.toggle("hidden",!hasChoice);
  const applicant=document.getElementById("sharedApplicantSection");
  if(applicant)applicant.classList.toggle("hidden",!hasChoice);
+ const parentSection=document.getElementById("serviceParentsSection");
+ const needsParents=hasChoice&&(
+   selectedService?.name==="Voter ID Services"||
+   (selectedService?.name==="PAN Card Services"&&["New PAN Application","PAN Correction"].includes(document.getElementById("serviceOption")?.value))
+ );
+ if(parentSection)parentSection.classList.toggle("hidden",!needsParents);
  ["sharedApplicantName","sharedApplicantMobile"].forEach(id=>{const el=document.getElementById(id);if(el)el.required=hasChoice;});
  ["serviceAddressState","serviceAddressDistrict","serviceAddressTaluk","serviceAddressType","serviceAddressLocality","serviceAddressPincode"].forEach(id=>{const el=document.getElementById(id);if(el)el.required=hasChoice;});
  if(docs)docs.classList.toggle("hidden",!hasChoice||isLogo);
@@ -2525,10 +2485,8 @@ function getOfficialFormMapping(){
       "PAN Reprint":"Existing PAN reprint / reissue process"
     },
     "Voter ID Services":{
-      "New Voter Registration":"Election Commission Form 6 — New voter registration",
-      "Voter ID Correction":"Election Commission Form 8 — Voter details correction",
-      "Address Change":"Election Commission Form 8 — Shifting of residence / address update",
-      "Voter Status Assistance":"Voter status assistance — no new application form"
+      "New Voter Registration":"New Voter ID Application — Applicant, Parents and Address Details",
+      "Voter ID Correction":"Voter ID Correction — Applicant and Address Details"
     }
   };
   return map[service]?.[option] || "ONE SERVICES service application — official portal / department form depends on the selected service";
@@ -2552,13 +2510,17 @@ function validateParentAadhaarChoice(){
 function validateParentVoterIdUpload(){
   const service=selectedService?.name||"";
   const option=document.getElementById("serviceOption")?.value||"";
-  if(service!=="Voter ID Services"||!["New Voter Registration","Voter ID Correction"].includes(option))return true;
-  const hasParentVoterId=[...document.querySelectorAll(".document-upload-input")].some(input=>{
+  if(service!=="Voter ID Services")return true;
+  const hasRequired=[...document.querySelectorAll(".document-upload-input")].some(input=>{
     const label=String(input.dataset.documentLabel||"").toLowerCase();
-    return label.includes("father / mother voter id")&&input.files&&input.files.length>0;
+    if(option==="New Voter Registration")return label.includes("father / mother voter id");
+    if(option==="Voter ID Correction")return label.includes("applicant existing voter id");
+    return true;
   });
-  if(!hasParentVoterId){
-    toast("Father / Mother Voter ID (EPIC) Card upload is compulsory. Please upload the document.");
+  if(!hasRequired){
+    toast(option==="New Voter Registration"
+      ?"Upload Father / Mother Voter ID (EPIC) Card. This document is compulsory."
+      :"Upload the applicant's Existing Voter ID (EPIC) Card.");
     return false;
   }
   return true;
