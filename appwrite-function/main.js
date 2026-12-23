@@ -418,7 +418,18 @@ export default async ({ req, res, log, error }) => {
       const bytes = Buffer.from(encoded, 'base64');
       if (bytes.length < 5 || bytes.subarray(0,5).toString() !== '%PDF-') return json(res, 400, { ok: false, message: 'The selected file is not a valid PDF.' }, headers);
       const uploaded = await storage.createFile({ bucketId: DOCUMENTS_BUCKET_ID, fileId: ID.unique(), file: InputFile.fromBuffer(bytes, fileName) });
-      const completedRow = await db.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId, data: { pdf_url: uploaded.$id, status: 'completed' } });
+      const historyMarker = '[[WORK_PROGRESS_HISTORY]]';
+      const oldNote = String(row.admin_note || '');
+      const oldHistoryMatch = oldNote.match(/\\[\\[WORK_PROGRESS_HISTORY\\]\\]([A-Za-z0-9+/=]+)/);
+      let workHistory = [];
+      if (oldHistoryMatch) { try { workHistory = JSON.parse(Buffer.from(oldHistoryMatch[1], 'base64').toString('utf8')); } catch { workHistory = []; } }
+      if (!Array.isArray(workHistory)) workHistory = [];
+      const priorStatus = String(row.status || 'pending').toLowerCase();
+      if (priorStatus !== 'completed') workHistory.push({ from: priorStatus, to: 'completed', at: new Date().toISOString(), note: 'Final application PDF uploaded: ' + fileName });
+      workHistory = workHistory.slice(-60);
+      const noteWithoutHistory = oldNote.replace(/\\[\\[WORK_PROGRESS_HISTORY\\]\\][A-Za-z0-9+/=]*/g, '').trim();
+      const historyEncoded = Buffer.from(JSON.stringify(workHistory), 'utf8').toString('base64');
+      const completedRow = await db.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId, data: { pdf_url: uploaded.$id, status: 'completed', admin_note: (noteWithoutHistory ? noteWithoutHistory + '\\n' : '') + historyMarker + historyEncoded } });
       const emailNotified = await sendCustomerUpdateEmail(db, { ...row, ...completedRow }, 'ONE SERVICES: Application completed', ['Status: Completed', 'Your final application PDF is now available in your Customer Dashboard.'], log);
       return json(res, 200, { ok: true, fileId: uploaded.$id, status: 'completed', emailNotified }, headers);
     }
@@ -507,6 +518,22 @@ export default async ({ req, res, log, error }) => {
       }
       if (status === 'rejected') data.admin_note = rejectionReason;
       else if (body.admin_note !== undefined) data.admin_note = String(body.admin_note).slice(0, 2000);
+
+      // Append-only status audit stored inside the existing admin_note field.
+      // This avoids requiring a new Appwrite table/attribute and preserves AO metadata.
+      if (String(existing.status || 'pending').toLowerCase() !== status) {
+        const marker = '[[WORK_PROGRESS_HISTORY]]';
+        const currentNote = String(data.admin_note !== undefined ? data.admin_note : existing.admin_note || '');
+        const withoutHistory = currentNote.replace(/\\[\\[WORK_PROGRESS_HISTORY\\]\\][A-Za-z0-9+/=]*/g, '').trim();
+        const historyMatch = String(existing.admin_note || '').match(/\\[\\[WORK_PROGRESS_HISTORY\\]\\]([A-Za-z0-9+/=]+)/);
+        let history = [];
+        if (historyMatch) { try { history = JSON.parse(Buffer.from(historyMatch[1], 'base64').toString('utf8')); } catch { history = []; } }
+        if (!Array.isArray(history)) history = [];
+        history.push({ from: String(existing.status || 'pending').toLowerCase(), to: status, at: new Date().toISOString(), note: status === 'rejected' ? rejectionReason : '' });
+        history = history.slice(-60);
+        const encodedHistory = Buffer.from(JSON.stringify(history), 'utf8').toString('base64');
+        data.admin_note = (withoutHistory ? withoutHistory + '\\n' : '') + marker + encodedHistory;
+      }
 
       const row = await db.updateRow({ databaseId: DATABASE_ID, tableId: REQUESTS_TABLE_ID, rowId, data });
       const emailLines = [];
