@@ -70,7 +70,7 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
     <div class="card hidden" id="helpDeskInbox"><div class="row between"><div><h2 style="margin:0">🤖 Help Desk Chat</h2><p class="muted" style="margin:5px 0">Live customer messages</p></div><button id="closeHelpDesk" class="secondary" type="button" aria-label="Close Help Desk">✕</button></div><div id="helpDeskInboxRows" style="margin-top:12px;max-height:65vh;overflow:auto"></div></div>
     <div class="toolbar hidden" id="requestToolbar"><input id="requestSearch" type="search" placeholder="Enter Application Reference Number…" aria-label="Search by application reference number"><button id="searchReferenceBtn" type="button">Search</button><select id="sortRequests" aria-label="Sort applications"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
     <div id="serviceCards" class="service-cards" aria-label="Service application sections"></div>
-    <div class="service-stats hidden" id="serviceStats" aria-label="Selected service application statistics"></div>
+    <section id="serviceDetailView" class="hidden"><div class="card"><div class="row between"><div><h2 id="selectedServiceTitle" style="margin:0">Service Applications</h2><p class="muted" style="margin:5px 0 0">Selected service applications and status summary</p></div><button id="backToServices" class="secondary" type="button">← Back to Services</button></div></div><div class="service-stats hidden" id="serviceStats" aria-label="Selected service application statistics"></div>
     <div class="tabs hidden" id="requestTabs">
 <button type="button" data-filter="pending" class="active">New / Received</button>
 <button type="button" data-filter="accepted">Accepted</button>
@@ -79,6 +79,7 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
 <button type="button" data-filter="rejected">Rejected Applications <span id="rejectedCount">0</span></button>
 </div>
     <div id="requests" class="card" style="margin-top:10px"><p class="muted">Loading requests…</p></div>
+    </section>
 
     </div>
     <section id="deletedAccountsPanel" class="card hidden"><div class="row between"><div><h2 style="margin:0">🗑️ Account Deleted List</h2><p class="muted" style="margin:5px 0 0">Archived customer details and retained application records.</p></div><button id="closeDeletedAccounts" class="secondary" type="button">← Back to Home</button></div><div id="deletedAccountsRows" style="margin-top:12px"></div></section>
@@ -175,11 +176,14 @@ body, body *:not(i):not(svg):not([class*="fa-"]):not([class*="icon"]):not(.mater
     const statsHost=$('serviceStats');
     const toolbar=$('requestToolbar');
     if(!hasSelectedService){
+      $('serviceCards').classList.remove('hidden');$('serviceDetailView').classList.add('hidden');
       if(statsHost){statsHost.classList.add('hidden');statsHost.innerHTML='';}
       $('requestTabs').classList.add('hidden');toolbar?.classList.add('hidden');
-      host.innerHTML='<p class="muted">Select a service above to view its applications and statistics.</p>';
+      host.innerHTML='';
       return;
     }
+    $('serviceCards').classList.add('hidden');$('serviceDetailView').classList.remove('hidden');
+    $('selectedServiceTitle').textContent=activeService;
     if(statsHost){
       const statusCards=[['all','Total Applications'],['pending','New / Received'],['accepted','Accepted'],['processing','Processing'],['completed','Completed'],['rejected','Rejected']];
       statsHost.innerHTML=statusCards.map(([key,label])=>{
@@ -358,7 +362,8 @@ async function loadHelpDeskInbox(silent=false){const h=$('helpDeskInboxRows');if
   $('serviceStats')?.addEventListener('click',event=>{const card=event.target.closest('button[data-service-stat]');if(!card)return;activeFilter=card.dataset.serviceStat;renderRows(allRows);$('requests').scrollIntoView({behavior:'smooth',block:'start'});});
   $('requestSearch').addEventListener('input',event=>{searchTerm=event.target.value.trim().toLowerCase();renderRows(allRows)});$('searchReferenceBtn').addEventListener('click',()=>{const raw=$('requestSearch').value.trim();if(!raw){message('Enter an Application Reference Number to search.','error');return;}searchTerm=raw.toLowerCase();activeFilter='all';renderRows(allRows);const matches=allRows.filter(r=>[r.reference_number,r.application_reference,r.application_ref,r.reference_no,r.application_number,r.$id,r.id].some(v=>String(v||'').trim().toLowerCase()===searchTerm));if(matches.length){message(matches.length+' matching application(s) found.','success');}else{message('No application found with this reference number. Check the number and try again.','error');}});
   $('sortRequests').addEventListener('change',event=>{sortOrder=event.target.value;renderRows(allRows)});
-  $('serviceCards')?.addEventListener('click',event=>{const card=event.target.closest('button[data-service-card]');if(!card)return;activeService=card.dataset.serviceCard||'all';hasSelectedService=true;activeFilter='all';searchTerm='';$('requestSearch').value='';renderRows(allRows);$('serviceStats').scrollIntoView({behavior:'smooth',block:'start'});});
+  $('serviceCards')?.addEventListener('click',event=>{const card=event.target.closest('button[data-service-card]');if(!card)return;activeService=card.dataset.serviceCard||'all';hasSelectedService=true;activeFilter='all';searchTerm='';$('requestSearch').value='';renderRows(allRows);window.scrollTo({top:0,behavior:'smooth'});});
+  $('backToServices')?.addEventListener('click',()=>{hasSelectedService=false;activeService='all';activeFilter='pending';searchTerm='';$('requestSearch').value='';renderRows(allRows);window.scrollTo({top:0,behavior:'smooth'});});
   $('refreshBtn').addEventListener('click',async event=>{event.preventDefault();const button=$('refreshBtn');if(button.disabled)return;button.disabled=true;button.textContent='Refreshing…';try{await loadRequests();}finally{button.disabled=false;button.textContent='Refresh requests';}});$('openHelpDesk')?.addEventListener('click',async()=>{$('helpDeskInbox').classList.remove('hidden');try{await callAdmin({action:'admin_mark_helpdesk_seen'});}catch(e){message(e.message||'Could not mark Help Desk messages as read.','error');}await loadHelpDeskInbox();});$('closeHelpDesk')?.addEventListener('click',()=>$('helpDeskInbox').classList.add('hidden'));
   $('logoutBtn').addEventListener('click',()=>{sessionStorage.removeItem('oneServicesAdminSession');sessionStorage.removeItem('oneServicesAdminSessionExpires');location.href='/admin-login.html'});
   (async()=>{try{const check=await callAdmin({action:'verify_session'});$('checking').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');const verifiedAdminId=String(check.adminId||'Administrator');$('identity').textContent='Madhu H R · Admin ID: '+verifiedAdminId;$('adminTopId').textContent='Admin ID: '+verifiedAdminId;$('adminTopIdentity').classList.remove('hidden');await loadRequests();$('openHelpDesk').classList.remove('hidden');window.oneServicesAdminHelpDeskPoll=setInterval(()=>loadHelpDeskInbox(true),5000);loadHelpDeskInbox(true);window.oneServicesAdminStatusPoll=setInterval(()=>loadRequests(true),3000);}catch(e){$('checking').classList.add('hidden');$('loginRequired').classList.remove('hidden');message(e.message||'Admin verification failed.','error')}})();
