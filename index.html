@@ -1079,7 +1079,7 @@ Already have an account?
 </div>
 
 
-<section id="serviceAddressSection" class="notice" style="margin:16px 0">
+<section id="serviceAddressSection" class="notice hidden" style="margin:16px 0">
 <strong>Applicant Address</strong>
 <p style="margin:7px 0">Select your location in order. Choose Rural or Urban to show the correct place fields.</p>
 <div class="official-form-grid">
@@ -1815,6 +1815,7 @@ selectedService=SERVICES.find(s=>s.name===name);
 
 if(!selectedService)return;
 setupServiceAddressDropdowns();
+document.getElementById("serviceAddressSection")?.classList.remove("hidden");
 
 document.getElementById("requestHeading").textContent=
 selectedService.name;
@@ -2220,7 +2221,9 @@ function renderOfficialFormFields(){
  host.replaceChildren();
  const service=selectedService?.name;
  const option=document.getElementById("serviceOption")?.value;
- const fields=OFFICIAL_FORM_FIELDS[service]?.[option]||[];
+ const allFields=OFFICIAL_FORM_FIELDS[service]?.[option]||[];
+ const sharedAddressKeys=new Set(["address_type","address_line","address_village_town","address_district","address_state","address_pincode","house_number","street","town_village","post_office","pincode","taluk","district","state","address","village_ward","full_address","new_house_number","new_street","new_town_village","new_post_office","new_pincode","new_taluka","new_district","new_state"]);
+ const fields=allFields.filter(([key])=>!sharedAddressKeys.has(key));
  if(!fields.length){section.classList.add("hidden");return;}
  const title=document.getElementById("officialFormFieldsTitle");
  title.textContent=getOfficialFormMapping()+" — Applicant details";
@@ -2503,7 +2506,15 @@ const type = isLogoOrder
   ? document.getElementById("logoServiceType").value
   : document.getElementById("serviceOption").value;
 
+const addressData=getServiceAddressData();
+const addressText=formatServiceAddress(addressData);
+if(!addressData.state||!addressData.district||!addressData.taluk||!addressData.address_type||!addressData.locality||!addressData.pincode||
+   (addressData.address_type==="Rural"&&!addressData.village)||(addressData.address_type==="Urban"&&(!addressData.city||!addressData.ward_number))){
+ toast("Please complete the Applicant Address fields.");
+ return;
+}
 let details=document.getElementById("serviceDetails").value.trim();
+details+=(details?"\\n\\n":"")+"Applicant Address:\\n"+addressText;
 const officialFormData=collectOfficialFormData();
 if(Object.keys(officialFormData).length) details+=(details?"\n\n":"")+"Official Form Data:\n"+Object.entries(officialFormData).map(([k,v])=>k+": "+v).join("\n");
 
